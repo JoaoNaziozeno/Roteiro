@@ -39,14 +39,18 @@ class Bancos(unittest.TestCase):
         probs = [p for banco in self.bancos.values() for titulo, qs in banco.items() for p in treino.conferir(qs, titulo)]
         self.assertEqual(probs, [])
 
-    def test_toda_aula_do_piloto_tem_treino_variado(self):
+    def test_toda_aula_tem_treino_variado(self):
+        ferramentas = treino.sem_codigo()
+        self.assertLessEqual(ferramentas, set(self.bancos["ia"]))   # nenhum título solto na lista
         for tr, banco in self.bancos.items():
             for titulo, qs in banco.items():
                 tipos = [q["k"] for q in qs]
                 self.assertGreaterEqual(len(qs), 10, titulo)
-                if tr == "ia":   # código: saída, completar e achar o erro em toda aula
+                if tr == "ia" and titulo not in ferramentas:   # código: saída, completar e achar o erro em toda aula
                     for k in ("saida", "lacuna", "erro"):
                         self.assertIn(k, tipos, (titulo, k))
+                elif tr == "ia":  # aulas de ferramenta (Git, gráficos, Streamlit...): conceito, com o código à mostra
+                    self.assertGreaterEqual(sum(1 for q in qs if q.get("codigo")), 1, titulo)
                 else:            # contas com números novos em toda aula de Matemática
                     self.assertGreaterEqual(tipos.count("conta"), 3, titulo)
                     for q in qs:
@@ -282,10 +286,12 @@ class Paginas(unittest.TestCase):
         s = ler("revisoes.html")
         self.assertIn('id="rv-treino"', s)
         mods = json_apos(s, "const TR_MODS = ")
-        # IA: a Fase 1 (16 aulas com treino); Matemática: os 5 módulos inteiros (44 aulas), na ordem do site
-        self.assertEqual([(m["tr"], len(m["ids"])) for m in mods], [("ia", 16), ("mat", 4), ("mat", 11), ("mat", 9), ("mat", 14), ("mat", 6)])
+        # IA: as Fases 1 e 2 inteiras (45 + 25 aulas); Matemática: os 5 módulos inteiros (44 aulas), na ordem do site
+        self.assertEqual([(m["tr"], len(m["ids"])) for m in mods],
+                         [("ia", 45), ("ia", 25), ("mat", 4), ("mat", 11), ("mat", 9), ("mat", 14), ("mat", 6)])
         self.assertEqual(len({m["k"] for m in mods}), len(mods))
-        for m, nome in zip(mods, ("Fundamentos de programação", "Fundamentos", "Álgebra Linear", "Cálculo", "Probabilidade", "Transformers")):
+        for m, nome in zip(mods, ("Fundamentos de programação", "Python para dados", "Fundamentos", "Álgebra Linear", "Cálculo",
+                                  "Probabilidade", "Transformers")):
             self.assertIn(nome, m["nome"])
         for trecho in ("function rvpTreino(", "trOpenMixed(", "function raRenderTreino(", 'window.addEventListener("tr:change"'):
             self.assertIn(trecho, s, trecho)
