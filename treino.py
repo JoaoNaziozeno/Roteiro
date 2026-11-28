@@ -24,7 +24,7 @@ import sys
 import warnings
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-BANCOS = {"ia": ["treino_ia_f1"],
+BANCOS = {"ia": ["treino_ia_f1", "treino_ia_f1b", "treino_ia_f1c", "treino_ia_f1d", "treino_ia_f2a", "treino_ia_f2b"],
           "mat": ["treino_mat_fund", "treino_mat_m1", "treino_mat_calc", "treino_mat_prob", "treino_mat_transf"]}
 # Geradores de conta: cada arquivo registra os seus em TR.GEN (o 1º também define as ferramentas TR.H)
 GERADORES = ["treino_contas", "treino_contas_calc", "treino_contas_prob", "treino_contas_transf"]
@@ -32,6 +32,11 @@ TIPOS = ("saida", "lacuna", "erro", "conceito", "conta")
 
 INDEX = {}   # id da aula -> nº de questões (preenchido por montar(); vai para as páginas como TR_INDEX)
 MODS = []    # fases/módulos com treino, para o treino misto da página Revisões (TR_MODS)
+
+
+def sem_codigo():
+    """Aulas de ferramenta (terminal, Git, gráficos...) cujo treino é só de conceito: cada banco lista as suas em SEM_CODIGO."""
+    return {t for mods in BANCOS.values() for nome in mods for t in getattr(importlib.import_module(nome), "SEM_CODIGO", ())}
 
 
 def carregar():
