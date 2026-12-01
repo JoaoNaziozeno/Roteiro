@@ -24,7 +24,7 @@ import sys
 import warnings
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-BANCOS = {"ia": ["treino_ia_f1", "treino_ia_f1b", "treino_ia_f1c", "treino_ia_f1d", "treino_ia_f2a", "treino_ia_f2b"],
+BANCOS = {"ia": ["treino_ia_f1", "treino_ia_f1b", "treino_ia_f1c", "treino_ia_f1d", "treino_ia_f2a", "treino_ia_f2b", "treino_ia_f3a", "treino_ia_f3b", "treino_ia_f4a", "treino_ia_f4b", "treino_ia_f5a", "treino_ia_f5b", "treino_ia_f6a", "treino_ia_f6b"],
           "mat": ["treino_mat_fund", "treino_mat_m1", "treino_mat_calc", "treino_mat_prob", "treino_mat_transf"]}
 # Geradores de conta: cada arquivo registra os seus em TR.GEN (o 1º também define as ferramentas TR.H)
 GERADORES = ["treino_contas", "treino_contas_calc", "treino_contas_prob", "treino_contas_transf"]

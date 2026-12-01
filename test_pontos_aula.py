@@ -47,7 +47,9 @@ class PontosDaAula(unittest.TestCase):
         opcional = next(k for k, t in mapa.items() if t["opt"])
         a, b, c, d, e, f = obrig[:6]
         self.assertLessEqual({a, b, c, d, e, f}, com_treino)                  # toda a Matemática tem treino
-        sem = next(k for k in config["required"] if k.startswith("ia-") and k not in com_treino)
+        # aula sem treino: toda a IA e toda a Matemática têm treino; o Inglês, não
+        self.assertFalse([k for k in config["required"] if k.startswith(("ia-", "mat-")) and k not in com_treino])
+        sem = next(k for k in config["required"] if k.startswith("ing-") and k not in com_treino and k != "ing-0-0-0")
         rm = trecho(s, "const RM = (() => {", r"^RM\.configure\(.*\);$")
         js = ("const store = {}; const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };\n"
               + rm + "\nlet PR = {};\n"
@@ -88,7 +90,7 @@ console.log(JSON.stringify(out));
         self.assertEqual((r[d]["group"], r[d]["got"], r[d]["rest"]), ("treino", w - tr, tr))    # 60% não basta
         self.assertEqual((r[e]["group"], r[e]["rest"], r[e]["trOk"]), ("done", 0, True))
         self.assertEqual((r[f]["group"], r[f]["got"]), ("doing", (w - tr) * 0.75 + tr))
-        self.assertEqual((r[sem]["group"], r[sem]["w"], r[sem]["rest"], r[sem]["tr"]), ("done", TRACK_WEIGHTS["ia"], 0, False))
+        self.assertEqual((r[sem]["group"], r[sem]["w"], r[sem]["rest"], r[sem]["tr"]), ("done", TRACK_WEIGHTS["ing"], 0, False))
         self.assertEqual(r[opcional], {"group": "opt", "hubSoma": 0})
         for k in (a, b, c, d, e, f, sem):
             self.assertAlmostEqual(r[k]["rest"], r[k]["hubSoma"], places=9, msg=k)   # aula e hub contam igual
