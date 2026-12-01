@@ -63,6 +63,12 @@ class Bancos(unittest.TestCase):
                 for s in treino.textos(q):
                     self.assertEqual(check_latex(s), [], (titulo, s[:60]))
 
+    def test_matematica_com_explicacao_detalhada(self):
+        # toda questão fixa de Matemática tem passo a passo (o conferidor exige junto o porquê de cada errada)
+        faltam = [(titulo, i) for titulo, qs in self.bancos["mat"].items() for i, q in enumerate(qs, 1)
+                  if q["k"] != "conta" and not q.get("passos")]
+        self.assertEqual(faltam, [])
+
 
 class Geradores(unittest.TestCase):
     @classmethod
@@ -79,8 +85,8 @@ const VAR = __VAR__, out = [];
 for (const g of Object.keys(TR.GEN)) for (let s = 0; s < __N__; s++) {
   for (const p of [{}].concat(VAR[g] || [])) {
     const it = TR.inst({ k: "conta", g, p }, TR.rng(s * 7919 + 13));
-    out.push({ g, s, d: it.d, c: it.c, q: it.q, x: it.x, t: it.t, casas: it.casas == null ? 2 : it.casas,
-               opts: it.opts.map(o => ({ v: o.v, h: o.h, ok: o.ok, why: o.why })) });
+    out.push({ g, s, d: it.d, c: it.c, q: it.q, x: it.x, t: it.t, passos: it.passos || [], casas: it.casas == null ? 2 : it.casas,
+               opts: it.opts.map(o => ({ v: o.v, h: o.h, ok: o.ok, why: o.why, det: o.det, near: !!o.near })) });
   }
 }
 console.log(JSON.stringify(out));
@@ -103,10 +109,19 @@ console.log(JSON.stringify(out));
                 if i != a["c"] and o["v"] is not None:
                     self.assertTrue(distinta(norm(o["v"]), esperado, a["casas"]), (onde, "errada igual à certa", o["h"]))
 
+    def test_toda_conta_tem_explicacao_detalhada(self):
+        # passo a passo com os números sorteados, a ideia (x) e, para cada errada, o erro explicado (det)
+        faltam = set()
+        for a in self.amostras:
+            completa = bool(a["passos"]) and all(p.strip() for p in a["passos"]) and a["x"].strip()
+            if not completa or any(not o["det"].strip() for i, o in enumerate(a["opts"]) if i != a["c"]):
+                faltam.add(a["g"])
+        self.assertEqual(sorted(faltam), [])
+
     def test_textos_sem_lixo_e_latex_valido(self):
         for a in self.amostras:
             onde = (a["g"], a["s"])
-            textos = [a["q"], a["x"]] + [o["h"] for o in a["opts"]] + [o["why"] for o in a["opts"]]
+            textos = [a["q"], a["x"]] + [o["h"] for o in a["opts"]] + [o["why"] for o in a["opts"]] + a["passos"] + [o["det"] for o in a["opts"]]
             for s in textos:
                 self.assertNotRegex(s, r"undefined|NaN|Infinity|\[object", onde)
                 self.assertEqual(s.count("$") % 2, 0, (onde, s))

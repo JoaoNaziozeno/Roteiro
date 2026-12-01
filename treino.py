@@ -174,7 +174,7 @@ def na_tela(out, erro):
 
 def textos(q):
     """Textos em HTML da questão (para conferir tags e cifrões); código e saídas ficam de fora."""
-    campos = ["pergunta", "x", "tema"] + (["opcoes"] if q.get("k") == "conceito" else []) + ["porques"]
+    campos = ["pergunta", "x", "tema"] + (["opcoes"] if q.get("k") == "conceito" else []) + ["porques", "passos"]
     for c in campos:
         v = q.get(c)
         for s in (v if isinstance(v, list) else [v]):
@@ -201,6 +201,9 @@ def conferir(qs, titulo=""):
             continue
         if not q.get("x"):
             bad(f"{onde}: sem explicação (x)")
+        detalhada = "passos" in q
+        if detalhada and (not isinstance(q["passos"], list) or not q["passos"] or not all(isinstance(s, str) and s.strip() for s in q["passos"])):
+            bad(f"{onde}: passos precisa ser uma lista de etapas com texto")
         if k in ("saida", "lacuna", "conceito"):
             ops, c = q.get("opcoes") or [], q.get("correta")
             if len(ops) < 3:
@@ -212,6 +215,8 @@ def conferir(qs, titulo=""):
                 continue
             if q.get("porques") and len(q["porques"]) != len(ops):
                 bad(f"{onde}: {len(q['porques'])} porquês para {len(ops)} alternativas")
+            elif detalhada and [j for j in range(len(ops)) if j != c and not (q.get("porques") or [""] * len(ops))[j].strip()]:
+                bad(f"{onde}: explicação detalhada sem o porquê de cada alternativa errada")
             if k == "conceito" and not q.get("pergunta"):
                 bad(f"{onde}: sem pergunta")
         if k == "saida":

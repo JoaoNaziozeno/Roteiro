@@ -10,6 +10,12 @@ Tipos de questão ("k"):
   conta     "Faça a conta": g (id do gerador em treino_contas.py) e p (parâmetros, opcional). Os números mudam a cada vez.
 Todos aceitam "tema" (rótulo curto para a lista de erros) e "fixa": true (não embaralhar as alternativas).
 
+Explicação detalhada (depois de responder): com "passos" (lista de etapas, HTML com $LaTeX$), a caixa mostra
+  "Sua resposta"  por que a alternativa marcada está errada: porques[i] (nas contas, o "det" de cada errada)
+  "Passo a passo" as etapas, numeradas
+  "A ideia"       o x: o conceito por trás da conta ou do código
+Sem "passos", a caixa mostra só o x (e o porquê da errada, quando houver), como antes.
+
 As questões de código são conferidas rodando o Python (treino.py / test_treino.py): o gabarito é o que o
 Python imprime de verdade. Os geradores de conta são sorteados centenas de vezes nos testes e conferidos com o NumPy.
 
@@ -98,7 +104,26 @@ const TR = (() => {
     return null;
   }
 
-  const GEN = {};   // geradores de conta: GEN[id] = { t: "título curto", f: (R, p) => ({ q, v, ops, x, d, casas, h }) }
+  // geradores de conta: GEN[id] = { t: "título curto", f: (R, p) => ({ q, v, ops: [{ v, why, det }], passos, x, d, casas, h }) }
+  //   why = rótulo curto da errada (aparece ao lado dela); det = o erro explicado com os números ("Sua resposta")
+  //   passos = a resolução, etapa por etapa, com os números sorteados; x = a ideia por trás da conta
+  const GEN = {};
+
+  // Errada "vizinha" (o gerador não trouxe erradas suficientes): mostra onde ela difere da certa
+  function nearDet(v, certa) {
+    if (typeof v === "number") return "Esse valor fica " + (v > certa ? "acima" : "abaixo") + " da resposta certa e não vem de nenhum erro típico desta conta: " +
+      "costuma aparecer quando escapa um detalhe de aritmética no caminho (um sinal, uma soma, um arredondamento). Compare a sua conta com cada linha do passo a passo para achar onde ela muda.";
+    if (isMat(v)) {
+      for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) {
+        if (v[i][j] !== certa[i][j]) return "Quase tudo bate, menos o elemento da linha " + (i + 1) + ", coluna " + (j + 1) + ". Refaça só essa conta no passo a passo.";
+      }
+    }
+    if (Array.isArray(v)) {
+      const i = v.findIndex((x, k) => x !== certa[k]);
+      if (i >= 0) return "As outras coordenadas estão certas, menos a " + (i + 1) + "ª. Refaça só essa conta no passo a passo.";
+    }
+    return "Esse resultado não vem de um erro típico. Refaça seguindo o passo a passo.";
+  }
 
   function conta(q, rnd) {
     const G = GEN[q.g];
@@ -106,15 +131,16 @@ const TR = (() => {
     const R = tools(rnd), r = G.f(R, q.p || {}), c = r.casas;
     const fmt = r.fmt || (v => fmtVal(v, c));          // o gerador pode escrever as alternativas do seu jeito
     const hOf = o => o.h || fmt(o.v);
-    const right = { h: hOf(r), v: r.v, why: "", ok: true };
+    const right = { h: hOf(r), v: r.v, why: "", det: "", ok: true };
     const seen = new Set([right.h]), wrong = [];      // alternativas com o mesmo texto na tela não se repetem
-    (r.ops || []).forEach(o => { const h = hOf(o); if (!seen.has(h)) { seen.add(h); wrong.push({ h, v: o.v, why: o.why || "" }); } });
+    (r.ops || []).forEach(o => { const h = hOf(o); if (!seen.has(h)) { seen.add(h); wrong.push({ h, v: o.v, why: o.why || "", det: o.det || "" }); } });
     for (let t = 0; wrong.length < 3 && t < 80; t++) {
       const v = near(r.v, R); if (v == null) break;
-      const h = hOf({ v }); if (!seen.has(h)) { seen.add(h); wrong.push({ h, v, why: "" }); }
+      const h = hOf({ v }); if (!seen.has(h)) { seen.add(h); wrong.push({ h, v, why: "", det: nearDet(v, r.v), near: true }); }
     }
     const opts = shuffle([right].concat(wrong.slice(0, 3)), rnd);
-    return { k: "conta", g: q.g, t: G.t, q: r.q, opts, c: opts.findIndex(o => o.ok), x: r.x || "", d: r.d, casas: c, src: q };
+    return { k: "conta", g: q.g, t: G.t, q: r.q, opts, c: opts.findIndex(o => o.ok), x: r.x || "",
+             passos: Array.isArray(r.passos) && r.passos.length ? r.passos : null, d: r.d, casas: c, src: q };
   }
 
   // Uma questão pronta para a tela: alternativas embaralhadas (ou números sorteados, nas contas)
@@ -123,6 +149,7 @@ const TR = (() => {
     if (!q) return null;
     if (q.k === "conta") return conta(q, rnd);
     const base = { k: q.k, q: q.pergunta || ASK[q.k] || "", x: q.x || "", src: q,
+                   passos: Array.isArray(q.passos) && q.passos.length ? q.passos : null,
                    out: q.saida == null ? null : String(q.saida) };
     if (q.k === "erro") {
       return Object.assign(base, { lines: String(q.codigo || "").split("\n"), c: q.linha - 1, fix: q.correcao || "" });
@@ -300,11 +327,22 @@ function trQHTML(inst, a) {
   }
   if (done) {
     if (inst.m == null) inst.m = Math.floor(Math.random() * 4);
-    const head = inst.k === "erro" ? (right ? "Achou! Linha " + (inst.c + 1) + "." : "O erro está na linha " + (inst.c + 1) + ".")
-                                   : (right ? TR_OK[inst.m % TR_OK.length] : TR_NO[inst.m % TR_NO.length]);
+    let head = inst.k === "erro" ? (right ? "Achou! Linha " + (inst.c + 1) + "." : "O erro está na linha " + (inst.c + 1) + ".")
+                                 : (right ? TR_OK[inst.m % TR_OK.length] : TR_NO[inst.m % TR_NO.length]);
+    if (!right && inst.k === "conta" && inst.opts[inst.c]) head += " A certa é " + inst.opts[inst.c].h + ".";
     h += '<div class="tr-fb ' + (right ? "ok" : "no") + '"><b class="tr-fb-h">' + head + "</b>";
-    if (!right && inst.k !== "erro" && inst.k !== "conta" && inst.opts[a] && inst.opts[a].why) h += '<div class="tr-fb-why">' + inst.opts[a].why + "</div>";
-    h += "<div>" + inst.x + "</div>";
+    const marcada = !right && inst.k !== "erro" ? inst.opts[a] : null;
+    const sua = marcada ? (inst.k === "conta" ? marcada.det || marcada.why : marcada.why) : "";
+    if (inst.passos) {          // explicação detalhada: sua resposta, passo a passo e a ideia
+      const sec = (t, body) => '<div class="tr-fb-sec"><b class="tr-fb-t">' + t + "</b>" + body + "</div>";
+      if (marcada) h += sec(inst.k === "conta" ? "Sua resposta, " + marcada.h : "Sua resposta",
+                            "<div>" + (sua || "Essa não é a certa: compare com o passo a passo para ver onde o caminho muda.") + "</div>");
+      h += sec("Passo a passo", '<ol class="tr-steps">' + inst.passos.map(s => "<li>" + s + "</li>").join("") + "</ol>");
+      if (inst.x) h += sec("A ideia", "<div>" + inst.x + "</div>");
+    } else {
+      if (sua && inst.k !== "conta") h += '<div class="tr-fb-why">' + sua + "</div>";
+      h += "<div>" + inst.x + "</div>";
+    }
     if (inst.k === "erro") h += '<code class="tr-fix">✓ ' + trEsc(String(inst.fix).trim()) + "</code>";
     if ((inst.k === "erro" || inst.k === "lacuna") && inst.out != null && inst.out !== "") {
       h += '<div class="tr-out"><span>Saída do programa certo:</span><pre>' + trEsc(inst.out) + "</pre></div>";
@@ -699,6 +737,12 @@ body.tr-on{overflow:hidden}
 .tr-fb-h{display:block;margin-bottom:3px}.tr-fb.ok .tr-fb-h{color:#2fa36b}.tr-fb.no .tr-fb-h{color:#ef6b5b}
 .tr-fb-why{margin-bottom:6px;color:var(--mu)}
 .tr-fb ol,.tr-fb ul{margin:.3em 0 0;padding-left:1.3em}
+/* explicação detalhada: "Sua resposta", "Passo a passo" e "A ideia" */
+.tr-fb-sec{margin-top:10px;padding-top:9px;border-top:1px dashed var(--bd)}
+.tr-fb-t{display:block;margin-bottom:4px;font-size:.7rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.tr-fb .tr-steps{margin:.15em 0 0;padding-left:1.45em}
+.tr-steps li{margin:.3em 0;padding-left:.15em}
+.tr-steps li::marker{color:var(--mu);font-weight:700}
 .tr-fix{display:block;margin-top:8px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,#2fa36b 12%,transparent);color:#2fa36b;
   font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .tr-out{margin-top:8px;font-size:.8rem;color:var(--mu)}
@@ -753,6 +797,8 @@ body.tr-on{overflow:hidden}
 #note-modal .tr-aula .tr-code{margin:12px 0 0;padding:12px 14px;border-radius:10px;font-size:13.5px}
 #note-modal .tr-aula code.tr-fix{border:0;padding:6px 10px;border-radius:8px;font-size:13px;background:color-mix(in srgb,#2fa36b 12%,transparent)}
 #note-modal .tr-aula .tr-out pre{margin:4px 0 0;padding:6px 10px;border:0;border-radius:8px;font-size:12.5px}
+#note-modal .tr-aula .tr-fb .tr-steps{margin:.15em 0 0;padding-left:1.45em}
+#note-modal .tr-aula .tr-steps li{margin:.3em 0;padding-left:.15em}
 /* o chip "🏋️ treino" do topo da aula desce até o bloco */
 .lv2-chip-go{font-family:inherit;line-height:inherit;cursor:pointer;border-color:color-mix(in srgb,var(--t-hub) 45%,var(--bd))}
 .lv2-chip-go:hover{color:var(--tx)}
