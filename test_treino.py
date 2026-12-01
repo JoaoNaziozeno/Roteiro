@@ -286,12 +286,14 @@ class Paginas(unittest.TestCase):
         s = ler("revisoes.html")
         self.assertIn('id="rv-treino"', s)
         mods = json_apos(s, "const TR_MODS = ")
-        # IA: as Fases 1 e 2 inteiras (45 + 25 aulas); Matemática: os 5 módulos inteiros (44 aulas), na ordem do site
+        # IA: as 6 fases inteiras (187 aulas); Matemática: os 5 módulos inteiros (44 aulas), na ordem do site
         self.assertEqual([(m["tr"], len(m["ids"])) for m in mods],
-                         [("ia", 45), ("ia", 25), ("mat", 4), ("mat", 11), ("mat", 9), ("mat", 14), ("mat", 6)])
+                         [("ia", 45), ("ia", 25), ("ia", 31), ("ia", 29), ("ia", 30), ("ia", 27),
+                          ("mat", 4), ("mat", 11), ("mat", 9), ("mat", 14), ("mat", 6)])
         self.assertEqual(len({m["k"] for m in mods}), len(mods))
-        for m, nome in zip(mods, ("Fundamentos de programação", "Python para dados", "Fundamentos", "Álgebra Linear", "Cálculo",
-                                  "Probabilidade", "Transformers")):
+        for m, nome in zip(mods, ("Fundamentos de programação", "Python para dados", "Machine Learning clássico",
+                                  "Deep Learning", "LLMs e Transformers", "MLOps e Produção",
+                                  "Fundamentos", "Álgebra Linear", "Cálculo", "Probabilidade", "Transformers")):
             self.assertIn(nome, m["nome"])
         for trecho in ("function rvpTreino(", "trOpenMixed(", "function raRenderTreino(", 'window.addEventListener("tr:change"'):
             self.assertIn(trecho, s, trecho)
