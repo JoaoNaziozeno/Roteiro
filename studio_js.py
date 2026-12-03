@@ -257,34 +257,176 @@ function switchModalVideoOption(optNum, resetPlayerTimer = false, scrollUp = fal
 }
 
 // -------------------------------------------------------------------------
-// Layout do estúdio: com Aula Visual -> [vídeo + caderno] | [Aula Visual]
-//                    sem Aula Visual -> [vídeo]           | [caderno]
-// Os painéis são movidos (não recriados), então ids e eventos continuam valendo.
+// PÁGINA DA AULA: abas, caderno recolhível, endereço próprio (#aula/<id>)
+// O estúdio deixou de ser modal: a listagem some e a aula ocupa a página.
 // -------------------------------------------------------------------------
-function arrangeStudyColumns(hasGuide) {
-  const layout = document.getElementById("study-columns-layout");
-  const left = document.getElementById("study-player-sect");
-  const right = document.getElementById("study-notes-col");
-  const notes = document.getElementById("study-notes-panel");
-  const guide = document.getElementById("study-left-extra-info");
-  if (!layout || !left || !right || !notes || !guide) return;
-  if (hasGuide) {
-    if (notes.parentElement !== left) left.appendChild(notes);
-    if (guide.parentElement !== right) right.appendChild(guide);
-  } else {
-    if (guide.parentElement !== left) left.appendChild(guide);
-    if (notes.parentElement !== right) right.appendChild(notes);
+let LESSON_LIST_SCROLL = 0;
+let LESSON_TAB = "overview";
+
+// Mantida por compatibilidade: na página o layout é fixo (conteúdo à esquerda, caderno à direita)
+function arrangeStudyColumns() {}
+
+// A Aula Visual agora rola com a própria página
+function getGuideScrollContainer() { return null; }
+
+function lessonTab(name, opts) {
+  const page = document.getElementById("note-modal");
+  if (!page) return;
+  const tab = page.querySelector(`.lp-tab[data-tab="${name}"]`);
+  if (!tab || tab.hidden) name = "overview";
+  LESSON_TAB = name;
+  page.querySelectorAll(".lp-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  page.querySelectorAll(".lp-panel").forEach(p => { p.hidden = p.dataset.panel !== name; });
+  if (!(opts && opts.noScroll)) {
+    const tabs = page.querySelector(".lp-tabs");
+    if (tabs && tabs.getBoundingClientRect().top < 70) tabs.scrollIntoView({ block: "start", behavior: "smooth" });
   }
-  layout.classList.toggle("layout-guide-right", Boolean(hasGuide));
+  if (typeof checkPtGuideScrollAndVisibility === "function") { checkPtGuideScrollAndVisibility(false); syncSessionStudyProgressUI(); }
 }
 
-// Coluna que rola e contém a Aula Visual (para medir leitura e rolar até ela)
-function getGuideScrollContainer() {
-  const g = document.getElementById("study-left-extra-info");
-  const layout = document.getElementById("study-columns-layout");
-  // Em telas estreitas as colunas empilham e quem rola é o próprio layout
-  if (layout && window.innerWidth <= 1040) return layout;
-  return (g && g.closest("#study-player-sect, #study-notes-col")) || document.getElementById("study-player-sect");
+function lessonNotesOpen() {
+  try { return localStorage.getItem("roteiro-lesson-notes") !== "0"; } catch (e) { return true; }
+}
+
+function toggleLessonNotes(force) {
+  const open = typeof force === "boolean" ? force : document.body.classList.contains("lp-notes-off");
+  document.body.classList.toggle("lp-notes-off", !open);
+  const b = document.getElementById("lp-notes-toggle");
+  if (b) b.setAttribute("aria-pressed", String(open));
+  try { localStorage.setItem("roteiro-lesson-notes", open ? "1" : "0"); } catch (e) {}
+}
+
+// Grava caderno e meta sem sair da aula
+function saveLessonNow() {
+  const id = CURRENT_MODAL_TOPIC_ID;
+  if (!id) return;
+  const editor = document.getElementById("modal-note-editor");
+  const dateInput = document.getElementById("modal-date-input");
+  if (!PR[id]) PR[id] = { s: "z", n: "", d: "" };
+  PR[id].n = editor ? editor.value : "";
+  PR[id].d = dateInput ? dateInput.value : "";
+  saveLocal();
+  syncTopicToServer(id);
+  showToast("💾 Caderno salvo");
+}
+
+// Voltar à trilha: fecha a aula e grava o endereço da lista no histórico
+// (o "voltar" do navegador depois disso reabre a aula; não usamos history.back(), que o navegador pode ignorar)
+function leaveLesson() {
+  if (!CURRENT_MODAL_TOPIC_ID) return;
+  closeNoteModal();
+  try { history.pushState(null, "", location.pathname + location.search); } catch (e) {}
+}
+
+function lessonIdFromHash() {
+  const m = /^#aula\/(.+)$/.exec(location.hash || "");
+  if (!m) return null;
+  let id = m[1];
+  try { id = decodeURIComponent(id); } catch (e) {}
+  return (typeof TOPICS_MAP !== "undefined" && TOPICS_MAP[id]) ? id : null;
+}
+
+function syncLessonWithUrl() {
+  const id = lessonIdFromHash();
+  if (id) {
+    if (id === CURRENT_MODAL_TOPIC_ID) return;
+    if (CURRENT_MODAL_TOPIC_ID) closeNoteModal();
+    openStudyModal(id, false, 1, { fromUrl: true });
+  } else if (CURRENT_MODAL_TOPIC_ID) {
+    closeNoteModal();
+  }
+}
+
+function initLessonPage() {
+  document.body.dataset.title = document.title;
+  toggleLessonNotes(lessonNotesOpen());
+  window.addEventListener("popstate", syncLessonWithUrl);
+  window.addEventListener("hashchange", syncLessonWithUrl);
+  // A leitura da Aula Visual é medida pela rolagem da página
+  window.addEventListener("scroll", () => {
+    if (!CURRENT_MODAL_TOPIC_ID) return;
+    checkPtGuideScrollAndVisibility(false);
+    syncSessionStudyProgressUI();
+  }, { passive: true });
+  // Fechar a aba ou recarregar: o caderno não se perde
+  window.addEventListener("pagehide", () => {
+    const id = CURRENT_MODAL_TOPIC_ID, ed = document.getElementById("modal-note-editor");
+    if (!id || !ed) return;
+    if (!PR[id]) PR[id] = { s: "z", n: "", d: "" };
+    PR[id].n = ed.value;
+    try { saveLocal(); } catch (e) {}
+  });
+  if (lessonIdFromHash()) syncLessonWithUrl();
+}
+
+const LP_ESC = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// Visão geral: gancho, objetivos e pré-requisitos da Aula Visual (quando há), com atalhos para as abas
+function renderLessonOverview(topicId) {
+  const box = document.getElementById("lp-overview");
+  if (!box) return;
+  const t = (TOPICS_MAP && TOPICS_MAP[topicId]) || {};
+  const g = t.pt_guide || null;
+  const isV2 = g && typeof isPtGuideV2 === "function" && isPtGuideV2(g);
+  let h = "";
+  if (isV2) {
+    const blocos = g.blocos || [];
+    const chips = [];
+    if (g.duracao) chips.push(`~${g.duracao} min`);
+    if (blocos.length) chips.push(`${blocos.length} etapas`);
+    if (blocos.some(b => b.tipo === "widget" || b.tipo === "laboratorio")) chips.push("interativo");
+    if (chips.length) h += `<div class="lp-ov-chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>`;
+    if (g.gancho) h += `<h2 class="lp-ov-title">Resumo da aula</h2><div class="lp-ov-hook">${g.gancho}</div>`;
+    const lists = [];
+    if (g.objetivos && g.objetivos.length) lists.push(`<div><div class="lp-ov-sub">Ao final desta aula você vai</div><ul>${g.objetivos.map(o => `<li>${o}</li>`).join("")}</ul></div>`);
+    if (g.prerequisitos && g.prerequisitos.length) lists.push(`<div><div class="lp-ov-sub">Você vai reutilizar</div><ul>${g.prerequisitos.map(o => `<li>${o}</li>`).join("")}</ul></div>`);
+    if (lists.length) h += `<div class="lp-ov-lists">${lists.join("")}</div>`;
+  } else if (g) {
+    h += `<h2 class="lp-ov-title">Resumo da aula</h2><div class="lp-ov-hook">${g.intuicao || ""}</div>`;
+  } else if (t.opt_note) {
+    h += `<h2 class="lp-ov-title">Sobre esta aula</h2><div class="lp-ov-hook">${LP_ESC(t.opt_note)}</div>`;
+  }
+  const acts = [];
+  if (g) acts.push(`<button type="button" class="lp-ov-btn is-main" onclick="lessonTab('guide')">Abrir a aula visual →</button>`);
+  if (document.querySelector('#lp-treino .tr-aula')) acts.push(`<button type="button" class="lp-ov-btn" onclick="lessonTab('treino')">Treinar</button>`);
+  if (acts.length) h += `<div class="lp-ov-acts">${acts.join("")}</div>`;
+  box.innerHTML = h;
+  if (h && typeof renderMathInElement === "function") {
+    try { renderMathInElement(box, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }], throwOnError: false }); } catch (e) {}
+  }
+}
+
+// Recursos: vídeos, material oficial e versão em português
+function renderLessonResources(topicId) {
+  const box = document.getElementById("lp-resources");
+  if (!box) return 0;
+  const t = (TOPICS_MAP && TOPICS_MAP[topicId]) || {};
+  const items = [];
+  if (t.url) items.push({ ico: "▶", name: formatCleanVideoOptLabel(t.label, "Vídeo principal"), sub: "Vídeo principal", href: t.url, play: 1 });
+  if (t.url2) items.push({ ico: "▶", name: formatCleanVideoOptLabel(t.label2, "Vídeo complementar"), sub: "Vídeo complementar", href: t.url2, play: 2 });
+  if (t.doc_url) items.push({ ico: "↗", name: (t.doc_label || "Material oficial").replace(/^[^\wÀ-ú]+/, ""), sub: "Material oficial", href: t.doc_url });
+  if (t.yt_pt_url) items.push({ ico: "↗", name: "Explicação em português", sub: "YouTube", href: t.yt_pt_url });
+  box.innerHTML = items.length
+    ? `<ul class="lp-res">${items.map(it => `<li><span class="lp-res-ico" aria-hidden="true">${it.ico}</span><span class="lp-res-txt"><b>${LP_ESC(it.name)}</b><small>${it.sub}</small></span>` +
+        (it.play ? `<button type="button" class="m-text-btn" onclick="switchModalVideoOption(${it.play});window.scrollTo({top:0,behavior:'smooth'})">Assistir aqui</button>` : "") +
+        `<a class="m-text-btn" href="${LP_ESC(it.href)}" target="_blank" rel="noopener">Abrir ↗</a></li>`).join("")}</ul>`
+    : `<p class="lp-empty">Esta aula não tem materiais extras.</p>`;
+  return items.length;
+}
+
+// O treino nasce no fim da Aula Visual (lesson_v2_assets.py): na página ele ganha uma aba própria
+function placeLessonTreino() {
+  const dest = document.getElementById("lp-treino");
+  if (!dest) return false;
+  dest.innerHTML = "";
+  const el = document.querySelector("#modal-pt-guide-container .tr-aula");
+  if (el) dest.appendChild(el);
+  const go = document.querySelector("#modal-pt-guide-container [data-tr-go]");
+  if (go) go.onclick = () => lessonTab("treino");
+  const n = (el && typeof TR_INDEX !== "undefined") ? (TR_INDEX[el.dataset.tr] || 0) : 0;
+  const cnt = document.getElementById("lp-treino-count");
+  if (cnt) cnt.textContent = n ? String(n) : "";
+  return Boolean(el);
 }
 
 function getOrderedTopicIds() {
@@ -307,19 +449,22 @@ function goToNextLesson() {
   const ids = getOrderedTopicIds(), next = ids[ids.indexOf(cur) + 1];
   if (!next) return;
   const hasGuide = Boolean((TOPICS_MAP[next] || {}).pt_guide);
-  closeNoteModal(); // salva anotações, data, sessão e sincroniza
+  closeNoteModal({ keepPage: true }); // salva anotações, data, sessão e sincroniza
   openStudyModal(next, false, 1);
-  const layout = document.getElementById("study-columns-layout");
-  if (layout) layout.scrollTop = 0;
-  const right = document.getElementById("study-notes-col");
-  if (right) right.scrollTop = 0;
   if (typeof showToast === "function") showToast("➡️ " + ((TOPICS_MAP[next] || {}).title || "Próxima aula"));
 }
 
-function openStudyModal(topicId, focusGuide = false, videoOpt = 1) {
-  CURRENT_MODAL_TOPIC_ID = topicId;
+function openStudyModal(topicId, focusGuide = false, videoOpt = 1, opts = {}) {
   const modal = document.getElementById("note-modal");
   if (!modal) return;
+  if (CURRENT_MODAL_TOPIC_ID && CURRENT_MODAL_TOPIC_ID !== topicId) closeNoteModal({ keepPage: true });
+  if (!document.body.classList.contains("lesson-open")) LESSON_LIST_SCROLL = window.scrollY || 0;
+  CURRENT_MODAL_TOPIC_ID = topicId;
+  // Endereço próprio: dá para voltar com o navegador, salvar nos favoritos e abrir em outra aba
+  if (!opts.fromUrl) {
+    const hash = "#aula/" + encodeURIComponent(topicId);
+    try { if (location.hash !== hash) history.pushState({ lp: 1 }, "", location.pathname + location.search + hash); } catch (e) {}
+  }
 
   const topicInfo = (typeof TOPICS_MAP !== "undefined" && TOPICS_MAP[topicId]) || {};
   arrangeStudyColumns(Boolean(topicInfo.pt_guide));
@@ -328,6 +473,19 @@ function openStudyModal(topicId, focusGuide = false, videoOpt = 1) {
   const title = topicInfo.title || (row ? row.querySelector(".topic-title-text").textContent : "Tópico de Estudo");
   
   document.getElementById("modal-topic-title").textContent = title;
+  const crumbTitle = document.getElementById("lp-crumb-title");
+  if (crumbTitle) crumbTitle.textContent = title;
+  const crumbPhase = document.getElementById("lp-crumb-phase");
+  const ph = topicInfo.ph || "";
+  if (crumbPhase) { crumbPhase.textContent = ph; crumbPhase.hidden = !ph; }
+  const crumbSep = document.getElementById("lp-crumb-sep");
+  if (crumbSep) crumbSep.hidden = !ph;
+  const tag = document.getElementById("modal-breadcrumb");
+  if (tag) {
+    if (!tag.dataset.track) tag.dataset.track = tag.textContent.trim();
+    tag.textContent = [tag.dataset.track, ph, topicInfo.grp].filter(Boolean).join(" · ");
+  }
+  document.title = title + " · " + (tag && tag.dataset.track ? tag.dataset.track : "Roteiro");
 
   const v = PR[topicId] || {};
   const s = v.s || "z";
@@ -360,12 +518,13 @@ function openStudyModal(topicId, focusGuide = false, videoOpt = 1) {
   const ptGuide = topicInfo.pt_guide || null;
 
   if (videoUrl || video2Url) {
-    if (playerSect) playerSect.style.display = "flex";
+    if (playerSect) { playerSect.style.display = ""; playerSect.classList.remove("lp-novideo"); }
     if (playerTitle) playerTitle.textContent = title;
     switchModalVideoOption(videoOpt, true);
   } else {
     if (iframe) iframe.src = "";
     if (extLink) extLink.style.display = "none";
+    if (playerSect) playerSect.classList.add("lp-novideo");   // sem vídeo: fica só a barra da sessão
     if (playerTitle) playerTitle.textContent = "Material Teórico e Prático";
   }
 
@@ -457,12 +616,15 @@ function openStudyModal(topicId, focusGuide = false, videoOpt = 1) {
     }
   }
 
-  // Vincular evento de rolagem das colunas para rastrear a leitura das etapas da Aula Visual
-  const onStudyScroll = () => { checkPtGuideScrollAndVisibility(false); syncSessionStudyProgressUI(); };
-  ["study-player-sect", "study-notes-col", "study-columns-layout"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.onscroll = onStudyScroll;
-  });
+  // Abas: treino, visão geral e recursos montados a partir da aula
+  const hasTreino = placeLessonTreino();
+  renderLessonOverview(topicId);
+  const nRes = renderLessonResources(topicId);
+  const setTab = (name, show) => { const b = modal.querySelector(`.lp-tab[data-tab="${name}"]`); if (b) b.hidden = !show; };
+  setTab("guide", Boolean(ptGuide));
+  setTab("treino", hasTreino);
+  setTab("resources", nRes > 0);
+  if (defaultTipCard) defaultTipCard.style.display = "";   // a dica fica sempre na visão geral
 
   // Iniciar Cronômetro da Sessão e Validador Duplo
   initStudySessionTimer(topicId);
@@ -480,8 +642,8 @@ function openStudyModal(topicId, focusGuide = false, videoOpt = 1) {
   modal.hidden = false;
   modal.removeAttribute("hidden");
   modal.classList.add("active");
-  modal.style.display = "flex";
-  document.body.style.overflow = "hidden";
+  document.body.classList.add("lesson-open");
+  lessonTab(focusGuide && ptGuide ? "guide" : "overview", { noScroll: true });
 
   const vWrap = document.getElementById("video-wrapper");
   const cBtn = document.getElementById("modal-collapse-btn");
@@ -490,27 +652,26 @@ function openStudyModal(topicId, focusGuide = false, videoOpt = 1) {
     if (cBtn) cBtn.textContent = "▲ Ocultar Vídeo";
   }
 
-  if (focusGuide) {
+  if (focusGuide && ptGuide) {
     setTimeout(() => {
-      const gBox = document.getElementById("pt-guide-box");
-      if (gBox) {
-        gBox.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      const tabs = modal.querySelector(".lp-tabs");
+      if (tabs) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 120);
   } else {
-    if (playerSect) playerSect.scrollTop = 0;
-    const rc = document.getElementById("study-notes-col");
-    if (rc) rc.scrollTop = 0;
+    window.scrollTo(0, 0);
   }
+  const notesBody = document.getElementById("study-notes-col");
+  if (notesBody) notesBody.scrollTop = 0;
 }
 
 function openNoteModal(topicId) {
   openStudyModal(topicId);
 }
 
-function closeNoteModal() {
+function closeNoteModal(opts = {}) {
   const modal = document.getElementById("note-modal");
   if (!modal) return;
+  if (!CURRENT_MODAL_TOPIC_ID && modal.hidden) return;
 
   // Parar vídeo para não tocar áudio em background
   const iframe = document.getElementById("modal-video-iframe");
@@ -543,12 +704,14 @@ function closeNoteModal() {
     syncTopicToServer(CURRENT_MODAL_TOPIC_ID);
   }
 
+  CURRENT_MODAL_TOPIC_ID = null;
+  if (opts.keepPage) return;   // trocando de aula: a página continua aberta
   modal.hidden = true;
   modal.setAttribute("hidden", "");
   modal.classList.remove("active");
-  modal.style.display = "none";
-  document.body.style.overflow = "";
-  CURRENT_MODAL_TOPIC_ID = null;
+  document.body.classList.remove("lesson-open");
+  if (document.body.dataset.title) document.title = document.body.dataset.title;
+  window.scrollTo(0, LESSON_LIST_SCROLL || 0);
 }
 
 // Recolher / Expandir Vídeo no Modal
@@ -609,15 +772,15 @@ function checkPtGuideScrollAndVisibility(incrementReadSeconds = false) {
   const topicInfo = (typeof TOPICS_MAP !== "undefined" && TOPICS_MAP[topicId]) || {};
   if (!topicInfo.pt_guide) return;
 
-  const container = getGuideScrollContainer();
   const gBox = document.getElementById("pt-guide-box");
-  if (!container || !gBox) return;
+  if (!gBox) return;
 
-  const cRect = container.getBoundingClientRect();
+  const cRect = { top: 58, bottom: window.innerHeight };   // abaixo da barra do topo
   const gRect = gBox.getBoundingClientRect();
+  const guideShown = Boolean(gBox.offsetParent);   // aba "Aula visual" aberta
 
   // Verifica se a Aula Visual está visível na tela da coluna esquerda
-  const isGuideVisible = (gRect.top < cRect.bottom - 35) && (gRect.bottom > cRect.top + 35);
+  const isGuideVisible = guideShown && (gRect.top < cRect.bottom - 35) && (gRect.bottom > cRect.top + 35);
   if (incrementReadSeconds && isGuideVisible && document.visibilityState !== "hidden") {
     guideReadSeconds++;
   }
@@ -870,6 +1033,7 @@ function markPtGuideReadNow(silent = false) {
 }
 
 function scrollOrValidatePtGuide() {
+  if (typeof lessonTab === "function") lessonTab("guide", { noScroll: true });
   const gBox = document.getElementById("pt-guide-box");
   if (gBox) {
     gBox.scrollIntoView({ behavior: "smooth", block: "start" });

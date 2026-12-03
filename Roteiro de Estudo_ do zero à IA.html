@@ -3900,7 +3900,7 @@ html::view-transition{background:var(--bg)}
 
 <style id="modal-ui">
 /* ============================ TOKENS ============================ */
-.note-modal-overlay,.modal-sub-overlay{
+.note-modal-overlay,.modal-sub-overlay,.lesson-page{
   --m-bg:var(--card);
   --m-sunk:color-mix(in srgb,var(--tx) 4%,var(--card));
   --m-hover:color-mix(in srgb,var(--tx) 7%,transparent);
@@ -3917,9 +3917,9 @@ html::view-transition{background:var(--bg)}
 .note-modal-overlay,.modal-sub-overlay{background:color-mix(in srgb,#020608 62%,transparent)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
 
 /* Rolagem discreta em tudo que está dentro de um modal */
-.note-modal-overlay *,.modal-sub-overlay *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx) 16%,transparent) transparent}
-.note-modal-overlay ::-webkit-scrollbar,.modal-sub-overlay ::-webkit-scrollbar{width:8px;height:8px}
-.note-modal-overlay ::-webkit-scrollbar-thumb,.modal-sub-overlay ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx) 14%,transparent);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.note-modal-overlay *,.modal-sub-overlay *,.lesson-page *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx) 16%,transparent) transparent}
+.note-modal-overlay ::-webkit-scrollbar,.modal-sub-overlay ::-webkit-scrollbar,.lesson-page ::-webkit-scrollbar{width:8px;height:8px}
+.note-modal-overlay ::-webkit-scrollbar-thumb,.modal-sub-overlay ::-webkit-scrollbar-thumb,.lesson-page ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--tx) 14%,transparent);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 .note-modal-overlay ::-webkit-scrollbar-track,.modal-sub-overlay ::-webkit-scrollbar-track{background:transparent}
 
 /* Botões base reutilizados */
@@ -4160,11 +4160,11 @@ html::view-transition{background:var(--bg)}
 #note-modal .lv2 details[open]>summary{margin-bottom:0}
 
 /* Código: paleta própria para cada tema; o realce vem de lv2HighlightPy (.tk-*) */
-.note-modal-overlay{
+.note-modal-overlay,.lesson-page{
   --code-bg:#0b1218;--code-line:rgba(148,178,190,.14);--code-tx:#d6dee1;--code-mu:#6f8590;
   --code-c:#6f8590;--code-s:#9fdcae;--code-n:#f2b872;--code-k:#c8a8ff;--code-f:#7fc8f8;
 }
-:root[data-theme="light"] .note-modal-overlay{
+:root[data-theme="light"] .note-modal-overlay,:root[data-theme="light"] .lesson-page{
   --code-bg:#f6f8fa;--code-line:#e1e7eb;--code-tx:#1f2b31;--code-mu:#6a7a83;
   --code-c:#6e7f88;--code-s:#116329;--code-n:#a04f00;--code-k:#7c3aed;--code-f:#0550ae;
 }
@@ -4333,6 +4333,120 @@ html::view-transition{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){
   #note-modal .unified-study-box,.modal-sub-box,.m-opts-menu{animation:none!important}
 }
+/* ============================ PÁGINA DA AULA ============================
+   O estúdio deixou de ser modal: com a aula aberta a listagem some e a aula ocupa a página.
+   Conteúdo à esquerda (cabeçalho, vídeo, abas) e o caderno fixo à direita, recolhível. */
+body.lesson-open .layout,body.lesson-open .sb-toggle-btn,body.lesson-open .sb-backdrop{display:none!important}
+#note-modal.lesson-page[hidden]{display:none!important}
+#note-modal.lesson-page{display:block;position:relative;padding:0;min-height:calc(100vh - 58px);color:var(--m-tx);animation:m-in .3s var(--m-ease)}
+.lp-grid{max-width:1640px;margin:0 auto;padding:18px 28px 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,410px);gap:28px;align-items:start}
+body.lp-notes-off .lp-grid{grid-template-columns:minmax(0,1fr);max-width:1180px}
+body.lp-notes-off .lp-notes{display:none}
+.lp-main{min-width:0}
+
+/* Caminho até a aula */
+.lp-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:var(--m-fs-xs);color:var(--m-mu);margin:0 0 14px}
+.lp-crumbs a{color:inherit;text-decoration:none;border-radius:4px}
+.lp-crumbs a:hover{color:var(--m-tx);text-decoration:underline}
+.lp-crumbs [hidden]{display:none}
+.lp-crumb-here{color:var(--m-acc);font-weight:500;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Cabeçalho: etiqueta da trilha, título grande e ações */
+#note-modal.lesson-page .note-modal-header{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:16px;min-height:0;padding:0;margin:0 0 14px;background:none;border:0}
+#note-modal.lesson-page .note-header-left{gap:10px;display:flex;flex-direction:column;align-items:flex-start}
+#note-modal.lesson-page .lp-tag{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:99px;font-size:var(--m-fs-xs);font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--m-acc);border:1px solid color-mix(in srgb,var(--m-acc) 35%,transparent);background:color-mix(in srgb,var(--m-acc) 9%,transparent)}
+#note-modal.lesson-page .note-topic-title{margin:0;font-family:var(--ds-display,inherit);font-size:clamp(1.4rem,2.3vw,1.95rem);font-weight:650;line-height:1.2;letter-spacing:-.02em;white-space:normal;overflow:visible;text-wrap:balance}
+#note-modal.lesson-page .note-header-right{display:flex;align-items:center;gap:6px;padding-bottom:2px}
+#note-modal.lesson-page .note-status-wrap{display:flex;gap:6px}
+#note-modal.lesson-page .lp-notes-toggle[aria-pressed="true"]{color:var(--m-acc)!important;background:color-mix(in srgb,var(--m-acc) 12%,transparent)!important}
+#note-modal.lesson-page .note-points{max-width:none;margin:-4px 0 14px}
+
+/* Player: cartão arredondado com o vídeo e a sessão de estudo */
+.lp-player{display:flex;flex-direction:column;border:1px solid var(--m-line);border-radius:16px;overflow:hidden;background:var(--m-bg);box-shadow:0 30px 60px -40px rgba(0,0,0,.7)}
+#note-modal.lesson-page .study-player-topbar{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--m-line)}
+#note-modal.lesson-page .video-responsive-wrap{min-height:0;border-radius:0}
+.lp-player.lp-novideo .video-responsive-wrap,.lp-player.lp-novideo .study-player-topbar{display:none!important}
+#note-modal.lesson-page .session-progress-bar-wrap{border-bottom:0;padding:12px 16px 14px}
+#note-modal.lesson-page .session-finish-btn{border-color:color-mix(in srgb,var(--m-acc) 45%,transparent);color:var(--m-acc)}
+
+/* Abas abaixo do vídeo */
+.lp-tabs{display:flex;gap:4px;margin:26px 0 0;border-bottom:1px solid var(--m-line);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-margin-top:72px}
+.lp-tabs::-webkit-scrollbar{display:none}
+.lp-tab{display:inline-flex;align-items:center;gap:6px;padding:11px 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--m-mu);font:500 var(--m-fs)/1 var(--ds-font,inherit);white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s}
+.lp-tab:hover{color:var(--m-tx)}
+.lp-tab[aria-selected="true"]{color:var(--m-tx);border-bottom-color:var(--m-acc)}
+.lp-tab[hidden]{display:none}
+.lp-tab-count{font-size:.6875rem;padding:2px 7px;border-radius:99px;background:var(--m-sunk);color:var(--m-mu)}
+.lp-tab-count:empty{display:none}
+.lp-panel{padding:24px 0 8px}
+.lp-panel[hidden]{display:none}
+
+/* Visão geral */
+.lp-ov-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.lp-ov-chips span{font-size:var(--m-fs-xs);padding:3px 9px;border-radius:99px;border:1px solid var(--m-line);color:var(--m-mu)}
+.lp-ov-title{font-size:1.0625rem;font-weight:600;margin:0 0 8px}
+.lp-ov-hook{font-size:.96rem;line-height:1.7;color:color-mix(in srgb,var(--m-tx) 82%,var(--m-mu));max-width:78ch}
+.lp-ov-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px;margin-top:20px}
+.lp-ov-sub{font-size:.6875rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--m-mu);margin-bottom:6px}
+.lp-ov-lists ul{margin:0;padding-left:1.15em;font-size:.92rem;line-height:1.65}
+.lp-ov-lists li::marker{color:var(--m-acc)}
+.lp-ov-acts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+.lp-ov-btn{height:36px;padding:0 16px;border-radius:9px;border:1px solid var(--m-line-2);background:transparent;color:var(--m-tx);font:500 var(--m-fs-sm)/1 var(--ds-font,inherit);cursor:pointer;transition:background .15s,border-color .15s}
+.lp-ov-btn:hover{background:var(--m-hover)}
+.lp-ov-btn.is-main{border-color:color-mix(in srgb,var(--m-acc) 50%,transparent);color:var(--m-acc);background:color-mix(in srgb,var(--m-acc) 9%,transparent)}
+#lp-overview:not(:empty)+.study-left-card{margin-top:26px}
+#note-modal.lesson-page .study-left-card{background:var(--m-sunk);border:1px solid var(--m-line);border-radius:14px}
+
+/* Aula visual e treino dentro da página */
+#note-modal.lesson-page .study-left-extra-info{padding:0!important;background:none!important;overflow:visible}
+#note-modal.lesson-page .guide-shell{max-width:840px;margin:0;padding:0 0 32px}
+#note-modal.lesson-page .guide-shell-head{top:58px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+#note-modal.lesson-page #lp-treino .tr-aula{margin:0}
+
+/* Recursos */
+.lp-res{list-style:none;margin:0;padding:0;border:1px solid var(--m-line);border-radius:14px;overflow:hidden}
+.lp-res li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--m-line)}
+.lp-res li:first-child{border-top:0}
+.lp-res-ico{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:color-mix(in srgb,var(--m-acc) 12%,transparent);color:var(--m-acc);font-size:.8rem}
+.lp-res-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lp-res-txt b{font-weight:500;font-size:var(--m-fs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-res-txt small{font-size:var(--m-fs-xs);color:var(--m-mu)}
+.lp-res a.m-text-btn{text-decoration:none}
+.lp-empty{color:var(--m-mu);font-size:var(--m-fs-sm)}
+
+/* Rodapé: voltar e próxima aula */
+.lp-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:28px;padding-top:18px;border-top:1px solid var(--m-line)}
+#note-modal.lesson-page .note-next-btn{height:38px;padding:0 18px!important;margin:0;background:var(--m-acc)!important;color:var(--bg)!important;border-radius:10px!important}
+#note-modal.lesson-page .note-next-btn:disabled{opacity:.45;cursor:default}
+
+/* Caderno: painel fixo à direita, rola por dentro */
+.lp-notes{position:sticky;top:74px;height:calc(100vh - 92px);min-height:420px;display:flex;flex-direction:column;border:1px solid var(--m-line);border-radius:16px;overflow:hidden;background:var(--m-bg)}
+.lp-notes .study-notes-panel{flex:1;min-height:0;display:flex;flex-direction:column}
+#note-modal.lesson-page .notes-section-head{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px}
+#note-modal.lesson-page .notes-head-title{margin-right:auto}
+#note-modal.lesson-page .lp-notes-close{order:3;width:28px;height:28px}
+#note-modal.lesson-page .note-toolbar{flex-wrap:wrap;row-gap:4px;overflow:visible}
+#note-modal.lesson-page .toolbar-group{flex-wrap:wrap;row-gap:2px}
+#note-modal.lesson-page .note-workspace{flex:1;min-height:0}
+#note-modal.lesson-page .note-workspace.mode-split{flex-direction:column}
+
+@media (max-width:1180px){
+  .lp-grid{grid-template-columns:minmax(0,1fr);max-width:980px;padding:14px 18px 40px;gap:22px}
+  .lp-notes{position:relative;top:auto;height:560px}
+}
+@media (max-width:760px){
+  .lp-grid{padding:10px 12px 32px}
+  .lp-crumbs{margin-bottom:10px}
+  .lp-crumb-here{max-width:100%}
+  #note-modal.lesson-page .note-modal-header{flex-wrap:wrap;align-items:flex-start}
+  #note-modal.lesson-page .note-header-left{flex:1 1 100%;padding-right:0}
+  #note-modal.lesson-page .note-header-right{width:100%;justify-content:flex-start;flex-wrap:wrap}
+  #note-modal.lesson-page .note-topic-title{-webkit-line-clamp:unset;display:block}
+  .lp-player{border-radius:12px}
+  .lp-notes{height:480px;border-radius:12px}
+  .lp-foot .m-text-btn{padding-left:0}
+}
+@media (prefers-reduced-motion:reduce){#note-modal.lesson-page{animation:none}}
 </style>
 
 <style>

@@ -107,7 +107,9 @@ def generate_listing_page(track_id, page_title, page_sub, track_icon, phases, ou
                     "pt_guide": pt_guide,
                     "yt_pt_url": yt_pt_url,
                     "opt": is_opt,
-                    "opt_note": raw_t.get("opt_note", "") if isinstance(raw_t, dict) else ""
+                    "opt_note": raw_t.get("opt_note", "") if isinstance(raw_t, dict) else "",
+                    "ph": p_title.split("·")[0].strip(),
+                    "grp": g_name
                 }
                 topics_list.append(t_dict)
                 topics_map[topic_id] = t_dict
@@ -392,18 +394,24 @@ __LISTING_CSS__
 <!-- ========================================================================= -->
 <!-- MODAL DO ESTÚDIO UNIFICADO DE ESTUDO & CADERNO DE ANOTAÇÕES               -->
 <!-- ========================================================================= -->
-<div id="note-modal" class="note-modal-overlay" hidden>
-  <div class="note-modal-box unified-study-box">
-    
-    <!-- 1. CABEÇALHO DO ESTÚDIO DE ESTUDO -->
-    <div class="note-modal-header">
-      <div class="note-header-left">
-        <div class="note-breadcrumb" id="modal-breadcrumb">__MODAL_TRACK_NAME__</div>
-        <h2 class="note-topic-title" id="modal-topic-title">Título do Tópico</h2>
-      </div>
-      <!-- PONTOS DA AULA: quanto ela vale na Jornada do hub, com uma frase sorteada a cada visita -->
-      <div class="note-points" id="modal-points" hidden></div>
-      <div class="note-header-right">
+<section id="note-modal" class="lesson-page" hidden aria-labelledby="modal-topic-title">
+  <div class="lp-grid" id="study-columns-layout">
+
+    <!-- COLUNA PRINCIPAL: cabeçalho, vídeo, sessão e abas -->
+    <div class="lp-main">
+      <nav class="lp-crumbs" aria-label="Você está em">
+        <a href="#" onclick="leaveLesson();return false">Minhas trilhas</a><span aria-hidden="true">›</span>
+        <a href="#" onclick="leaveLesson();return false">__MODAL_TRACK_NAME__</a><span aria-hidden="true">›</span>
+        <span id="lp-crumb-phase"></span><span aria-hidden="true" id="lp-crumb-sep">›</span>
+        <span class="lp-crumb-here" id="lp-crumb-title" aria-current="page"></span>
+      </nav>
+
+      <div class="note-modal-header">
+        <div class="note-header-left">
+          <div class="note-breadcrumb lp-tag" id="modal-breadcrumb">__MODAL_TRACK_NAME__</div>
+          <h1 class="note-topic-title" id="modal-topic-title">Título do Tópico</h1>
+        </div>
+        <div class="note-header-right">
         <!-- STATUS MANUAL -->
         <div class="note-status-wrap">
           <button class="note-status-pill" id="modal-status-btn" data-s="z" onclick="toggleModalTopicStatus()" title="Clique para alternar: Do zero → Em andamento → Concluído">Do zero</button>
@@ -429,21 +437,16 @@ __LISTING_CSS__
             </div>
           </div>
         </details>
-
-        <!-- PRÓXIMA AULA -->
-        <button type="button" class="note-next-btn" id="modal-next-btn" onclick="goToNextLesson()" title="Salvar e abrir a próxima aula da trilha">Próxima aula <span aria-hidden="true">→</span></button>
-
-        <button class="note-close-btn m-icon-btn" onclick="closeNoteModal()" title="Fechar (Esc)" aria-label="Fechar estúdio">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
-        </button>
+          <button type="button" class="m-icon-btn lp-notes-toggle" id="lp-notes-toggle" onclick="toggleLessonNotes()" aria-pressed="true" title="Mostrar ou esconder o caderno" aria-label="Mostrar ou esconder o caderno">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 3v10" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+        </div>
       </div>
-    </div>
+      <!-- PONTOS DA AULA: quanto ela vale na Jornada do hub, com uma frase sorteada a cada visita -->
+      <div class="note-points" id="modal-points" hidden></div>
 
-    <!-- 2. CORPO DO ESTÚDIO: DIVIDIDO LADO A LADO (VÍDEO À ESQUERDA | ANOTAÇÕES À DIREITA) -->
-    <div class="study-columns-layout" id="study-columns-layout">
-
-      <!-- COLUNA DA ESQUERDA: VÍDEO, MATERIAIS & SESSÃO DE ESTUDO -->
-      <div class="study-player-col" id="study-player-sect">
+      <!-- PLAYER: vídeo, escolha de vídeo e progresso da sessão -->
+      <div class="lp-player" id="study-player-sect">
         <div class="study-player-topbar">
           <div class="player-topbar-info">
             <span class="player-source-tag" id="modal-player-tag">Vídeo</span>
@@ -457,13 +460,9 @@ __LISTING_CSS__
             <a href="#" target="_blank" rel="noopener" id="modal-doc-link" class="player-ext-btn doc-ext" style="display:none" title="Abrir artigo ou material oficial da aula">Fonte Oficial ↗</a>
           </div>
         </div>
-
-        <!-- CONTAINER DO IFRAME DO VÍDEO -->
         <div class="video-responsive-wrap" id="video-wrapper">
           <iframe id="modal-video-iframe" src="" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
         </div>
-
-        <!-- BARRA DE PROGRESSO DA SESSÃO / VALIDAÇÃO REAL DE ESTUDO -->
         <div class="session-progress-bar-wrap" id="session-progress-wrap">
           <div class="session-progress-info">
             <div class="session-meta">
@@ -480,30 +479,51 @@ __LISTING_CSS__
             <div class="session-bar-fill" id="session-bar-fill" style="width:0%"></div>
           </div>
         </div>
+      </div>
 
-        <!-- PAINEL EXTRA DE CONTEXTO E APOSTILA INTERATIVA -->
-        <div class="study-left-extra-info" id="study-left-extra-info">
-          <div id="modal-pt-guide-container"></div>
+      <!-- ABAS DA AULA -->
+      <div class="lp-tabs" role="tablist" aria-label="Conteúdo da aula">
+        <button type="button" role="tab" class="lp-tab" data-tab="overview" aria-selected="true" onclick="lessonTab('overview')">Visão geral</button>
+        <button type="button" role="tab" class="lp-tab" data-tab="guide" aria-selected="false" onclick="lessonTab('guide')">Aula visual</button>
+        <button type="button" role="tab" class="lp-tab" data-tab="treino" aria-selected="false" onclick="lessonTab('treino')">Treino <span class="lp-tab-count" id="lp-treino-count"></span></button>
+        <button type="button" role="tab" class="lp-tab" data-tab="resources" aria-selected="false" onclick="lessonTab('resources')">Recursos</button>
+      </div>
+
+      <div class="lp-panel" data-panel="overview" role="tabpanel">
+        <div id="lp-overview"></div>
           <div class="study-left-card" id="modal-default-tip-card">
             <div class="study-left-card-title">Como estudar esta aula</div>
             <p>Assista ao vídeo, pause nos momentos-chave e registre no caderno o que entendeu com suas palavras. Use <b>Fórmulas</b> para escrever matemática e <b>3D</b> para enxergar vetores no espaço.</p>
           </div>
+      </div>
+      <div class="lp-panel" data-panel="guide" role="tabpanel" hidden>
+        <div class="study-left-extra-info" id="study-left-extra-info">
+          <div id="modal-pt-guide-container"></div>
         </div>
       </div>
-
-      <!-- BARRA DIVISÓRIA ARRASTÁVEL ENTRE VÍDEO E ANOTAÇÕES -->
-      <div class="study-split-resizer" id="study-split-resizer" title="Arraste para redimensionar vídeo e caderno (Duplo clique para 50% / 50%)">
-        <div class="resizer-handle"></div>
+      <div class="lp-panel" data-panel="treino" role="tabpanel" hidden>
+        <div id="lp-treino"></div>
+      </div>
+      <div class="lp-panel" data-panel="resources" role="tabpanel" hidden>
+        <div id="lp-resources"></div>
       </div>
 
-      <!-- COLUNA DA DIREITA: AULA VISUAL (quando o tópico tem) ou CADERNO DE ANOTAÇÕES.
-           arrangeStudyColumns() move os painéis: com Aula Visual, o caderno desce para baixo do vídeo. -->
-      <div class="study-notes-col" id="study-notes-col">
+      <div class="lp-foot">
+        <button type="button" class="m-text-btn" onclick="leaveLesson()">← Voltar à trilha</button>
+        <button type="button" class="note-next-btn" id="modal-next-btn" onclick="goToNextLesson()" title="Salvar e abrir a próxima aula da trilha">Próxima aula <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+
+    <!-- CADERNO: painel fixo à direita (recolhível) -->
+    <aside class="lp-notes" id="study-notes-col" aria-label="Caderno">
        <div class="study-notes-panel" id="study-notes-panel">
         <div class="notes-section-head">
           <div class="notes-head-title">
             <span>Caderno</span>
           </div>
+          <button type="button" class="m-icon-btn lp-notes-close" onclick="toggleLessonNotes(false)" title="Recolher o caderno" aria-label="Recolher o caderno">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+          </button>
           <div class="toolbar-modes">
             <button class="tb-mode-btn" data-mode="split" onclick="setNoteViewMode('split')">Lado a lado</button>
             <button class="tb-mode-btn active" data-mode="editor" onclick="setNoteViewMode('editor')">Editor</button>
@@ -615,15 +635,14 @@ Assista ao vídeo e registre aqui seus insights, fórmulas e códigos!" oninput=
           <div class="footer-sync" id="modal-sync-indicator" style="display:none"></div>
           <div class="footer-actions">
             <button class="note-clear-btn" onclick="clearModalNote()">Limpar</button>
-            <button class="note-save-btn" onclick="closeNoteModal()">Salvar e fechar</button>
+            <button class="note-save-btn" onclick="saveLessonNow()">Salvar</button>
           </div>
         </div>
        </div><!-- /study-notes-panel -->
-      </div>
+    </aside>
 
-    </div><!-- /study-columns-layout -->
   </div>
-</div>
+</section>
 
 <!-- ======================================================================= -->
 <!-- ESTÚDIO DE VETORES & GEOMETRIA 3D (EIXOS X, Y, Z INTERATIVO)             -->
@@ -1508,6 +1527,7 @@ function toggleRowPanel(topicId, kind) {
 
 function openTopicNotes(topicId) {
   openStudyModal(topicId, false, 1);
+  if (typeof toggleLessonNotes === "function") toggleLessonNotes(true);
   setTimeout(() => {
     const ed = document.getElementById("modal-note-editor");
     if (!ed || CURRENT_MODAL_TOPIC_ID !== topicId) return;
@@ -1823,6 +1843,7 @@ try {
 // Monta a lista antes da primeira pintura (o script está no fim do <body>)
 initSync();
 if (typeof initSplitResizer === "function") initSplitResizer();
+if (typeof initLessonPage === "function") initLessonPage();   // abre a aula do endereço (#aula/<id>)
 </script>
 </body>
 </html>
