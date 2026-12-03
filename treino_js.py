@@ -575,6 +575,11 @@ function trAulaInit(root) {
 function trGoLesson(id) {
   if (typeof openStudyModal !== "function") return;
   openStudyModal(id, false, 1);
+  if (typeof lessonTab === "function") {   // página da aula: o treino tem aba própria
+    lessonTab("treino", { noScroll: true });
+    setTimeout(() => { const t = document.querySelector("#note-modal .lp-tabs"); if (t) t.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60);
+    return;
+  }
   const ir = () => { const el = document.querySelector('.tr-aula[data-tr="' + id + '"]'); if (el) { try { el.scrollIntoView({ block: "start" }); } catch (e) {} } return el; };
   let n = 0;
   const tenta = () => {
