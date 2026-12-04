@@ -1,6 +1,28 @@
+# Python
 __pycache__/
 *.pyc
 *.bak
+venv/
+.venv/
+
+# Segredos e configuração local (use .env.example como modelo)
+.env
+.env.local
+.env.*.local
+
+# Banco local e dados pessoais
+*.db
+*.sqlite
+*.sqlite3
+
+# Pacotes e binários gerados (o build_ecosystem.py recria o deploy)
+*.zip
+*.exe
+dist_deploy/
+
+# Worktrees e estado local do Claude Code
+.claude/worktrees/
+.claude/settings.local.json
 
 # testes locais do login
 dev_accounts.json
