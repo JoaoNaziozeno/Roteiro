@@ -8428,20 +8428,26 @@ function saveLocal() {
 }
 
 // 2. Sincronizar com Banco de Dados / API
+// Cabeçalho da API local (server.py): só em localhost e com sessão de verdade (token)
+function localApiHeaders(extra) {
+  const u = (typeof getLoggedInUser === "function") ? getLoggedInUser() : null;
+  const local = (typeof isLocalDev === "function") ? isLocalDev() : /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!local || !u || !u.token) return null;
+  return Object.assign({ Authorization: "Bearer " + u.token }, extra || {});
+}
+
 async function initSync() {
   loadLocal();
   paint();
 
-  // O banco local do server.py (usuário 1) é só para desenvolvimento: vale apenas para o usuário de teste,
-  // nunca para uma conta real (senão o progresso local se misturaria com o dela). Em produção, a nuvem é o backend.
-  if (!isTestUser(getLoggedInUser())) {
-    return;
-  }
+  // O banco local do server.py é só para desenvolvimento: ele exige o token do login por e-mail
+  // (o mesmo da Lambda, ou do dev_lambda_server.py com o TOKEN_SECRET do .env). Em produção, a nuvem é o backend.
+  if (!localApiHeaders()) return;
 
   try {
-    let res = await fetch(API_BASE + "/api/status", { cache: "no-store" }).catch(()=>null);
+    let res = await fetch(API_BASE + "/api/status", { cache: "no-store", headers: localApiHeaders() }).catch(()=>null);
     if (!res && !window.location.origin.startsWith("http")) {
-      res = await fetch("http://localhost:8080/api/status", { cache: "no-store" }).catch(()=>null);
+      res = await fetch("http://localhost:8080/api/status", { cache: "no-store", headers: localApiHeaders() }).catch(()=>null);
       if (res) API_BASE = "http://localhost:8080";
     }
 
@@ -8459,7 +8465,7 @@ async function initSync() {
         }
       }
 
-      const progRes = await fetch(API_BASE + "/api/progress?user_id=1");
+      const progRes = await fetch(API_BASE + "/api/progress", { cache: "no-store", headers: localApiHeaders() });
       if (progRes.ok) {
         const dbData = await progRes.json();
         for (const k in dbData) {
@@ -8476,11 +8482,12 @@ async function syncTopicToServer(topicId) {
   if (!API_CONNECTED) return;
   const item = PR[topicId] || { s: "z", n: "", d: "" };
   try {
+    const headers = localApiHeaders({ "Content-Type": "application/json" });
+    if (!headers) return;
     await fetch(API_BASE + "/api/progress", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
-        user_id: 1,
         topic_id: topicId,
         status: item.s,
         notes: item.n,
@@ -9627,7 +9634,11 @@ function initLessonPage() {
     PR[id].n = ed.value;
     try { saveLocal(); } catch (e) {}
   });
-  if (lessonIdFromHash()) syncLessonWithUrl();
+  // Link direto: espera os scripts do fim da página (treino, aula visual) antes de abrir a aula
+  if (lessonIdFromHash()) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncLessonWithUrl, { once: true });
+    else syncLessonWithUrl();
+  }
 }
 
 const LP_ESC = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

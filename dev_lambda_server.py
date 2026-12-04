@@ -20,13 +20,33 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _env_from_file(name):
+    """Lê uma variável do .env local (sem dependências)."""
+    path = os.path.join(HERE, ".env")
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            k, _, v = line.strip().partition("=")
+            if k.strip() == name:
+                return v.strip().strip("\"'")
+    return ""
+
+
+# Mesmo TOKEN_SECRET do .env: o token deste login local também abre a API do server.py
+if _env_from_file("TOKEN_SECRET"):
+    os.environ.setdefault("TOKEN_SECRET", _env_from_file("TOKEN_SECRET"))
 os.environ.setdefault("TOKEN_SECRET", secrets.token_hex(32))
 os.environ.setdefault("BOOTSTRAP_SECRET", secrets.token_hex(16))
 os.environ.setdefault("PBKDF2_ITER", "50000")
 os.environ.setdefault("APP_URL", "http://localhost:8000/index.html")
 
+_SECRETS = {k: os.environ[k] for k in ("TOKEN_SECRET", "BOOTSTRAP_SECRET")}
 import aws_lambda_dynamodb as L  # noqa: E402
 from test_lambda_auth import MemStore  # noqa: E402
+os.environ.update(_SECRETS)   # o test_lambda_auth troca os segredos ao ser importado
 
 PORT = int(os.environ.get("DEV_LAMBDA_PORT") or 8787)
 ACCOUNTS_FILE = os.path.join(HERE, "dev_accounts.json")

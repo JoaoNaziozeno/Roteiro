@@ -1,94 +1,109 @@
-# 🧠 Roteiro IA - Conexão com Banco de Dados Relacional (PostgreSQL / SQLite)
+# Roteiro de Estudo: do zero à IA
 
-Este projeto conecta a página interativa do **Roteiro de Estudo (do zero à IA)** a uma estrutura local de banco de dados relacional com backend em **Python**.
+Plataforma pessoal de estudos em português, do primeiro `print` até modelos de IA. O conteúdo é gerado por scripts Python e publicado como um site estático.
 
----
+- **312 tópicos** em 3 trilhas: Inteligência Artificial (187), Matemática (44) e Inglês (81). 14 deles são opcionais.
+- **2.310 questões de treino**, com explicação detalhada depois de cada resposta.
+- Aulas visuais com etapas, exercícios, laboratórios interativos e revisão espaçada.
 
-## 📁 Estrutura de Arquivos
+## O que tem no site
 
-- **`schema.sql`**: Esquema DDL relacional em PostgreSQL (`users`, `phases`, `topic_groups`, `topics`, `progress` e a view `phase_progress`).
-- **`seed.sql`**: Script DML com a inserção de todas as 7 fases e 209 tópicos do roteiro.
-- **`server.py`**: Servidor web e API REST construído em Python. Conecta nativamente ao PostgreSQL (com suporte de fallback automático para SQLite local `roteiro.db`).
-- **`docker-compose.yml`**: Configuração rápida para subir o PostgreSQL 16 com um único comando.
-- **`requirements.txt`**: Dependências do Python (`psycopg2-binary`).
-- **`.env`**: Configuração de conexão do banco de dados (host, porta, credenciais).
-- **`index.html`** / **`Roteiro de Estudo_ do zero à IA.html`**: Interface web conectada à API REST.
+| Página | O que faz |
+|---|---|
+| `index.html` | Hub Central: as 3 trilhas, a Jornada (progresso ponderado), o próximo passo e o login |
+| `ia.html`, `matematica.html`, `ingles.html` | Uma trilha cada. Cada aula abre como uma página própria (`#aula/<id>`), com vídeo, abas (Visão geral, Aula visual, Treino, Recursos) e o caderno ao lado |
+| `revisoes.html` | Agenda de revisões e revisão ativa com cartões |
+| `projetos.html` | Projetos e portfólio |
+| `admin.html` | Painel do administrador: convidar alunos, acompanhar o progresso, auditoria |
 
----
+## Como funciona
 
-## 🚀 Como Executar
-
-### 1. Iniciar o Banco PostgreSQL
-
-Você tem duas opções para o PostgreSQL:
-
-#### Opção A: Usando Docker (Mais rápido e recomendado)
-Basta rodar na pasta do projeto:
-```bash
-docker compose up -d
 ```
-> O Docker irá baixar a imagem do PostgreSQL 16, criar o banco `roteiro_ia` e executar automaticamente os arquivos `schema.sql` e `seed.sql`.
-
-#### Opção B: PostgreSQL já instalado na máquina
-Se você já possui o PostgreSQL instalado localmente:
-```bash
-# Crie o banco de dados
-createdb -U postgres roteiro_ia
-
-# Execute os scripts de estrutura e dados
-psql -U postgres -d roteiro_ia -f schema.sql
-psql -U postgres -d roteiro_ia -f seed.sql
+scripts Python (build_ecosystem.py e módulos)  ──►  páginas HTML + JSON (treino, cartões)
+                                                      │
+          GitHub Pages (main) ◄────────────────────────┘
+                 │  login, convites e sincronização do progresso
+                 ▼
+  AWS Lambda (aws_lambda_dynamodb.py) ──► DynamoDB (contas e progresso)
+                                     └──► Amazon SES (convites e recuperação de senha)
 ```
 
----
+- **Login por e-mail:** a Lambda confere a senha (PBKDF2) e devolve um token assinado com `TOKEN_SECRET`. Novos alunos entram por convite do admin, enviado pelo SES.
+- **Progresso:** fica no navegador e é sincronizado com o DynamoDB pela Lambda.
+- **Deploy do login:** passo a passo em [`docs/DEPLOY_LOGIN.md`](docs/DEPLOY_LOGIN.md).
+- O `build_ecosystem.py` também monta `dist_deploy/` e `roteiro_aws_deploy.zip`, um pacote do site para hospedar em S3/CloudFront. Os dois ficam fora do git.
 
-### 2. Instalar o Driver no Python
+## Rodar localmente
 
-No seu terminal ou ambiente virtual:
-```bash
-pip install -r requirements.txt
-```
+Requisitos: Python 3.10+ e, se quiser Postgres, Docker.
 
----
+1. **Crie o `.env`** a partir do modelo. Ele nunca vai para o git.
+   ```bash
+   cp .env.example .env
+   ```
+   Preencha pelo menos `DB_PASSWORD` e `TOKEN_SECRET`:
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(24))"   # DB_PASSWORD
+   python -c "import secrets; print(secrets.token_hex(32))"       # TOKEN_SECRET
+   ```
 
-### 3. Iniciar o Servidor Python
+2. **Gere as páginas** (opcional: as páginas geradas já estão no repositório).
+   ```bash
+   python -X utf8 build_ecosystem.py
+   ```
 
-Inicie a aplicação com o comando:
-```bash
-python3 server.py
-```
+3. **Banco (opcional).** Sem Postgres, o servidor usa SQLite (`roteiro.db`, fora do git).
+   ```bash
+   docker compose up -d      # Postgres 16 só em 127.0.0.1:5432, senha vinda do .env
+   pip install -r requirements.txt
+   ```
 
-O terminal exibirá:
-```
-============================================================
-🚀 Servidor Roteiro IA iniciado!
-👉 Acesse no seu navegador: http://localhost:8000
-📦 Banco de Dados em uso: POSTGRESQL
-============================================================
-```
+4. **Suba o site.**
+   ```bash
+   python -X utf8 server.py          # http://localhost:8000
+   ```
 
-> **Nota de contingência**: Se o PostgreSQL ainda não estiver rodando no momento em que você iniciar o servidor, ele ativará automaticamente o modo local **SQLite** (`roteiro.db`) para que você possa usar a página imediatamente sem travamentos.
+5. **Login de teste sem AWS (opcional).** Em outro terminal:
+   ```bash
+   python -X utf8 dev_lambda_server.py   # http://localhost:8787, contas em dev_accounts.json
+   ```
+   No site, em *Menu da conta → Sincronização na nuvem*, use `http://localhost:8787/`. Ele lê o `TOKEN_SECRET` do `.env`, então o token desse login também vale na API local.
 
----
+   Para só olhar o site, o usuário de teste `joao@roteiro.ia` entra sem senha em `localhost`. Ele guarda tudo no navegador e não usa a API.
 
-## 🌐 Acessando a Página
+### API local (`server.py`)
 
-Abra seu navegador no endereço:
-👉 **[http://localhost:8000](http://localhost:8000)**
+Todas as rotas exigem `Authorization: Bearer <token do login>`. Sem token válido a resposta é `401`. O usuário vem do token; o cliente não escolhe o `user_id`.
 
-- O status no topo da página indicará `🐘 PostgreSQL Conectado`.
-- Ao marcar tópicos como **Estudado**, **Revisar** ou **Do Zero**, ou adicionar anotações e datas, os dados são salvos em tempo real no banco.
-- Se você já tinha anotações salvas anteriormente no navegador, clique no botão **☁️ Enviar dados locais ao Banco** para migrar tudo para o PostgreSQL com um único clique!
-
----
-
-## 📊 Endpoints da API REST
-
-| Método | Endpoint | Descrição |
+| Método | Rota | Descrição |
 |---|---|---|
-| `GET` | `/api/status` | Retorna o status de conexão do banco e progresso geral |
-| `GET` | `/api/phases` | Retorna todas as fases, grupos e tópicos estruturados |
-| `GET` | `/api/progress?user_id=1` | Retorna o progresso e anotações do usuário |
-| `POST` | `/api/progress` | Salva o status/anotação de um tópico específico |
-| `POST` | `/api/progress/bulk` | Salva/sincroniza uma lista em lote de tópicos |
-| `POST` | `/api/progress/clear` | Limpa o progresso do usuário no banco |
+| `GET` | `/api/status` | Banco em uso e total de tópicos concluídos |
+| `GET` | `/api/phases` | Fases, grupos e tópicos |
+| `GET` | `/api/progress` | Progresso e anotações de quem está logado |
+| `POST` | `/api/progress` | Salva um tópico |
+| `POST` | `/api/progress/bulk` | Salva vários tópicos |
+| `POST` | `/api/progress/clear` | Apaga o progresso de quem está logado |
+
+O servidor escuta só em `127.0.0.1`, aceita CORS só das origens em `ALLOWED_ORIGINS` e não entrega pela web `.env`, bancos, código Python, pacotes nem pastas ocultas.
+
+## Testes
+
+```bash
+python -X utf8 -m unittest discover -p "test_*.py"
+python -X utf8 metrics_js.py && node test_metrics.js
+```
+
+O GitHub Actions roda os mesmos testes em cada PR (`.github/workflows/testes.yml`).
+
+## Segurança
+
+- Segredos ficam no `.env` local ou nas variáveis da Lambda, nunca no git.
+- Se um segredo vazar, troque-o primeiro e só depois limpe o histórico. O `TOKEN_SECRET` da Lambda desconecta todo mundo ao ser trocado.
+
+## Organização
+
+A raiz ainda é plana. O plano para separar em `app/`, `content/`, `scripts/`, `deploy/` e `tests/` está em [`REFACTOR.md`](REFACTOR.md).
+
+## Licença
+
+[MIT](LICENSE)
