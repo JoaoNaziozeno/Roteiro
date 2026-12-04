@@ -356,7 +356,11 @@ function initLessonPage() {
     PR[id].n = ed.value;
     try { saveLocal(); } catch (e) {}
   });
-  if (lessonIdFromHash()) syncLessonWithUrl();
+  // Link direto: espera os scripts do fim da página (treino, aula visual) antes de abrir a aula
+  if (lessonIdFromHash()) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncLessonWithUrl, { once: true });
+    else syncLessonWithUrl();
+  }
 }
 
 const LP_ESC = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
