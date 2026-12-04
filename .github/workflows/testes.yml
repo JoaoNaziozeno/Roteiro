@@ -1,0 +1,37 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Testes Python
+        run: python -X utf8 -m unittest discover -p "test_*.py"
+
+      - name: Teste das métricas (JS)
+        run: |
+          python -X utf8 metrics_js.py
+          node test_metrics.js
+
+      - name: Nenhum arquivo sensível versionado
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|\.db$|\.sqlite3?$|\.zip$|\.exe$|dev_accounts\.json$'; then
+            echo "Arquivo sensível no repositório (veja acima)." && exit 1
+          fi
