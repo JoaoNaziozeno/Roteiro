@@ -137,7 +137,7 @@ class PaginasDaRevisaoAtiva(unittest.TestCase):
     def test_pagina_revisoes_tem_a_sessao(self):
         s = ler("revisoes.html")
         for trecho in ('id="ra"', "async function raStart(", "function raStartDay(", "katex.min.js", 'fetch("revisao_cartoes.json"',
-                       'get("ativa")', "▶ Começar revisão do dia"):
+                       'get("ativa")', "\"Continuar\" : \"Começar\"", " revisão do dia<small>≈ "):
             self.assertIn(trecho, s, trecho)
         # a sessão é carregada antes de a página usá-la (o ?ativa= abre a sessão ao carregar)
         self.assertLess(s.index("let RA_DECKS = null"), s.index("\nrenderRevisoes();"))

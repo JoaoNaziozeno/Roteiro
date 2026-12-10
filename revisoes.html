@@ -2473,6 +2473,24 @@ input:checked + .slider:before { transform: translateX(14px); }
 .rvp-dots{display:flex;gap:3px;min-height:7px;align-items:center;font-size:.62rem}
 .rvp-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .rvp-dots i.late{background:#ef6b5b}
+.rvp-dots i.p{background:var(--t-hub)}
+.rvp-dots i.ok{background:#2fa36b}
+.rvp-day{position:relative}
+.rvp-day .rvp-n{font-size:.62rem;font-weight:700}
+.rvp-day.fim{border-color:#2fa36b}
+.rvp-fim{position:absolute;top:-9px;right:-3px;font-style:normal;font-size:.8rem}
+.rvp-leg{margin:-8px 2px 14px;font-size:.74rem;color:var(--mu)}
+@media (max-width:640px){.rvp-cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.rvp-day{padding:6px 0;font-size:.68rem}
+  .rvp-day b{font-size:.9rem}.rvp-dots{gap:2px}.rvp-dots i{width:5px;height:5px}}
+.rvp-bar{height:6px;border-radius:9px;background:var(--bd);overflow:hidden;margin:7px 0 2px}
+.rvp-bar i{display:block;height:100%;background:var(--t-hub);border-radius:9px}
+.rvp-bar.ok i{background:#2fa36b}
+.rvp-today div>span.rvp-l{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.rvp-meta{border:1px solid var(--bd);background:transparent;color:var(--t-hub);font:inherit;font-size:.74rem;font-weight:700;border-radius:99px;padding:3px 10px;cursor:pointer}
+.rvp-meta:hover{border-color:var(--t-hub)}
+.rvp-sec.fila h2 small{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:.72rem;margin-top:2px}
+.rv-menu .rvp-aj-info{margin:8px 0 0;font-size:.76rem;color:var(--mu);line-height:1.45}
+.rv-menu .rvp-aj-info b{color:var(--tx)}
 .rvp-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 @media (max-width:980px){.rvp-grid{grid-template-columns:minmax(0,1fr)}}
 .rvp-sec{margin-bottom:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card);overflow:hidden}
@@ -3421,6 +3439,7 @@ body.lp-notes-off .lp-notes{display:none}
 .nav-rv-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;
   background:var(--t-hub);color:#04201d;font-size:.68rem;font-weight:800;line-height:1;vertical-align:1px}
 .nav-rv-badge.late{background:#ef6b5b;color:#fff}
+.nav-rv-badge.ok{background:#2fa36b;color:#fff}
 .nav-rv-badge[hidden]{display:none}
 .rv-menu{position:fixed;z-index:100000;width:320px;max-width:calc(100vw - 20px);padding:12px;border-radius:14px;
   border:1px solid var(--bd);background:var(--card);color:var(--tx);box-shadow:0 24px 60px rgba(0,0,0,.45);font-size:.85rem}
@@ -3811,8 +3830,67 @@ const RV = (() => {
     return it.n;
   }
 
-  return { KEY, STEPS, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
-           schedule, remove, restore, complete, quizPassed, stats, appendNote };
+  // ---- Meta diária: quantas revisões por dia (preferência) e a fila do que passa dela ----
+  // A meta não muda nenhuma data da agenda: só decide o que é "de hoje" e o que espera na fila.
+  const PREF_KEY = "roteiro-rev-prefs", DOSES = [3, 5, 8, 10, 0];   // 0 = sem limite
+  function prefs() {
+    const p = read(PREF_KEY, {}), d = p.porDia == null ? NaN : Number(p.porDia);
+    return { porDia: DOSES.indexOf(d) >= 0 ? d : 5, t: Number(p.t) || 0 };
+  }
+  function setPrefs(ch, now) {
+    const p = Object.assign(prefs(), ch || {}, { t: now == null ? Date.now() : now });
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {}
+    if (typeof scheduleAwsRealtimeSync === "function") scheduleAwsRealtimeSync();
+    changed(null);
+    return p;
+  }
+
+  // Revisões registradas hoje (o histórico de cada aula guarda o instante de cada revisão)
+  function doneToday(now) {
+    const t = today(now), recs = readAll();
+    let n = 0;
+    for (const id in recs) {
+      const h = recs[id] && Array.isArray(recs[id].hist) ? recs[id].hist : [];
+      h.forEach(e => { const ts = Number(e && e[0]); if (ts && today(ts) === t) n++; });
+    }
+    return n;
+  }
+
+  // Meta de hoje: as mais antigas primeiro, até a meta (descontando as já feitas hoje); o resto é a fila.
+  // porDia: null = a preferência salva · keep(id): filtro opcional (a página Revisões tira aulas fora do roteiro)
+  function dose(now, porDia, keep) {
+    const t = today(now), pd = porDia == null ? prefs().porDia : porDia;
+    const due = agenda(now).filter(it => it.due <= t && (!keep || keep(it.id)));
+    const feitas = doneToday(now), rest = pd ? Math.max(0, Math.min(pd - feitas, due.length)) : due.length;
+    return { porDia: pd, feitas, rest, hoje: due.slice(0, rest), fila: due.slice(rest) };
+  }
+
+  // Projeção da fila, dia a dia: entram as revisões marcadas para o dia e saem até porDia (sem limite: todas).
+  // É uma estimativa: não conta as próximas revisões que as revisões feitas vão gerar.
+  // fim = em quantos dias a fila acaba (0 = não há fila; null = não acaba no período) · media = revisões que vencem por dia
+  function project(now, porDia, days, keep) {
+    const D = dose(now, porDia, keep), t = today(now), n = days || 14, porData = {};
+    agenda(now).forEach(it => {
+      if (keep && !keep(it.id)) return;
+      const d = it.due < t ? t : it.due;
+      porData[d] = (porData[d] || 0) + 1;
+    });
+    let fila = 0, fim = null, chegam = 0;
+    const plano = [];
+    for (let i = 0; i < n; i++) {
+      const d = addDays(t, i), c = porData[d] || 0;
+      fila += c;
+      if (i) chegam += c;
+      const faz = Math.min(!D.porDia ? fila : i === 0 ? D.rest : D.porDia, fila);
+      fila -= faz;
+      plano.push({ d, n: faz + (i === 0 ? D.feitas : 0), feitas: i === 0 ? D.feitas : 0 });
+      if (fim === null && fila === 0) fim = i;
+    }
+    return { plano, fim, fila: D.fila.length, porDia: D.porDia, media: n > 1 ? chegam / (n - 1) : 0 };
+  }
+
+  return { KEY, STEPS, PREF_KEY, DOSES, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
+           schedule, remove, restore, complete, quizPassed, stats, appendNote, prefs, setPrefs, doneToday, dose, project };
 })();
 if (typeof module !== "undefined") module.exports = RV;
 
@@ -3917,15 +3995,16 @@ function openReviewMenu(id, anchor, mode) {
   const first = el.querySelector("button,input"); if (first) first.focus({ preventScroll: true });
 }
 
-// Contador do item "Revisões" no menu: revisões de hoje + atrasadas (vermelho se houver atrasada)
+// Contador do item "Revisões" no menu: o que falta da meta de hoje; ✓ quando ela foi cumprida (mesmo com fila)
 function rvNavBadge() {
   const b = document.getElementById("nav-rv-badge");
   if (!b || typeof RV === "undefined") return;
-  const c = RV.counts();
-  b.textContent = c.due;
-  b.hidden = !c.due;
-  b.classList.toggle("late", c.late > 0);
-  b.title = c.late ? c.late + " atrasada(s) e " + c.hoje + " para hoje" : c.hoje + " para hoje";
+  const D = RV.dose(), fila = D.fila.length ? " · fila: " + D.fila.length : "";
+  b.classList.remove("late");
+  b.classList.toggle("ok", !D.rest && D.feitas > 0);
+  b.textContent = D.rest ? D.rest : "✓";
+  b.hidden = !D.rest && !D.feitas;
+  b.title = D.rest ? (D.rest === 1 ? "Falta 1" : "Faltam " + D.rest) + " da meta de hoje" + fila : "Meta de hoje cumprida" + fila;
 }
 if (typeof window !== "undefined") window.addEventListener("rv:change", () => { try { rvNavBadge(); } catch (e) {} });
 
@@ -3965,10 +4044,11 @@ const AV = (() => {
     return { streak: n, today: days.has(hoje), lastDay };
   }
 
-  // Só o urgente (número vermelho do sino): revisões de hoje/atrasadas + prazos vencidos ou de hoje
+  // Só o urgente (número vermelho do sino): a revisão do dia, se a meta de hoje ainda não foi cumprida (conta 1),
+  // + prazos vencidos ou de hoje. O que passa da meta fica na fila e não é urgente.
   function urgentCount(now) {
     const hoje = RV.today(now);
-    let n = RV.counts(now).due;
+    let n = RV.dose(now).rest ? 1 : 0;
     const prog = read("roteiro-ia-v1", {});
     for (const id in prog) { const p = prog[id]; if (p && p.s !== "e" && isDate(p.d) && String(p.d).slice(0, 10) <= hoje) n++; }
     const projs = read("roteiro_portfolio_projects", []);
@@ -3983,9 +4063,10 @@ const AV = (() => {
     (topics || []).forEach(r => { T[r[0]] = r; });
     const prog = read("roteiro-ia-v1", {}), rev = read(RV.KEY, {}), projs = read("roteiro_portfolio_projects", []);
     const P = Array.isArray(projs) ? projs : [];
-    // 1) revisões de hoje e atrasadas
-    const c = RV.counts(now);
-    if (c.due) out.push({ k: "rev", grupo: "hoje", urg: c.due, n: c.due, late: c.late, ids: RV.agenda(now).filter(it => it.due <= hoje && T[it.id]).map(it => it.id), key: "rev" });
+    // 1) a revisão do dia: o que falta da meta de hoje (o resto espera na fila)
+    const D = RV.dose(now);
+    if (D.rest) out.push({ k: "rev", grupo: "hoje", urg: 1, n: D.rest, feitas: D.feitas, porDia: D.porDia, fila: D.fila.length,
+                           ids: D.hoje.filter(it => T[it.id]).map(it => it.id), key: "rev" });
     // 2) prazos das aulas ainda não concluídas: vencidos, de hoje e dos próximos 3 dias
     Object.keys(prog).sort().forEach(id => {
       const p = prog[id];
@@ -4061,7 +4142,8 @@ function avItem(a) {
   let ico = "", txt = "", sub = "", act = "";
   switch (a.k) {
     case "rev":
-      ico = "↻"; txt = "<b>" + avPlural(a.n, "revisão", "revisões") + " para hoje</b>" + (a.late ? " · " + avPlural(a.late, "atrasada", "atrasadas") : "");
+      ico = "↻"; txt = "<b>Revisão do dia: " + (a.n === 1 ? "falta 1" : "faltam " + a.n) + "</b>" +
+        (a.porDia ? " · " + a.feitas + " de " + a.porDia + " feitas" : "") + (a.fila ? " · fila de " + a.fila : "");
       sub = a.ids.length ? avLinks(a.ids, 3) : "";
       act = naRevisoes ? '<button type="button" class="av-act pri" onclick="avClose(); raStartDay()">Começar</button>'
                        : '<a class="av-act pri" href="revisoes.html?dia=1">Começar</a>';
@@ -4262,6 +4344,7 @@ try { avBellBadge(); } catch (e) {}  // número vermelho do sino (revisões + pr
 
   <div class="rvp-today" id="rv-hoje" hidden></div>
   <div class="rvp-cal" id="rv-cal" aria-label="Próximos 14 dias"></div>
+  <p class="rvp-leg" id="rv-leg" hidden></p>
 
   <div class="rvp-grid">
     <div id="rv-lista"></div>
@@ -4362,7 +4445,7 @@ const OFFICIAL_LAMBDA_URL = "https://x37p5anc5yesrwweqfbwxcexsu0dpzdu.lambda-url
 const STUDY_KEYS = [
   "roteiro-ia-v1", "roteiro-answers-v1", "roteiro-review-v1", "roteiro-events-v1", "roteiro-sessions-v1",
   "roteiro-log-start", "roteiro-start-date", "roteiro-hub-pace", "roteiro_portfolio_projects", "roteiro-snap-v1",
-  "roteiro-effort-v1", "roteiro-auto-progress", "roteiro_aws_last_sync", "roteiro_password_hash", "roteiro-admin-rev", "roteiro-sync-base"
+  "roteiro-effort-v1", "roteiro-auto-progress", "roteiro-rev-prefs", "roteiro_aws_last_sync", "roteiro_password_hash", "roteiro-admin-rev", "roteiro-sync-base"
 ];
 const STUDY_PREFIXES = ["roteiro-note-"];
 
@@ -4831,7 +4914,8 @@ function awsCollectExtra() {
     answers: awsReadJson("roteiro-answers-v1", {}),
     events: ev.map(e => [e.t, e.id, e.f, e.to, e.src || "ui"]),
     sessions: ses.map(s => [s.t, s.id || "", s.sec || 0]),
-    log_start: ls > 0 ? ls : null
+    log_start: ls > 0 ? ls : null,
+    rev_prefs: awsReadJson("roteiro-rev-prefs", null)      // meta de revisões por dia (RV.prefs)
   };
 }
 
@@ -4891,6 +4975,12 @@ function awsMergeExtra(x) {
   const ls = lLs && cLs ? Math.min(lLs, cLs) : (lLs || cLs);
   if (ls) try { localStorage.setItem("roteiro-log-start", String(ls)); } catch (e) {}
   if (lLs && (!cLs || lLs < cLs)) localHasMore = true;
+
+  // meta de revisões por dia: fica a escolha mais recente
+  const lP = awsReadJson("roteiro-rev-prefs", null), cP = x.rev_prefs;
+  if (cP && typeof cP === "object" && (!lP || num(cP.t) > num(lP.t))) {
+    try { localStorage.setItem("roteiro-rev-prefs", JSON.stringify(cP)); } catch (e) {}
+  } else if (lP && (!cP || num(lP.t) > num(cP.t))) localHasMore = true;
   return localHasMore;
 }
 
@@ -5160,9 +5250,11 @@ async function raStart(ids, mode) {
   raRender();
 }
 function rvStartActive(id) { raStart([id], "one"); }   // o "▶ Fazer a revisão ativa" do menu, já nesta página
+// Revisão do dia: até 5 aulas do que falta da meta de hoje; com a meta cumprida, as próximas da fila ("Fazer mais")
+const RV_KEEP = id => !!RV_TOPICS[id];
 function raStartDay() {
-  const hoje = RV.today();
-  raStart(RV.agenda().filter(it => it.due <= hoje && RV_TOPICS[it.id]).slice(0, 5).map(it => it.id), "day");
+  const D = RV.dose(null, null, RV_KEEP);
+  raStart((D.rest ? D.hoje : D.fila).slice(0, 5).map(it => it.id), "day");
 }
 
 function raFaces(it) {
@@ -5341,7 +5433,8 @@ function rvpWeekday(ds) { const p = ds.split("-").map(Number); return RV_WD[new 
 
 function rvpItem(it) {
   const tp = RV_TOPICS[it.id], t = rvpTrack(it.id);
-  const meta = [t.nome, RV.when(it.due), it.src === "quiz" ? "agendada pelo quiz" : "agendada por você", it.n + "ª revisão"];
+  const quando = RV.when(it.due).replace("atrasada desde", "na fila desde");   // vencida não é "atrasada": espera na fila
+  const meta = [t.nome, quando, it.src === "quiz" ? "agendada pelo quiz" : "agendada por você", it.n + "ª revisão"];
   return '<li class="rvp-item" style="--c:var(' + t.cor + ')"><i class="rvp-dot" aria-hidden="true"></i>' +
     '<div class="rvp-t"><a href="' + rvpLink(it.id) + '">' + rvEsc(tp[1]) + "</a><small>" + meta.map(rvEsc).join(" · ") + "</small></div>" +
     '<div class="rvp-acts"><button type="button" class="rvp-btn pri" onclick="raStart([\'' + it.id + '\'], \'one\')" title="Revisão ativa em cartões (5 a 10 min)">▶ Revisar</button>' +
@@ -5356,39 +5449,63 @@ function rvpSection(titulo, itens, cls) {
     itens.map(rvpItem).join("") + "</ul></section>";
 }
 
+// "acaba por volta de 19/12 (em 10 dias)", a partir do fim da projeção (RV.project)
+function rvpFim(i) {
+  if (i === null) return "não acaba nas próximas semanas";
+  return i === 0 ? "acaba hoje" : "acaba por volta de " + RV.fmt(RV.addDays(RV.today(), i)) + " (em " + i + (i === 1 ? " dia" : " dias") + ")";
+}
+
 function renderRevisoes() {
   const hoje = RV.today(), semana = RV.addDays(hoje, 7);
   const ag = RV.agenda().filter(it => RV_TOPICS[it.id]);
-  const atrasadas = ag.filter(it => it.due < hoje), deHoje = ag.filter(it => it.due === hoje);
+  const D = RV.dose(null, null, RV_KEEP), pd = D.porDia, fila = D.fila.length;
+  const longe = RV.project(null, null, 60, RV_KEEP);
 
-  // Resumo de hoje
-  const box = document.getElementById("rv-hoje"), n = atrasadas.length + deHoje.length, prox = ag.find(it => it.due > hoje);
-  box.hidden = !ag.length;
-  if (n) {
-    const aulas = Math.min(n, 5), min = Math.max(5, Math.min(24, aulas * 6));
-    box.innerHTML = '<span class="ico" aria-hidden="true">🧠</span><div><b>Hoje: ' + n + (n === 1 ? " revisão" : " revisões") +
-      (atrasadas.length ? " · " + atrasadas.length + (atrasadas.length === 1 ? " atrasada" : " atrasadas") : "") + "</b>" +
-      "<span>Cartões das aulas" + (aulas > 1 ? ", misturados (misturar matérias fixa mais)" : "") + ". No fim, você diz como foi e o site agenda a próxima." +
-      (n > 5 ? " Começa pelas 5 mais urgentes." : "") + '</span></div><button type="button" class="rvp-btn pri rvp-go" onclick="raStartDay()">▶ Começar revisão do dia<small>≈ ' + min + " min</small></button>";
+  // Resumo de hoje: a meta do dia e a fila
+  const box = document.getElementById("rv-hoje"), prox = ag.find(it => it.due > hoje);
+  const meta = '<button type="button" class="rvp-meta" onclick="rvpAjustes(this)" title="Mudar a meta de revisões por dia">' +
+    (pd ? pd + " por dia" : "sem limite") + " ✎</button>";
+  const txtFila = fila ? '<b>Fila: ' + fila + "</b> · com " + pd + " por dia, ela " + rvpFim(longe.fim) + "." : "";
+  box.hidden = !ag.length && !D.feitas;
+  if (D.rest) {
+    const sessao = Math.min(D.rest, 5), min = Math.max(5, sessao * 6);
+    box.innerHTML = '<span class="ico" aria-hidden="true">🧠</span><div><b>' +
+      (pd ? "Hoje: " + D.feitas + " de " + pd + " feitas" : "Hoje: " + (D.rest === 1 ? "falta 1 revisão" : "faltam " + D.rest + " revisões")) + "</b>" +
+      (pd ? '<div class="rvp-bar"><i style="width:' + Math.round(D.feitas / pd * 100) + '%"></i></div>' : "") +
+      '<span class="rvp-l"><span>' + (pd ? (D.rest === 1 ? "Falta 1" : "Faltam " + D.rest) + " (≈ " + D.rest * 6 + " min). " : "") + txtFila +
+      (D.rest > 5 ? " A revisão do dia começa pelas 5 mais antigas." : "") + "</span>" + meta + "</span></div>" +
+      '<button type="button" class="rvp-btn pri rvp-go" onclick="raStartDay()">▶ ' + (D.feitas ? "Continuar" : "Começar") +
+      " revisão do dia<small>≈ " + min + " min</small></button>";
+  } else if (D.feitas) {
+    box.innerHTML = '<span class="ico" aria-hidden="true">✅</span><div><b>Meta de hoje cumprida' + (pd ? ": " + D.feitas + " de " + pd : "") + "</b>" +
+      (pd ? '<div class="rvp-bar ok"><i style="width:100%"></i></div>' : "") +
+      '<span class="rvp-l"><span>' + (fila ? txtFila + " Pode parar por hoje." : "Nada mais para hoje." +
+      (prox ? " Próxima: " + rvEsc(RV_TOPICS[prox.id][1]) + " · " + RV.when(prox.due) + "." : "")) + "</span>" + meta + "</span></div>" +
+      (fila ? '<button type="button" class="rvp-btn rvp-go" onclick="raStartDay()">Fazer mais ' + Math.min(5, fila) +
+              "<small>opcional, ≈ " + Math.min(5, fila) * 6 + " min</small></button>" : "");
   } else if (prox) {
-    box.innerHTML = '<span class="ico" aria-hidden="true">🎉</span><div><b>Nada para revisar hoje</b><span>Próxima: ' +
-      rvEsc(RV_TOPICS[prox.id][1]) + " · " + RV.when(prox.due) + ".</span></div>";
+    box.innerHTML = '<span class="ico" aria-hidden="true">🎉</span><div><b>Nada para revisar hoje</b><span class="rvp-l"><span>Próxima: ' +
+      rvEsc(RV_TOPICS[prox.id][1]) + " · " + RV.when(prox.due) + ".</span>" + meta + "</span></div>";
   }
 
-  // Calendário: 14 dias a partir de hoje (hoje inclui as atrasadas, em vermelho)
+  // Calendário: 14 dias com a projeção da meta (quantas revisões cabem em cada dia) e o 🏁 no fim da fila
+  const P = RV.project(null, null, 14, RV_KEEP);
   let cal = "";
-  for (let i = 0; i < 14; i++) {
-    const d = RV.addDays(hoje, i), doDia = ag.filter(it => it.due === d), late = i === 0 ? atrasadas : [];
-    const dots = late.map(() => '<i class="late"></i>').concat(doDia.map(it => '<i style="--c:var(' + rvpTrack(it.id).cor + ')"></i>'));
-    const tot = dots.length;
-    cal += '<button type="button" class="rvp-day' + (i === 0 ? " hj" : "") + (RV_DIA === d ? " sel" : "") + '" data-d="' + d + '" ' +
-      'aria-pressed="' + (RV_DIA === d) + '" title="' + (tot ? tot + (tot === 1 ? " revisão" : " revisões") : "Sem revisões") + '">' +
-      (i === 0 ? "Hoje" : rvpWeekday(d)) + "<b>" + Number(d.slice(8)) + '</b><span class="rvp-dots">' + dots.slice(0, 5).join("") +
-      (tot > 5 ? "+" + (tot - 5) : "") + "</span></button>";
-  }
+  P.plano.forEach((p, i) => {
+    const d = p.d, fim = fila > 0 && P.fim === i && i > 0, dots = [];
+    for (let k = 0; k < Math.min(5, p.n); k++) dots.push('<i class="' + (k < p.feitas ? "ok" : "p") + '"></i>');
+    cal += '<button type="button" class="rvp-day' + (i === 0 ? " hj" : "") + (fim ? " fim" : "") + (RV_DIA === d ? " sel" : "") + '" data-d="' + d + '" ' +
+      'aria-pressed="' + (RV_DIA === d) + '" title="' + (p.n ? p.n + (p.n === 1 ? " revisão" : " revisões") : "Sem revisões") + (fim ? " · fim da fila" : "") + '">' +
+      (i === 0 ? "Hoje" : rvpWeekday(d)) + "<b>" + Number(d.slice(8)) + '</b><span class="rvp-dots">' + dots.join("") + "</span>" +
+      '<span class="rvp-n">' + (p.n || "–") + "</span>" + (fim ? '<em class="rvp-fim" aria-hidden="true">🏁</em>' : "") + "</button>";
+  });
   const calEl = document.getElementById("rv-cal");
   calEl.innerHTML = cal;
   calEl.querySelectorAll(".rvp-day").forEach(b => b.onclick = () => { RV_DIA = RV_DIA === b.dataset.d ? null : b.dataset.d; renderRevisoes(); });
+  const leg = document.getElementById("rv-leg");
+  leg.hidden = !ag.length;
+  leg.textContent = (pd ? "Quantas revisões cabem em cada dia, com " + pd + " por dia." : "Revisões marcadas para cada dia.") +
+    (fila > 0 && P.fim > 0 ? " 🏁 = fim da fila." : "");
 
   // Lista
   const lista = document.getElementById("rv-lista");
@@ -5402,7 +5519,8 @@ function renderRevisoes() {
       (rvpSection(RV_DIA === hoje ? "Hoje" : "Dia " + RV.fmt(RV_DIA), doDia, RV_DIA === hoje ? "now" : "") ||
        '<div class="rvp-empty">Nenhuma revisão neste dia.</div>');
   } else {
-    lista.innerHTML = rvpSection("Atrasadas", atrasadas, "late") + rvpSection("Hoje", deHoje, "now") +
+    lista.innerHTML = rvpSection("Revisão de hoje", D.hoje, "now") +
+      rvpSection("Na fila<small>Entram " + (pd || "todas") + (pd ? " por dia" : "") + ", das mais antigas para as mais novas.</small>", D.fila, "fila") +
       rvpSection("Próximos 7 dias", ag.filter(it => it.due > hoje && it.due <= semana)) +
       rvpSection("Mais adiante", ag.filter(it => it.due > semana));
   }
@@ -5418,6 +5536,44 @@ function renderRevisoes() {
   custo.hidden = !dif.length;
   custo.innerHTML = "<h3>Aulas que mais custaram</h3>" + dif.map(([id, z]) =>
     '<div class="rvp-kv"><a href="' + rvpLink(id) + '">' + rvEsc(RV_TOPICS[id][1]) + '</a><span class="rvp-muted">' + z + (z === 1 ? " vez" : " vezes") + "</span></div>").join("");
+}
+
+// Meta de revisões por dia: 3, 5, 8, 10 ou sem limite. Diz quando a fila acaba e quantas por dia a seguram.
+function rvpAjustes(anchor) {
+  if (RV_MENU && RV_MENU.id === "__meta") { closeReviewMenu(); return; }
+  closeReviewMenu();
+  const el = document.createElement("div");
+  el.className = "rv-menu"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Meta de revisões por dia");
+  const pinta = () => {
+    const pd = RV.prefs().porDia, P = RV.project(null, pd, 60, RV_KEEP), media = Math.round(RV.project(null, pd, 15, RV_KEEP).media);
+    const mais = pd && pd < 10 ? RV.DOSES.filter(d => d > pd)[0] : null, Pm = mais ? RV.project(null, mais, 60, RV_KEEP) : null;
+    let info;
+    if (!pd) info = "Sem limite: o contador mostra todas as revisões vencidas.";
+    else if (P.fila) info = "Fila de <b>" + P.fila + "</b>. Com " + pd + " por dia (≈ " + pd * 6 + " min), ela " + rvpFim(P.fim) +
+      (Pm ? "; com " + mais + " (≈ " + mais * 6 + " min), " + rvpFim(Pm.fim).replace("acaba ", "") : "") + ".";
+    else info = "Sem fila agora.";
+    if (pd) info += " Nas próximas 2 semanas vencem umas <b>" + media + " por dia</b>: com uma meta menor que isso, a fila cresce.";
+    el.innerHTML = "<h6>Sua meta de revisões</h6>" +
+      '<p class="rv-sub">Vale para o contador, o sino e a revisão do dia. As datas das revisões não mudam.</p>' +
+      '<div class="rv-lbl">Revisões por dia</div><div class="rv-chips">' +
+      RV.DOSES.map(d => '<button type="button" class="rv-chip' + (d === pd ? " on" : "") + '" data-d="' + d + '">' + (d ? d : "Sem limite") + "</button>").join("") +
+      '</div><p class="rvp-aj-info">' + info + "</p>" +
+      '<div class="rv-foot"><span>Vale em todos os aparelhos.</span><button type="button" class="rv-chip on" data-ok>Pronto</button></div>';
+    el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { RV.setPrefs({ porDia: Number(b.dataset.d) }); pinta(); });
+    el.querySelector("[data-ok]").onclick = closeReviewMenu;
+  };
+  pinta();
+  document.body.appendChild(el);
+  const r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: 20, right: 20, top: 80, bottom: 80 };
+  const w = el.offsetWidth, hh = el.offsetHeight;
+  el.style.left = Math.min(Math.max(10, r.left), innerWidth - w - 10) + "px";
+  el.style.top = (r.bottom + 8 + hh > innerHeight - 10 ? Math.max(10, r.top - hh - 8) : r.bottom + 8) + "px";
+  const out = e => { if (!el.contains(e.target) && !(anchor && anchor.contains && anchor.contains(e.target))) closeReviewMenu(); };
+  const key = e => { if (e.key === "Escape") { e.stopPropagation(); closeReviewMenu(); } };
+  document.addEventListener("pointerdown", out, true);
+  document.addEventListener("keydown", key, true);
+  RV_MENU = { id: "__meta", anchor, el, out, key };
+  const first = el.querySelector(".rv-chip.on"); if (first) first.focus({ preventScroll: true });
 }
 
 // Agendar qualquer aula pela busca

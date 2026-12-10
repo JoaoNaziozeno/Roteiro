@@ -4454,6 +4454,7 @@ body.lp-notes-off .lp-notes{display:none}
 .nav-rv-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;
   background:var(--t-hub);color:#04201d;font-size:.68rem;font-weight:800;line-height:1;vertical-align:1px}
 .nav-rv-badge.late{background:#ef6b5b;color:#fff}
+.nav-rv-badge.ok{background:#2fa36b;color:#fff}
 .nav-rv-badge[hidden]{display:none}
 .rv-menu{position:fixed;z-index:100000;width:320px;max-width:calc(100vw - 20px);padding:12px;border-radius:14px;
   border:1px solid var(--bd);background:var(--card);color:var(--tx);box-shadow:0 24px 60px rgba(0,0,0,.45);font-size:.85rem}
@@ -4709,8 +4710,67 @@ const RV = (() => {
     return it.n;
   }
 
-  return { KEY, STEPS, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
-           schedule, remove, restore, complete, quizPassed, stats, appendNote };
+  // ---- Meta diária: quantas revisões por dia (preferência) e a fila do que passa dela ----
+  // A meta não muda nenhuma data da agenda: só decide o que é "de hoje" e o que espera na fila.
+  const PREF_KEY = "roteiro-rev-prefs", DOSES = [3, 5, 8, 10, 0];   // 0 = sem limite
+  function prefs() {
+    const p = read(PREF_KEY, {}), d = p.porDia == null ? NaN : Number(p.porDia);
+    return { porDia: DOSES.indexOf(d) >= 0 ? d : 5, t: Number(p.t) || 0 };
+  }
+  function setPrefs(ch, now) {
+    const p = Object.assign(prefs(), ch || {}, { t: now == null ? Date.now() : now });
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {}
+    if (typeof scheduleAwsRealtimeSync === "function") scheduleAwsRealtimeSync();
+    changed(null);
+    return p;
+  }
+
+  // Revisões registradas hoje (o histórico de cada aula guarda o instante de cada revisão)
+  function doneToday(now) {
+    const t = today(now), recs = readAll();
+    let n = 0;
+    for (const id in recs) {
+      const h = recs[id] && Array.isArray(recs[id].hist) ? recs[id].hist : [];
+      h.forEach(e => { const ts = Number(e && e[0]); if (ts && today(ts) === t) n++; });
+    }
+    return n;
+  }
+
+  // Meta de hoje: as mais antigas primeiro, até a meta (descontando as já feitas hoje); o resto é a fila.
+  // porDia: null = a preferência salva · keep(id): filtro opcional (a página Revisões tira aulas fora do roteiro)
+  function dose(now, porDia, keep) {
+    const t = today(now), pd = porDia == null ? prefs().porDia : porDia;
+    const due = agenda(now).filter(it => it.due <= t && (!keep || keep(it.id)));
+    const feitas = doneToday(now), rest = pd ? Math.max(0, Math.min(pd - feitas, due.length)) : due.length;
+    return { porDia: pd, feitas, rest, hoje: due.slice(0, rest), fila: due.slice(rest) };
+  }
+
+  // Projeção da fila, dia a dia: entram as revisões marcadas para o dia e saem até porDia (sem limite: todas).
+  // É uma estimativa: não conta as próximas revisões que as revisões feitas vão gerar.
+  // fim = em quantos dias a fila acaba (0 = não há fila; null = não acaba no período) · media = revisões que vencem por dia
+  function project(now, porDia, days, keep) {
+    const D = dose(now, porDia, keep), t = today(now), n = days || 14, porData = {};
+    agenda(now).forEach(it => {
+      if (keep && !keep(it.id)) return;
+      const d = it.due < t ? t : it.due;
+      porData[d] = (porData[d] || 0) + 1;
+    });
+    let fila = 0, fim = null, chegam = 0;
+    const plano = [];
+    for (let i = 0; i < n; i++) {
+      const d = addDays(t, i), c = porData[d] || 0;
+      fila += c;
+      if (i) chegam += c;
+      const faz = Math.min(!D.porDia ? fila : i === 0 ? D.rest : D.porDia, fila);
+      fila -= faz;
+      plano.push({ d, n: faz + (i === 0 ? D.feitas : 0), feitas: i === 0 ? D.feitas : 0 });
+      if (fim === null && fila === 0) fim = i;
+    }
+    return { plano, fim, fila: D.fila.length, porDia: D.porDia, media: n > 1 ? chegam / (n - 1) : 0 };
+  }
+
+  return { KEY, STEPS, PREF_KEY, DOSES, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
+           schedule, remove, restore, complete, quizPassed, stats, appendNote, prefs, setPrefs, doneToday, dose, project };
 })();
 if (typeof module !== "undefined") module.exports = RV;
 
@@ -4815,15 +4875,16 @@ function openReviewMenu(id, anchor, mode) {
   const first = el.querySelector("button,input"); if (first) first.focus({ preventScroll: true });
 }
 
-// Contador do item "Revisões" no menu: revisões de hoje + atrasadas (vermelho se houver atrasada)
+// Contador do item "Revisões" no menu: o que falta da meta de hoje; ✓ quando ela foi cumprida (mesmo com fila)
 function rvNavBadge() {
   const b = document.getElementById("nav-rv-badge");
   if (!b || typeof RV === "undefined") return;
-  const c = RV.counts();
-  b.textContent = c.due;
-  b.hidden = !c.due;
-  b.classList.toggle("late", c.late > 0);
-  b.title = c.late ? c.late + " atrasada(s) e " + c.hoje + " para hoje" : c.hoje + " para hoje";
+  const D = RV.dose(), fila = D.fila.length ? " · fila: " + D.fila.length : "";
+  b.classList.remove("late");
+  b.classList.toggle("ok", !D.rest && D.feitas > 0);
+  b.textContent = D.rest ? D.rest : "✓";
+  b.hidden = !D.rest && !D.feitas;
+  b.title = D.rest ? (D.rest === 1 ? "Falta 1" : "Faltam " + D.rest) + " da meta de hoje" + fila : "Meta de hoje cumprida" + fila;
 }
 if (typeof window !== "undefined") window.addEventListener("rv:change", () => { try { rvNavBadge(); } catch (e) {} });
 
@@ -4863,10 +4924,11 @@ const AV = (() => {
     return { streak: n, today: days.has(hoje), lastDay };
   }
 
-  // Só o urgente (número vermelho do sino): revisões de hoje/atrasadas + prazos vencidos ou de hoje
+  // Só o urgente (número vermelho do sino): a revisão do dia, se a meta de hoje ainda não foi cumprida (conta 1),
+  // + prazos vencidos ou de hoje. O que passa da meta fica na fila e não é urgente.
   function urgentCount(now) {
     const hoje = RV.today(now);
-    let n = RV.counts(now).due;
+    let n = RV.dose(now).rest ? 1 : 0;
     const prog = read("roteiro-ia-v1", {});
     for (const id in prog) { const p = prog[id]; if (p && p.s !== "e" && isDate(p.d) && String(p.d).slice(0, 10) <= hoje) n++; }
     const projs = read("roteiro_portfolio_projects", []);
@@ -4881,9 +4943,10 @@ const AV = (() => {
     (topics || []).forEach(r => { T[r[0]] = r; });
     const prog = read("roteiro-ia-v1", {}), rev = read(RV.KEY, {}), projs = read("roteiro_portfolio_projects", []);
     const P = Array.isArray(projs) ? projs : [];
-    // 1) revisões de hoje e atrasadas
-    const c = RV.counts(now);
-    if (c.due) out.push({ k: "rev", grupo: "hoje", urg: c.due, n: c.due, late: c.late, ids: RV.agenda(now).filter(it => it.due <= hoje && T[it.id]).map(it => it.id), key: "rev" });
+    // 1) a revisão do dia: o que falta da meta de hoje (o resto espera na fila)
+    const D = RV.dose(now);
+    if (D.rest) out.push({ k: "rev", grupo: "hoje", urg: 1, n: D.rest, feitas: D.feitas, porDia: D.porDia, fila: D.fila.length,
+                           ids: D.hoje.filter(it => T[it.id]).map(it => it.id), key: "rev" });
     // 2) prazos das aulas ainda não concluídas: vencidos, de hoje e dos próximos 3 dias
     Object.keys(prog).sort().forEach(id => {
       const p = prog[id];
@@ -4959,7 +5022,8 @@ function avItem(a) {
   let ico = "", txt = "", sub = "", act = "";
   switch (a.k) {
     case "rev":
-      ico = "↻"; txt = "<b>" + avPlural(a.n, "revisão", "revisões") + " para hoje</b>" + (a.late ? " · " + avPlural(a.late, "atrasada", "atrasadas") : "");
+      ico = "↻"; txt = "<b>Revisão do dia: " + (a.n === 1 ? "falta 1" : "faltam " + a.n) + "</b>" +
+        (a.porDia ? " · " + a.feitas + " de " + a.porDia + " feitas" : "") + (a.fila ? " · fila de " + a.fila : "");
       sub = a.ids.length ? avLinks(a.ids, 3) : "";
       act = naRevisoes ? '<button type="button" class="av-act pri" onclick="avClose(); raStartDay()">Começar</button>'
                        : '<a class="av-act pri" href="revisoes.html?dia=1">Começar</a>';
@@ -5636,7 +5700,7 @@ const OFFICIAL_LAMBDA_URL = "https://x37p5anc5yesrwweqfbwxcexsu0dpzdu.lambda-url
 const STUDY_KEYS = [
   "roteiro-ia-v1", "roteiro-answers-v1", "roteiro-review-v1", "roteiro-events-v1", "roteiro-sessions-v1",
   "roteiro-log-start", "roteiro-start-date", "roteiro-hub-pace", "roteiro_portfolio_projects", "roteiro-snap-v1",
-  "roteiro-effort-v1", "roteiro-auto-progress", "roteiro_aws_last_sync", "roteiro_password_hash", "roteiro-admin-rev", "roteiro-sync-base"
+  "roteiro-effort-v1", "roteiro-auto-progress", "roteiro-rev-prefs", "roteiro_aws_last_sync", "roteiro_password_hash", "roteiro-admin-rev", "roteiro-sync-base"
 ];
 const STUDY_PREFIXES = ["roteiro-note-"];
 
@@ -6105,7 +6169,8 @@ function awsCollectExtra() {
     answers: awsReadJson("roteiro-answers-v1", {}),
     events: ev.map(e => [e.t, e.id, e.f, e.to, e.src || "ui"]),
     sessions: ses.map(s => [s.t, s.id || "", s.sec || 0]),
-    log_start: ls > 0 ? ls : null
+    log_start: ls > 0 ? ls : null,
+    rev_prefs: awsReadJson("roteiro-rev-prefs", null)      // meta de revisões por dia (RV.prefs)
   };
 }
 
@@ -6165,6 +6230,12 @@ function awsMergeExtra(x) {
   const ls = lLs && cLs ? Math.min(lLs, cLs) : (lLs || cLs);
   if (ls) try { localStorage.setItem("roteiro-log-start", String(ls)); } catch (e) {}
   if (lLs && (!cLs || lLs < cLs)) localHasMore = true;
+
+  // meta de revisões por dia: fica a escolha mais recente
+  const lP = awsReadJson("roteiro-rev-prefs", null), cP = x.rev_prefs;
+  if (cP && typeof cP === "object" && (!lP || num(cP.t) > num(lP.t))) {
+    try { localStorage.setItem("roteiro-rev-prefs", JSON.stringify(cP)); } catch (e) {}
+  } else if (lP && (!cP || num(lP.t) > num(cP.t))) localHasMore = true;
   return localHasMore;
 }
 

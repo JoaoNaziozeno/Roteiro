@@ -3,14 +3,14 @@
 Avisos (fase 3): o que pede atenção, num sino 🔔 em todas as páginas e num cartão "Hoje" no hub.
 
 Fontes (tudo o que o site já guarda; nada novo para preencher):
-  revisões     agenda única (RV): de hoje e atrasadas
+  revisões     agenda única (RV): o que falta da meta de hoje (RV.dose); o resto é fila
   prazos       "Meta de conclusão" de cada aula (progresso[id].d), só de aulas não concluídas;
                prazo de cada projeto (projetos[].prazo, campo novo na página Projetos)
   pendentes    aula concluída sem o quiz de saída; aula em andamento parada há 7 dias ou mais;
                projeto em andamento sem prazo
   ritmo        sequência de dias de estudo em risco (estudou ontem, ainda não hoje); dias sem estudar
 
-O número vermelho do sino conta só o urgente: revisões de hoje/atrasadas e prazos vencidos ou de hoje.
+O número vermelho do sino conta só o urgente: a revisão do dia (1, até cumprir a meta) e prazos vencidos ou de hoje.
 Pendentes e ritmo aparecem no painel, sem número, e podem ser ocultados (fica só neste aparelho).
 
 AV_JS é puro o bastante para rodar no Node (testes), com RV e um localStorage falso.
@@ -52,10 +52,11 @@ const AV = (() => {
     return { streak: n, today: days.has(hoje), lastDay };
   }
 
-  // Só o urgente (número vermelho do sino): revisões de hoje/atrasadas + prazos vencidos ou de hoje
+  // Só o urgente (número vermelho do sino): a revisão do dia, se a meta de hoje ainda não foi cumprida (conta 1),
+  // + prazos vencidos ou de hoje. O que passa da meta fica na fila e não é urgente.
   function urgentCount(now) {
     const hoje = RV.today(now);
-    let n = RV.counts(now).due;
+    let n = RV.dose(now).rest ? 1 : 0;
     const prog = read("roteiro-ia-v1", {});
     for (const id in prog) { const p = prog[id]; if (p && p.s !== "e" && isDate(p.d) && String(p.d).slice(0, 10) <= hoje) n++; }
     const projs = read("roteiro_portfolio_projects", []);
@@ -70,9 +71,10 @@ const AV = (() => {
     (topics || []).forEach(r => { T[r[0]] = r; });
     const prog = read("roteiro-ia-v1", {}), rev = read(RV.KEY, {}), projs = read("roteiro_portfolio_projects", []);
     const P = Array.isArray(projs) ? projs : [];
-    // 1) revisões de hoje e atrasadas
-    const c = RV.counts(now);
-    if (c.due) out.push({ k: "rev", grupo: "hoje", urg: c.due, n: c.due, late: c.late, ids: RV.agenda(now).filter(it => it.due <= hoje && T[it.id]).map(it => it.id), key: "rev" });
+    // 1) a revisão do dia: o que falta da meta de hoje (o resto espera na fila)
+    const D = RV.dose(now);
+    if (D.rest) out.push({ k: "rev", grupo: "hoje", urg: 1, n: D.rest, feitas: D.feitas, porDia: D.porDia, fila: D.fila.length,
+                           ids: D.hoje.filter(it => T[it.id]).map(it => it.id), key: "rev" });
     // 2) prazos das aulas ainda não concluídas: vencidos, de hoje e dos próximos 3 dias
     Object.keys(prog).sort().forEach(id => {
       const p = prog[id];
@@ -149,7 +151,8 @@ function avItem(a) {
   let ico = "", txt = "", sub = "", act = "";
   switch (a.k) {
     case "rev":
-      ico = "↻"; txt = "<b>" + avPlural(a.n, "revisão", "revisões") + " para hoje</b>" + (a.late ? " · " + avPlural(a.late, "atrasada", "atrasadas") : "");
+      ico = "↻"; txt = "<b>Revisão do dia: " + (a.n === 1 ? "falta 1" : "faltam " + a.n) + "</b>" +
+        (a.porDia ? " · " + a.feitas + " de " + a.porDia + " feitas" : "") + (a.fila ? " · fila de " + a.fila : "");
       sub = a.ids.length ? avLinks(a.ids, 3) : "";
       act = naRevisoes ? '<button type="button" class="av-act pri" onclick="avClose(); raStartDay()">Começar</button>'
                        : '<a class="av-act pri" href="revisoes.html?dia=1">Começar</a>';
