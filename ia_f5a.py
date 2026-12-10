@@ -129,8 +129,50 @@ AULAS["Arquitetura Transformer"] = aula(
         chute("O que sai da última camada de um LLM, para cada posição?", ["A próxima palavra escrita.", "Uma nota (logit) para cada token do vocabulário.", "O embedding da palavra atual."], 1,
               ["A palavra só aparece depois de escolher o token.", "Isso! Um softmax sobre essas notas dá a probabilidade de cada próximo token.", "Isso é a entrada."],
               "Gerar texto = repetir: prever distribuição, escolher um token, acrescentar e prever de novo."),
-        concreto("A reunião em rodadas", "<p>Cada palavra é uma pessoa numa reunião. Em cada rodada (camada), todas conversam (atenção) e depois cada uma pensa sozinha no que ouviu (rede neural). Depois de dezenas de rodadas, a última pessoa sabe o suficiente para adivinhar a próxima palavra.</p>"),
-        ver("as etapas que o vídeo mostra entre o texto de entrada e a previsão"),
+        # Teoria tirada do artigo original (arXiv 1706.03762) e do Dive into Deep Learning (CC BY-SA 4.0).
+        # Strings r"..." por causa do LaTeX: "\t" e "\f" numa string comum viram TAB e quebra de página.
+        texto("O bloco, como o artigo o define",
+              r"<p>No artigo “Attention Is All You Need” (Vaswani et al., 2017, seção 3.1), o codificador é uma pilha de N = 6 camadas "
+              r"iguais. Cada camada tem duas subcamadas: a autoatenção multi-cabeça e uma rede feed-forward aplicada a cada posição. "
+              r"Cada subcamada tem uma conexão residual seguida de normalização: a saída é $\text{LayerNorm}(x + \text{Subcamada}(x))$. "
+              r"Para essa soma funcionar, todas as subcamadas e os embeddings produzem vetores da mesma dimensão, $d_{\text{model}} = 512$. "
+              r"No decodificador, o tipo de bloco dos LLMs, a autoatenção é mascarada: a previsão da posição $i$ só depende das "
+              r"posições anteriores.</p>"
+              r"<p><b>A rede feed-forward</b> (seção 3.3): $\text{FFN}(x) = \max(0,\, xW_1 + b_1)W_2 + b_2$. São duas transformações "
+              r"lineares com uma ReLU no meio, iguais em todas as posições e diferentes de uma camada para outra. A entrada e a saída "
+              r"têm 512 dimensões e a camada interna tem $d_{ff} = 2048$, quatro vezes maior. É daí que vem o $d \times 4d$ do "
+              r"exercício de contar parâmetros.</p>"
+              r"<p><b>A saída</b> (seção 3.4): uma transformação linear seguida de softmax transforma a saída do decodificador em "
+              r"probabilidades do próximo token. A mesma matriz de pesos é usada nos embeddings e nessa transformação final: é o "
+              r"“embedding compartilhado” do exercício.</p>"
+              r"<p><b>A posição:</b> o <i>Dive into Deep Learning</i> (seção 10.4) mostra que a autoatenção sem máscara não percebe a "
+              r"ordem. Trocar a ordem das palavras só troca a ordem das saídas. Por isso o artigo soma um vetor de posição ao embedding "
+              r"de cada token (seção 3.5).</p>"
+              r"<p><b>Pre-norm e pós-norm:</b> o mesmo livro (seção 11.1.2) mostra que os modelos atuais aplicam a normalização antes "
+              r"de cada subcamada: $H = X + \text{Attn}(\text{Norm}(X))$ e $Y = H + \text{FFN}(\text{Norm}(H))$. É a forma usada "
+              r"no bloco da arquitetura logo abaixo. O artigo de 2017 usava a normalização depois da soma.</p>"
+              r'<p><i>Fontes: <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al., 2017, '
+              r'seções 3.1, 3.3, 3.4 e 3.5</a> e <a href="https://d2l.ai/" target="_blank" rel="noopener">Dive into Deep Learning, '
+              r"seções 10.4 e 11.1</a> (CC BY-SA 4.0).</i></p>",
+              rot="Teoria · artigo original e Dive into Deep Learning"),
+        # O canal Stanford Online não permite reprodução embutida: o trecho abre no YouTube, por isso é texto e não bloco "video".
+        texto("Stanford CS224N: conexões residuais e LayerNorm",
+              "<p><b>Stanford CS224N (2023), aula 8, “Self-Attention and Transformers”</b>, com John Hewitt, no canal oficial "
+              "Stanford Online. Assista <b>de 58:05 a 1:04:06</b>, a parte sobre conexões residuais e LayerNorm.</p>"
+              '<p><a class="lv2-ext" href="https://www.youtube.com/watch?v=LWMzyfvuehA&amp;t=3485s" target="_blank" rel="noopener">'
+              "Abrir no YouTube em 58:05 ↗</a></p>"
+              "<p><b>Sua missão enquanto assiste:</b></p>"
+              "<ol><li>Por que o gradiente atravessa bem a conexão residual?</li>"
+              "<li>No começo do treino, por que um bloco com residual se parece com a função identidade?</li>"
+              "<li>O LayerNorm calcula média e desvio sobre quais valores?</li>"
+              "<li>Para que serve o ε na fórmula?</li></ol>"
+              "<details><summary>Assistiu? Conferir a missão</summary><div><ol>"
+              "<li>No atalho a derivada é 1, porque ele é a identidade (59:43).</li>"
+              "<li>Com pesos pequenos, a camada contribui pouco e o que passa é quase só a entrada (59:59).</li>"
+              "<li>Sobre as <i>d</i> dimensões de um único vetor de palavra (1:02:00).</li>"
+              "<li>Evitar que a conta exploda quando quase não há variação (1:03:14).</li>"
+              "</ol></div></details>",
+              rot="Aula de Stanford · trecho de 6 min"),
         nota("O bloco do Transformer (decodificador)", [
             ("Embedding + posição", "entrada", "Cada token vira um vetor que também carrega a posição."),
             (r"$x = x + \text{Atenção}(\text{LN}(x))$", "atenção com residual", "Os tokens trocam informação; o resultado é somado ao original."),
@@ -197,7 +239,7 @@ print(np.linalg.norm(sem), np.linalg.norm(com))
     ],
     ["Transformer = pilha de blocos (atenção + MLP) com LayerNorm e residuais.", "A saída é uma distribuição sobre o vocabulário.", "Gera texto token a token."],
     "Pré-treino, fine-tuning e RLHF.",
-    livro=("D2L:chapter_attention-mechanisms-and-transformers/transformer", "Seção 11.7, “The Transformer Architecture”", "Como o livro organiza o bloco codificador e o decodificador?"))
+    livro=("D2L:chapter_attention-mechanisms-and-transformers/transformer", "Seção 11.1, “The Transformer Block”", "Qual a diferença entre pre-norm e pós-norm, segundo o livro?"))
 
 AULAS["Pré-treino, fine-tuning e RLHF (visão geral)"] = aula(
     30,

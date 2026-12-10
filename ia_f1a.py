@@ -584,8 +584,39 @@ AULAS["List comprehension"] = aula(
               ["Essa é a lista original; a comprehension cria outra.", "Isso! Para cada <code>n</code>, calcula <code>n * n</code>: 1, 4 e 9.", "Isso seria <code>n * 2</code>. Aqui é <code>n * n</code>."],
               "Leia de trás para frente: “para cada n em nums, me dê n vezes n”.",
               cod='nums = [1, 2, 3]\nprint([n * n for n in nums])'),
-        concreto("A esteira da fábrica", "<p>Peças entram por um lado, passam por uma máquina que faz <b>a mesma coisa em cada uma</b> (pinta, corta, descarta as defeituosas) e saem do outro lado numa caixa nova. A list comprehension é essa esteira escrita em uma linha.</p>"),
-        crianca("<p>“Para cada fruta da cesta, <b>descasque</b>; mas só se estiver <b>madura</b>.” O que fazer, com o quê, e a condição. Três partes, uma frase.</p>"),
+        # Teoria tirada de fontes públicas (tutorial oficial, referência da linguagem, Pense em Python e PEP 202).
+        texto("O que o Python faz quando lê uma comprehension",
+              "<p>Uma list comprehension é formada por colchetes com uma <b>expressão</b>, seguida de uma cláusula <code>for</code> "
+              "e de zero ou mais cláusulas <code>for</code> ou <code>if</code>. O resultado é sempre uma <b>lista nova</b>: o valor da "
+              "expressão calculado no contexto dessas cláusulas.</p>"
+              "<p>Ela equivale a um laço que faz <code>append</code>:</p>"
+              + py("quadrados = []\nfor x in range(10):\n    quadrados.append(x**2)\n\nquadrados = [x**2 for x in range(10)]   # a mesma lista") +
+              "<p><b>Como ler a ordem:</b> o Python trata cada <code>for</code> e cada <code>if</code> como um bloco aninhado no anterior, "
+              "da esquerda para a direita, e calcula a expressão cada vez que chega ao bloco mais interno. Por isso as cláusulas aparecem "
+              "na mesma ordem do laço equivalente, e o <code>if</code> que filtra vem depois do <code>for</code> que cria a variável testada.</p>"
+              "<p><b>Duas consequências:</b> a variável não sobra. Depois de um <code>for</code> comum, <code>x</code> continua existindo; "
+              "depois da comprehension, não, porque ela roda num escopo próprio. E, se a expressão for uma tupla, ela precisa de parênteses: "
+              "<code>[(x, x**2) for x in v]</code>. Sem eles, dá <code>SyntaxError</code>.</p>"
+              '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#list-comprehensions" target="_blank" rel="noopener">'
+              "Tutorial do Python, 5.1.3 “Compreensões de lista”</a> e "
+              '<a href="https://docs.python.org/3/reference/expressions.html#comprehensions" target="_blank" rel="noopener">'
+              "Referência da linguagem, 6.2.6 “Comprehensions”</a>.</i></p>",
+              rot="Teoria · documentação oficial"),
+        texto("Mapear e filtrar: os dois padrões",
+              "<p>Allen Downey mostra que a comprehension resume dois padrões de laço. <b>Mapear</b> é aplicar a mesma operação a cada item: "
+              "o laço que põe cada palavra com inicial maiúscula vira <code>[s.capitalize() for s in t]</code>. A expressão antes do "
+              "<code>for</code> diz em que cada elemento se transforma, e o <code>for</code> diz de onde os elementos vêm.</p>"
+              "<p><b>Filtrar</b> é manter só os itens que passam num teste. Para ficar só com as palavras em maiúsculas: "
+              "<code>[s for s in t if s.isupper()]</code>. Os dois padrões combinam: a expressão transforma e o <code>if</code> escolhe.</p>"
+              "<p>Essa sintaxe entrou no Python 2.0 justamente para substituir esses usos de <code>map()</code>, <code>filter()</code> e laços "
+              "aninhados (PEP 202).</p>"
+              "<p><b>O preço:</b> o livro alerta que comprehensions são mais difíceis de depurar, porque não dá para pôr um <code>print</code> "
+              "dentro do laço. Use quando a conta for simples o bastante para acertar de primeira. Se precisar investigar, volte ao "
+              "<code>for</code> comum.</p>"
+              '<p><i>Fontes: <a href="https://pense-python.caravela.club/19-extra/02-abrangencia-de-listas.html" target="_blank" rel="noopener">'
+              "Pense em Python, 19.2 “Abrangência de listas”</a> (CC BY-NC 3.0) e "
+              '<a href="https://peps.python.org/pep-0202/" target="_blank" rel="noopener">PEP 202 – List Comprehensions</a>.</i></p>',
+              rot="Teoria · Pense em Python"),
         nota("As três partes", [
             ("<code>[x * 2 for x in v]</code>", "transformar", "Lista nova com cada item dobrado."),
             ("<code>[x for x in v if x &gt; 0]</code>", "filtrar", "Só os itens que passam no teste."),
