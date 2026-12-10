@@ -39,7 +39,7 @@ Blocos do piloto (Concreto -> Desenho -> Fórmula, prática ativa e revisão esp
   widget       -> widget: vetores | produto_escalar | descida, missoes: [...]
   pratica      -> exercicios: [{nivel: 1|2|3, enunciado, valor (número ou lista, opcional), tol, dicas, resposta}]
   quiz         -> perguntas: [{pergunta, opcoes, correta, explicacao}], minimo
-                  (aprovado -> agenda revisões em 1, 3, 7 e 21 dias e libera o bloco "camadas";
+                  (aprovado -> agenda a 1ª revisão para o dia seguinte e libera o bloco "camadas";
                   as revisões são sincronizadas com o DynamoDB junto com o progresso)
   camadas      -> ponte: [{nome, url, trecho, tempo, foco}], profundidade: [{obra, url, secao, perguntas}],
                   revisao: [{nome, url, trecho, tempo, foco}]
@@ -639,7 +639,7 @@ function lv2ShowReview(root, rec) {
   let msg;
   if (st) {
     const n = RV.between(RV.today(), st.due), quando = RV.when(st.due) + (n >= 2 ? ` (${RV.fmt(st.due)})` : "");
-    msg = `🔁 Próxima revisão: <b>${quando}</b>. Nesse dia, refaça este quiz e um exercício 🟡 de cabeça: lembrando bem, o intervalo cresce (3, 7, 21 e 60 dias). ` +
+    msg = `🔁 Próxima revisão: <b>${quando}</b>. Nesse dia, refaça este quiz e um exercício 🟡 de cabeça: lembrando bem, o intervalo cresce aos poucos, até 60 dias. ` +
           `A agenda completa fica na página <a href="revisoes.html">Revisões</a>.`;
   } else if (rec.mastered) {
     msg = `🏆 Aula dominada: você lembrou bem em todas as revisões, então ela saiu da agenda.`;
