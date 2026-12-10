@@ -3562,7 +3562,12 @@ body.tr-on{overflow:hidden}
 
 const RV = (() => {
   const KEY = "roteiro-review-v1", PKEY = "roteiro-ia-v1", DAY = 86400000;
-  const STEPS = [1, 3, 7, 21, 60];   // dias até a próxima revisão: sobe quando você lembra fácil
+  const STEPS = [1, 3, 7, 21, 60];   // escala antiga (campo step): ainda gravada, para versões antigas do site
+  // Escala de meio passo: fácil sobe 2 posições, com esforço sobe 1, não lembrei volta ao começo
+  const LEVELS = [1, 2, 3, 5, 7, 14, 21, 40, 60];
+  // Inglês leve: as aulas de vídeo de Inglês (fases 0 a 5) revisam em 3, 14 e 45 dias; só "não lembrei" recomeça
+  const LIGHT = [3, 14, 45], INGLES = ["leve", "normal", "off"];
+  const isLight = id => /^ing-[0-5]-/.test(String(id));
   const pad = n => String(n).padStart(2, "0");
   const dateOf = t => { const d = new Date(t); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
   const today = now => dateOf(now == null ? Date.now() : now);
@@ -3584,17 +3589,60 @@ const RV = (() => {
     return i < 0 ? null : { due: dateOf(nx[i]), step: clampStep(i), src: "quiz" };
   }
 
+  // Escala de uma aula (dias): LIGHT nas aulas de vídeo de Inglês no modo leve; LEVELS nas outras
+  const scaleOf = id => (isLight(id) && prefs().ingles === "leve" ? LIGHT : LEVELS);
+  // Aula escondida da agenda: aulas de vídeo de Inglês no modo "sem agenda" (os registros continuam lá)
+  const hidden = id => isLight(id) && prefs().ingles === "off";
+
+  // Posição atual da aula na escala sc. Vem do intervalo atual em dias (campo "nivel" na escala em que foi
+  // gravado, ou o step antigo): fica no maior intervalo de sc que não passa dele.
+  function levelOf(rec, st, sc) {
+    let days;
+    if (rec && typeof rec.nivel === "number") {
+      const from = rec.esc === "leve" ? LIGHT : LEVELS;
+      days = from[Math.max(0, Math.min(from.length - 1, rec.nivel | 0))];
+    } else days = STEPS[st ? st.step : clampStep(rec && rec.step)];
+    let i = 0;
+    while (i + 1 < sc.length && sc[i + 1] <= days) i++;
+    return i;
+  }
+  // step antigo equivalente a um intervalo (para versões antigas do site)
+  const stepOfDays = days => { let i = 0; while (i + 1 < STEPS.length && STEPS[i + 1] <= days) i++; return i; };
+
+  // Espalha a carga: intervalos de 7 dias ou mais vão para o dia menos cheio entre a data, a véspera e o dia seguinte
+  function smooth(due, days, id, now) {
+    if (days < 7) return due;
+    const load = {};
+    agenda(now).forEach(it => { if (it.id !== id) load[it.due] = (load[it.due] || 0) + 1; });
+    let best = due;
+    [addDays(due, -1), addDays(due, 1)].forEach(d => { if ((load[d] || 0) < (load[best] || 0)) best = d; });
+    return best;
+  }
+
+  // Próxima revisão depois de uma nota: {nivel, esc, due} ou {nivel, esc, mastered: true}
+  //   normal: fácil +2, com esforço +1, não lembrei volta ao começo; dominada só com "fácil" na revisão de 60 dias
+  //   Inglês leve: fácil ou com esforço avançam (3 → 14 → 45 dias e dominada); não lembrei recomeça
+  function nextOf(id, rec, st, grade, now) {
+    const sc = scaleOf(id), leve = sc === LIGHT, top = sc.length - 1, esc = leve ? "leve" : "";
+    if (grade === "z") return { nivel: 0, esc, due: addDays(today(now), sc[0]) };
+    const lv = levelOf(rec, st, sc);
+    if (lv === top && (leve || grade === "f")) return { nivel: top, esc, mastered: true };
+    const nv = Math.min(top, lv + (leve || grade !== "f" ? 1 : 2));
+    return { nivel: nv, esc, due: smooth(addDays(today(now), sc[nv]), sc[nv], id, now) };
+  }
+
   // Todas as revisões marcadas, da mais antiga para a mais nova: [{id, due, step, src, n, since?}]
   function agenda(now) {
     const recs = readAll(), prog = read(PKEY, {}), t = today(now), out = [];
     for (const id in recs) {
+      if (hidden(id)) continue;
       const st = stateOf(recs[id]);
       if (st) out.push({ id, due: st.due, step: st.step, src: st.src, n: (Array.isArray(recs[id].hist) ? recs[id].hist.length : 0) + 1 });
     }
     // marca "↻ Revisar" do formato anterior (sem data): fica para hoje até você agendar, revisar ou tirar
     for (const id in prog) {
       const p = prog[id], r = recs[id];
-      if (!p || !p.rv || (r && ("due" in r || stateOf(r)))) continue;
+      if (!p || !p.rv || hidden(id) || (r && ("due" in r || stateOf(r)))) continue;
       out.push({ id, due: t, step: 0, src: "manual", n: 1, since: Number(p.rv) || null });
     }
     return out.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.id < b.id ? -1 : 1));
@@ -3618,10 +3666,8 @@ const RV = (() => {
 
   // Data da próxima revisão se você disser que foi fácil / com esforço / não lembrei (sem gravar)
   function preview(id, grade, now) {
-    const rec = readAll()[id] || {}, st = stateOf(rec);
-    let step = st ? st.step : clampStep(rec.step);
-    step = grade === "f" ? step + 1 : grade === "z" ? 0 : step;
-    return step >= STEPS.length ? null : addDays(today(now), STEPS[step]);   // null = aula dominada
+    const rec = readAll()[id] || {}, nx = nextOf(id, rec, stateOf(rec), grade, now);
+    return nx.mastered ? null : nx.due;   // null = aula dominada
   }
 
   function write(all) {
@@ -3681,20 +3727,23 @@ const RV = (() => {
     return null;
   }
 
-  // Revisão feita. Nota: "z" não lembrei (volta amanhã), "m" com esforço (mesmo intervalo), "f" fácil (intervalo maior).
-  // Fácil no último intervalo (60 dias) = aula dominada: sai da agenda.
+  // Revisão feita. Nota: "z" não lembrei (recomeça), "m" com esforço (meio passo), "f" fácil (passo inteiro).
+  // Fácil na revisão de 60 dias (no Inglês leve: lembrar na de 45) = aula dominada: sai da agenda.
   function complete(id, grade, now) {
+    now = now == null ? Date.now() : now;
+    const rec0 = readAll()[id] || {}, nx = nextOf(id, rec0, stateOf(rec0), grade, now);
     return save(id, (r, st, t, ts) => {
-      let step = st ? st.step : clampStep(r.step);
-      step = grade === "f" ? step + 1 : grade === "z" ? 0 : step;
       r.hist = (Array.isArray(r.hist) ? r.hist : []).concat([[ts, grade]]).slice(-12);
       r.done = ts;
-      if (step >= STEPS.length) { r.due = null; r.step = STEPS.length - 1; r.mastered = ts; }
-      else { r.step = step; r.due = addDays(t, STEPS[step]); delete r.mastered; }
+      r.nivel = nx.nivel;
+      if (nx.esc) r.esc = nx.esc; else delete r.esc;
+      r.step = stepOfDays((nx.esc ? LIGHT : LEVELS)[nx.nivel]);
+      if (nx.mastered) { r.due = null; r.mastered = ts; }
+      else { r.due = nx.due; delete r.mastered; }
     }, now);
   }
 
-  // Quiz da aula aprovado. 1ª aprovação: primeira revisão amanhã (se você ainda não tinha marcado uma data).
+  // Quiz da aula aprovado. 1ª aprovação: primeira revisão amanhã (Inglês leve: em 3 dias), se você ainda não tinha marcado uma data.
   // Refazer o quiz no dia da revisão (ou depois) conta como revisão feita: tudo certo = fácil, senão = com esforço.
   function quizPassed(id, score, total, now) {
     now = now == null ? Date.now() : now;
@@ -3704,7 +3753,8 @@ const RV = (() => {
       r.score = score; r.total = total;
       if (!r.passedAt) {
         r.passedAt = now;
-        if (!st) { r.due = addDays(t, STEPS[0]); r.step = 0; r.src = "quiz"; }
+        if (!st) { const sc = scaleOf(id); r.due = addDays(t, sc[0]); r.step = stepOfDays(sc[0]); r.nivel = 0; r.src = "quiz";
+                   if (sc === LIGHT) r.esc = "leve"; else delete r.esc; }
       }
     }, now);
     return readAll()[id];
@@ -3749,9 +3799,10 @@ const RV = (() => {
   // ---- Meta diária: quantas revisões por dia (preferência) e a fila do que passa dela ----
   // A meta não muda nenhuma data da agenda: só decide o que é "de hoje" e o que espera na fila.
   const PREF_KEY = "roteiro-rev-prefs", DOSES = [3, 5, 8, 10, 0];   // 0 = sem limite
+  // ingles: agenda das aulas de vídeo de Inglês (fases 0 a 5): "leve" (3, 14, 45 dias), "normal" ou "off" (sem agenda)
   function prefs() {
     const p = read(PREF_KEY, {}), d = p.porDia == null ? NaN : Number(p.porDia);
-    return { porDia: DOSES.indexOf(d) >= 0 ? d : 5, t: Number(p.t) || 0 };
+    return { porDia: DOSES.indexOf(d) >= 0 ? d : 5, ingles: INGLES.indexOf(p.ingles) >= 0 ? p.ingles : "leve", t: Number(p.t) || 0 };
   }
   function setPrefs(ch, now) {
     const p = Object.assign(prefs(), ch || {}, { t: now == null ? Date.now() : now });
@@ -3805,7 +3856,7 @@ const RV = (() => {
     return { plano, fim, fila: D.fila.length, porDia: D.porDia, media: n > 1 ? chegam / (n - 1) : 0 };
   }
 
-  return { KEY, STEPS, PREF_KEY, DOSES, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
+  return { KEY, STEPS, LEVELS, LIGHT, INGLES, isLight, scaleOf, PREF_KEY, DOSES, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
            schedule, remove, restore, complete, quizPassed, stats, appendNote, prefs, setPrefs, doneToday, dose, project };
 })();
 if (typeof module !== "undefined") module.exports = RV;
@@ -10108,7 +10159,7 @@ function lv2ShowReview(root, rec) {
   let msg;
   if (st) {
     const n = RV.between(RV.today(), st.due), quando = RV.when(st.due) + (n >= 2 ? ` (${RV.fmt(st.due)})` : "");
-    msg = `🔁 Próxima revisão: <b>${quando}</b>. Nesse dia, refaça este quiz e um exercício 🟡 de cabeça: lembrando bem, o intervalo cresce (3, 7, 21 e 60 dias). ` +
+    msg = `🔁 Próxima revisão: <b>${quando}</b>. Nesse dia, refaça este quiz e um exercício 🟡 de cabeça: lembrando bem, o intervalo cresce aos poucos, até 60 dias. ` +
           `A agenda completa fica na página <a href="revisoes.html">Revisões</a>.`;
   } else if (rec.mastered) {
     msg = `🏆 Aula dominada: você lembrou bem em todas as revisões, então ela saiu da agenda.`;

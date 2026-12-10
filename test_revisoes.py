@@ -98,24 +98,24 @@ out.previa = ["z", "m", "f"].map(g => RV.preview("ia-0-1-1", g, NOW));
 """)
         self.assertEqual(r["passos"], [[1, "2026-11-30"], [2, "2026-12-04"], [3, "2026-12-18"], [4, "2027-01-26"], None])
         self.assertTrue(r["dominada"])
-        self.assertEqual((r["esforco"]["step"], r["esforco"]["due"]), (2, "2026-12-04"))   # com esforço: mesmo intervalo
+        self.assertEqual((r["esforco"]["step"], r["esforco"]["due"]), (2, "2026-12-11"))   # com esforço: meio passo (7 → 14 dias)
         self.assertEqual((r["esqueci"]["step"], r["esqueci"]["due"]), (0, "2026-11-28"))   # não lembrei: amanhã
         self.assertEqual(r["hist"], 12)
-        self.assertEqual(r["previa"], ["2026-11-28", "2026-11-28", "2026-11-30"])
+        self.assertEqual(r["previa"], ["2026-11-28", "2027-01-26", None])   # no topo: com esforço repete 60 dias; fácil domina
 
     def test_quiz_agenda_a_primeira_e_refazer_no_dia_conta_como_revisao(self):
         r = rodar("""
-RV.quizPassed("ing-0-0-0", 2, 3, NOW);
-out.primeira = R()["ing-0-0-0"];
-RV.quizPassed("ing-0-0-0", 3, 3, NOW + 3600e3);              // antes do dia: só atualiza a nota
-out.antesDoDia = RV.stateOf(R()["ing-0-0-0"]);
-RV.quizPassed("ing-0-0-0", 3, 3, NOW + DAY);                 // no dia da revisão, tudo certo = fácil
-out.noDia = RV.stateOf(R()["ing-0-0-0"]);
-out.notas = R()["ing-0-0-0"].hist.map(h => h[1]);
+RV.quizPassed("ia-0-0-0", 2, 3, NOW);
+out.primeira = R()["ia-0-0-0"];
+RV.quizPassed("ia-0-0-0", 3, 3, NOW + 3600e3);              // antes do dia: só atualiza a nota
+out.antesDoDia = RV.stateOf(R()["ia-0-0-0"]);
+RV.quizPassed("ia-0-0-0", 3, 3, NOW + DAY);                 // no dia da revisão, tudo certo = fácil
+out.noDia = RV.stateOf(R()["ia-0-0-0"]);
+out.notas = R()["ia-0-0-0"].hist.map(h => h[1]);
 limpa();
-RV.schedule("ing-0-0-1", "2026-12-05", NOW);                 // você já tinha marcado uma data
-RV.quizPassed("ing-0-0-1", 3, 3, NOW);
-out.manual = RV.stateOf(R()["ing-0-0-1"]);
+RV.schedule("ia-0-0-1", "2026-12-05", NOW);                 // você já tinha marcado uma data
+RV.quizPassed("ia-0-0-1", 3, 3, NOW);
+out.manual = RV.stateOf(R()["ia-0-0-1"]);
 """)
         p = r["primeira"]
         self.assertEqual((p["due"], p["step"], p["src"], p["score"], p["total"]), ("2026-11-28", 0, "quiz", 2, 3))
@@ -210,6 +210,84 @@ out.oito = RV.project(NOW, 8, 14);
         self.assertEqual(r["oito"]["fim"], 3)
 
 
+class EscalaDeMeioPassoEInglesLeve(unittest.TestCase):
+    def test_com_esforco_avanca_meio_passo_e_so_facil_nos_60_domina(self):
+        r = rodar("""
+RV.schedule("ia-0-1-0", "2026-11-27", NOW);
+out.dias = [];
+for (let i = 0; i < 10; i++) { RV.complete("ia-0-1-0", "m", NOW); const x = R()["ia-0-1-0"]; out.dias.push(x.due ? RV.between("2026-11-27", x.due) : null); }
+out.rec = R()["ia-0-1-0"];
+RV.complete("ia-0-1-0", "f", NOW); out.dominada = Boolean(R()["ia-0-1-0"].mastered);
+limpa();
+RV.schedule("ia-0-1-1", "2026-11-27", NOW);
+for (let i = 0; i < 4; i++) RV.complete("ia-0-1-1", "f", NOW);      // 3 → 7 → 21 → 60
+out.f4 = R()["ia-0-1-1"];
+limpa();
+store["roteiro-review-v1"] = JSON.stringify({ "ia-0-1-2": { due: "2026-11-27", step: 3, src: "quiz", next: [] } });   // registro antigo (21 dias)
+out.antigaM = RV.preview("ia-0-1-2", "m", NOW); out.antigaF = RV.preview("ia-0-1-2", "f", NOW);
+""")
+        self.assertEqual(r["dias"], [2, 3, 5, 7, 14, 21, 40, 60, 60, 60])   # com esforço nunca domina
+        self.assertEqual((r["rec"]["nivel"], r["rec"]["step"]), (8, 4))     # step antigo continua gravado
+        self.assertTrue(r["dominada"])
+        self.assertEqual((r["f4"]["nivel"], r["f4"]["step"], r["f4"]["due"]), (8, 4, "2027-01-26"))
+        self.assertEqual((r["antigaM"], r["antigaF"]), ("2027-01-06", "2027-01-26"))   # 21 dias: +1 → 40; +2 → 60
+
+    def test_ingles_leve_3_14_45_e_so_nao_lembrei_recomeca(self):
+        r = rodar("""
+RV.quizPassed("ing-0-0-0", 3, 3, NOW);
+out.primeira = R()["ing-0-0-0"];
+RV.complete("ing-0-0-0", "m", NOW); out.m1 = R()["ing-0-0-0"].due;
+RV.complete("ing-0-0-0", "z", NOW); out.z = R()["ing-0-0-0"].due;
+RV.complete("ing-0-0-0", "f", NOW); RV.complete("ing-0-0-0", "m", NOW); out.topo = R()["ing-0-0-0"];
+RV.complete("ing-0-0-0", "m", NOW); out.dominada = Boolean(R()["ing-0-0-0"].mastered);
+RV.quizPassed("ing-6-0-0", 3, 3, NOW); out.modulo7 = R()["ing-6-0-0"].due;    // Inglês para IA: agenda normal
+out.escala = [RV.scaleOf("ing-5-3-1"), RV.scaleOf("ing-6-0-0"), RV.scaleOf("mat-0-0-0")];
+""")
+        p = r["primeira"]
+        self.assertEqual((p["due"], p["nivel"], p["esc"]), ("2026-11-30", 0, "leve"))
+        self.assertEqual((r["m1"], r["z"]), ("2026-12-11", "2026-11-30"))   # com esforço avança; não lembrei recomeça
+        self.assertEqual((r["topo"]["nivel"], r["topo"]["due"], r["topo"]["step"]), (2, "2027-01-11", 3))
+        self.assertTrue(r["dominada"])
+        self.assertEqual(r["modulo7"], "2026-11-28")
+        self.assertEqual(r["escala"], [[3, 14, 45], [1, 2, 3, 5, 7, 14, 21, 40, 60], [1, 2, 3, 5, 7, 14, 21, 40, 60]])
+
+    def test_modo_normal_e_sem_agenda_no_ingles(self):
+        r = rodar("""
+RV.quizPassed("ing-0-0-0", 3, 3, NOW); RV.complete("ing-0-0-0", "f", NOW);    // leve: 14 dias
+RV.quizPassed("ing-6-0-0", 3, 3, NOW);
+RV.setPrefs({ ingles: "normal" }, NOW);
+out.normalF = RV.preview("ing-0-0-0", "f", NOW);                           // 14 dias na escala normal: +2 → 40
+out.ids = RV.agenda(NOW).map(it => it.id);
+RV.setPrefs({ ingles: "off" }, NOW);
+out.semAgenda = RV.agenda(NOW).map(it => it.id);
+out.guardado = Boolean(R()["ing-0-0-0"].due);
+RV.setPrefs({ ingles: "leve" }, NOW);
+out.volta = RV.agenda(NOW).map(it => it.id);
+store["roteiro-rev-prefs"] = JSON.stringify({ porDia: 5, ingles: "xx" }); out.invalido = RV.prefs().ingles;
+""")
+        self.assertEqual(r["normalF"], "2027-01-06")
+        self.assertEqual(r["ids"], ["ing-6-0-0", "ing-0-0-0"])
+        self.assertEqual(r["semAgenda"], ["ing-6-0-0"])     # só as aulas de vídeo somem
+        self.assertTrue(r["guardado"])                      # nada é apagado
+        self.assertEqual(r["volta"], r["ids"])
+        self.assertEqual(r["invalido"], "leve")
+
+    def test_intervalos_longos_vao_para_o_dia_mais_vazio(self):
+        r = rodar("""
+const rec = { "ia-0-1-0": { due: "2026-11-27", step: 2, nivel: 4, src: "quiz", next: [] } };   // 7 dias: com esforço → 14
+for (let k = 0; k < 3; k++) rec["mat-0-0-" + k] = { due: "2026-12-11", step: 2, src: "quiz" };   // o dia certo está cheio
+rec["mat-0-1-0"] = { due: "2026-12-12", step: 2, src: "quiz" };
+rec["ia-0-2-0"] = { due: "2026-11-27", step: 0, nivel: 0, src: "quiz", next: [] };              // 1 dia: não se mexe
+rec["mat-0-2-0"] = { due: "2026-11-28", step: 2, src: "quiz" };
+store["roteiro-review-v1"] = JSON.stringify(rec);
+out.previa = RV.preview("ia-0-1-0", "m", NOW);
+RV.complete("ia-0-1-0", "m", NOW); out.longo = R()["ia-0-1-0"].due;
+RV.complete("ia-0-2-0", "z", NOW); out.curto = R()["ia-0-2-0"].due;
+""")
+        self.assertEqual((r["previa"], r["longo"]), ("2026-12-10", "2026-12-10"))   # 11/12 tem 3, 10/12 nenhuma
+        self.assertEqual(r["curto"], "2026-11-28")
+
+
 class PaginasComAgenda(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -254,6 +332,8 @@ class PaginasComAgenda(unittest.TestCase):
         self.assertIn("function rvpAjustes(anchor)", s)          # 3, 5, 8, 10 ou sem limite
         self.assertIn("RV.dose(null, null, RV_KEEP)", s)
         self.assertIn('"Na fila<small>', s)
+        self.assertIn('data-ing="', s)                           # agenda das aulas de vídeo de Inglês
+        self.assertIn("1 → 2 → 3 → 5 → 7 → 14 → 21 → 40 → 60 dias", s)
         self.assertNotIn('rvpSection("Atrasadas"', s)
         ia = self.ler("ia.html")
         self.assertIn('rev_prefs: awsReadJson("roteiro-rev-prefs", null)', ia)   # a meta vai para a nuvem

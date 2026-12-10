@@ -595,6 +595,12 @@ function renderRevisoes() {
     '<div class="rvp-kv"><a href="' + rvpLink(id) + '">' + rvEsc(RV_TOPICS[id][1]) + '</a><span class="rvp-muted">' + z + (z === 1 ? " vez" : " vezes") + "</span></div>").join("");
 }
 
+// Agenda das aulas de vídeo de Inglês (fases 0 a 5; o Módulo 7, de Inglês para IA, segue a agenda normal)
+const RV_ING_INFO = {
+  leve: "Leve: revisões em 3, 14 e 45 dias. Lembrou, com ou sem esforço, avança; só <b>não lembrei</b> recomeça.",
+  normal: "Normal: a mesma agenda das outras aulas (de 1 a 60 dias).",
+  off: "Sem agenda: as revisões dessas aulas ficam escondidas, sem apagar nada. Voltando para leve ou normal, elas reaparecem."
+};
 // Meta de revisões por dia: 3, 5, 8, 10 ou sem limite. Diz quando a fila acaba e quantas por dia a seguram.
 function rvpAjustes(anchor) {
   if (RV_MENU && RV_MENU.id === "__meta") { closeReviewMenu(); return; }
@@ -615,8 +621,13 @@ function rvpAjustes(anchor) {
       '<div class="rv-lbl">Revisões por dia</div><div class="rv-chips">' +
       RV.DOSES.map(d => '<button type="button" class="rv-chip' + (d === pd ? " on" : "") + '" data-d="' + d + '">' + (d ? d : "Sem limite") + "</button>").join("") +
       '</div><p class="rvp-aj-info">' + info + "</p>" +
+      '<div class="rv-lbl">Aulas de vídeo de Inglês</div><div class="rv-chips">' +
+      [["leve", "Leve"], ["normal", "Normal"], ["off", "Sem agenda"]].map(([v, n]) =>
+        '<button type="button" class="rv-chip' + (v === RV.prefs().ingles ? " on" : "") + '" data-ing="' + v + '">' + n + "</button>").join("") +
+      '</div><p class="rvp-aj-info">' + RV_ING_INFO[RV.prefs().ingles] + "</p>" +
       '<div class="rv-foot"><span>Vale em todos os aparelhos.</span><button type="button" class="rv-chip on" data-ok>Pronto</button></div>';
     el.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { RV.setPrefs({ porDia: Number(b.dataset.d) }); pinta(); });
+    el.querySelectorAll("[data-ing]").forEach(b => b.onclick = () => { RV.setPrefs({ ingles: b.dataset.ing }); pinta(); });
     el.querySelector("[data-ok]").onclick = closeReviewMenu;
   };
   pinta();
@@ -772,9 +783,11 @@ __CSS__
       <div class="rvp-box" id="rv-semana"></div>
       <div class="rvp-box">
         <h3>Como o site agenda</h3>
-        <div class="rvp-rule"><span>😌</span><span><b>Fácil:</b> a próxima fica mais longe (1 → 3 → 7 → 21 → 60 dias). Fácil nos 60 dias: aula dominada, sai da agenda.</span></div>
-        <div class="rvp-rule"><span>🙂</span><span><b>Com esforço:</b> repete o mesmo intervalo.</span></div>
+        <div class="rvp-rule"><span>😌</span><span><b>Fácil:</b> a próxima fica bem mais longe, pulando um degrau da escala (1 → 2 → 3 → 5 → 7 → 14 → 21 → 40 → 60 dias). Fácil nos 60 dias: aula dominada, sai da agenda.</span></div>
+        <div class="rvp-rule"><span>🙂</span><span><b>Com esforço:</b> avança meio passo, um degrau da escala.</span></div>
         <div class="rvp-rule"><span>😵</span><span><b>Não lembrei:</b> volta amanhã, e o intervalo recomeça.</span></div>
+        <div class="rvp-rule"><span>🇺🇸</span><span><b>Aulas de vídeo de Inglês:</b> agenda leve, em 3, 14 e 45 dias; só “não lembrei” recomeça. Dá para mudar no ✎ da meta.</span></div>
+        <div class="rvp-rule rvp-muted"><span>📆</span><span>Intervalos de 7 dias ou mais podem cair um dia antes ou depois, no dia mais vazio.</span></div>
         <div class="rvp-rule rvp-muted"><span>✅</span><span>Passou no quiz de uma aula? A 1ª revisão fica para o dia seguinte. Refazer o quiz no dia da revisão também conta.</span></div>
         <div class="rvp-rule rvp-muted"><span>↻</span><span>A situação das aulas e os pontos da Jornada não mudam com as revisões.</span></div>
       </div>
