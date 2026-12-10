@@ -155,6 +155,61 @@ out.s = RV.stats(NOW);
         self.assertEqual(s["hard"], [["ia-0-0-0", 2]])
 
 
+class MetaDiariaEFila(unittest.TestCase):
+    # 20 vencidas (14 atrasadas + 6 de hoje) e mais 3 por dia nos próximos dias
+    AGENDA = r"""
+const rec = {};
+for (let i = 0; i < 20; i++) rec["ia-1-0-" + i] = { due: RV.addDays("2026-11-27", i < 14 ? -(14 - i) : 0), step: 1, src: "quiz" };
+for (let d = 1; d <= 20; d++) for (let k = 0; k < 3; k++) rec["mat-" + d + "-0-" + k] = { due: RV.addDays("2026-11-27", d), step: 2, src: "quiz" };
+store["roteiro-review-v1"] = JSON.stringify(rec);
+"""
+
+    def test_preferencia_padrao_e_valores_aceitos(self):
+        r = rodar("""
+out.padrao = RV.prefs().porDia;
+RV.setPrefs({ porDia: 8 }, NOW); out.oito = RV.prefs();
+store["roteiro-rev-prefs"] = JSON.stringify({ porDia: 7 }); out.invalida = RV.prefs().porDia;
+store["roteiro-rev-prefs"] = JSON.stringify({ porDia: 0, t: 5 }); out.semLimite = RV.prefs().porDia;
+""")
+        self.assertEqual(r["padrao"], 5)
+        self.assertEqual(r["oito"]["porDia"], 8)
+        self.assertGreater(r["oito"]["t"], 0)                    # o instante decide a junção com a nuvem
+        self.assertEqual((r["invalida"], r["semLimite"]), (5, 0))
+
+    def test_meta_de_hoje_e_fila(self):
+        r = rodar(self.AGENDA + """
+out.zero = RV.dose(NOW);
+const R0 = R();
+R0["ia-1-0-0"].hist = [[NOW - 3600e3, "f"]]; R0["ia-1-0-1"].hist = [[NOW - 7200e3, "m"], [NOW - 30 * DAY, "f"]];
+store["roteiro-review-v1"] = JSON.stringify(R0);
+out.duas = RV.dose(NOW);
+out.semLimite = RV.dose(NOW, 0);
+out.filtro = RV.dose(NOW, 5, id => id !== "ia-1-0-2");
+""")
+        z = r["zero"]
+        self.assertEqual((z["porDia"], z["feitas"], z["rest"], len(z["hoje"]), len(z["fila"])), (5, 0, 5, 5, 15))
+        self.assertEqual([i["id"] for i in z["hoje"]], ["ia-1-0-0", "ia-1-0-1", "ia-1-0-2", "ia-1-0-3", "ia-1-0-4"])   # as mais antigas
+        d = r["duas"]
+        self.assertEqual((d["feitas"], d["rest"], len(d["fila"])), (2, 3, 17))      # só as feitas HOJE contam
+        self.assertEqual((r["semLimite"]["rest"], len(r["semLimite"]["fila"])), (20, 0))
+        self.assertNotIn("ia-1-0-2", [i["id"] for i in r["filtro"]["hoje"] + r["filtro"]["fila"]])
+
+    def test_projecao_diz_quando_a_fila_acaba(self):
+        r = rodar(self.AGENDA + """
+out.cinco = RV.project(NOW, 5, 30);
+out.tres = RV.project(NOW, 3, 20);
+out.oito = RV.project(NOW, 8, 14);
+""")
+        c = r["cinco"]
+        # hoje faz 5 (fila 15); depois entram 3 e saem 5 por dia: 15 → 13 → ... → 1 → 0 no 8º dia
+        self.assertEqual(c["plano"][0]["n"], 5)
+        self.assertEqual([p["n"] for p in c["plano"][1:4]], [5, 5, 5])
+        self.assertEqual((c["fila"], c["fim"]), (15, 8))
+        self.assertAlmostEqual(c["media"], 3 * 20 / 29, places=3)
+        self.assertIsNone(r["tres"]["fim"])          # 3 por dia = 3 que vencem por dia: a fila não diminui
+        self.assertEqual(r["oito"]["fim"], 3)
+
+
 class PaginasComAgenda(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -192,6 +247,17 @@ class PaginasComAgenda(unittest.TestCase):
         hub = self.ler("index.html")
         self.assertIn('id="av-hoje"', hub)              # as revisões de hoje aparecem no cartão "Hoje" (avisos)
         self.assertNotIn("function cqReviewDone", hub)
+
+    def test_pagina_mostra_meta_fila_e_ajustes(self):
+        s = self.ler("revisoes.html")
+        self.assertIn('id="rv-leg"', s)                          # legenda do calendário da fila
+        self.assertIn("function rvpAjustes(anchor)", s)          # 3, 5, 8, 10 ou sem limite
+        self.assertIn("RV.dose(null, null, RV_KEEP)", s)
+        self.assertIn('"Na fila<small>', s)
+        self.assertNotIn('rvpSection("Atrasadas"', s)
+        ia = self.ler("ia.html")
+        self.assertIn('rev_prefs: awsReadJson("roteiro-rev-prefs", null)', ia)   # a meta vai para a nuvem
+        self.assertIn('"roteiro-rev-prefs"', ia[ia.index("const STUDY_KEYS"):ia.index("const STUDY_PREFIXES")])
 
     def test_sincronizacao_avisa_as_paginas(self):
         s = self.ler("ia.html")

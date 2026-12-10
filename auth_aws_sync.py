@@ -571,7 +571,7 @@ const OFFICIAL_LAMBDA_URL = "https://x37p5anc5yesrwweqfbwxcexsu0dpzdu.lambda-url
 const STUDY_KEYS = [
   "roteiro-ia-v1", "roteiro-answers-v1", "roteiro-review-v1", "roteiro-events-v1", "roteiro-sessions-v1",
   "roteiro-log-start", "roteiro-start-date", "roteiro-hub-pace", "roteiro_portfolio_projects", "roteiro-snap-v1",
-  "roteiro-effort-v1", "roteiro-auto-progress", "roteiro_aws_last_sync", "roteiro_password_hash", "roteiro-admin-rev", "roteiro-sync-base"
+  "roteiro-effort-v1", "roteiro-auto-progress", "roteiro-rev-prefs", "roteiro_aws_last_sync", "roteiro_password_hash", "roteiro-admin-rev", "roteiro-sync-base"
 ];
 const STUDY_PREFIXES = ["roteiro-note-"];
 
@@ -1040,7 +1040,8 @@ function awsCollectExtra() {
     answers: awsReadJson("roteiro-answers-v1", {}),
     events: ev.map(e => [e.t, e.id, e.f, e.to, e.src || "ui"]),
     sessions: ses.map(s => [s.t, s.id || "", s.sec || 0]),
-    log_start: ls > 0 ? ls : null
+    log_start: ls > 0 ? ls : null,
+    rev_prefs: awsReadJson("roteiro-rev-prefs", null)      // meta de revisões por dia (RV.prefs)
   };
 }
 
@@ -1100,6 +1101,12 @@ function awsMergeExtra(x) {
   const ls = lLs && cLs ? Math.min(lLs, cLs) : (lLs || cLs);
   if (ls) try { localStorage.setItem("roteiro-log-start", String(ls)); } catch (e) {}
   if (lLs && (!cLs || lLs < cLs)) localHasMore = true;
+
+  // meta de revisões por dia: fica a escolha mais recente
+  const lP = awsReadJson("roteiro-rev-prefs", null), cP = x.rev_prefs;
+  if (cP && typeof cP === "object" && (!lP || num(cP.t) > num(lP.t))) {
+    try { localStorage.setItem("roteiro-rev-prefs", JSON.stringify(cP)); } catch (e) {}
+  } else if (lP && (!cP || num(lP.t) > num(cP.t))) localHasMore = true;
   return localHasMore;
 }
 

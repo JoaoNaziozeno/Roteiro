@@ -69,8 +69,25 @@ put("roteiro-review-v1", { "ia-0-0-0": { due: "2026-11-25", step: 0, src: "quiz"
 out.l = AV.list(NOW, T); out.u = AV.urgentCount(NOW);
 """)
         rev = [a for a in r["l"] if a["k"] == "rev"][0]
-        self.assertEqual((rev["n"], rev["late"], rev["urg"], rev["ids"]), (2, 1, 2, ["ia-0-0-0", "ing-0-0-0"]))
-        self.assertEqual(r["u"], 2)
+        self.assertEqual((rev["n"], rev["feitas"], rev["porDia"], rev["fila"], rev["urg"], rev["ids"]),
+                         (2, 0, 5, 0, 1, ["ia-0-0-0", "ing-0-0-0"]))
+        self.assertEqual(r["u"], 1)   # a revisão do dia conta 1 no sino, não 1 por revisão
+
+    def test_meta_cumprida_tira_a_revisao_do_sino_mesmo_com_fila(self):
+        r = rodar(r"""
+const rec = {};
+for (let i = 0; i < 6; i++) rec["ia-0-0-" + i] = { due: "2026-11-2" + i, step: 0, src: "quiz" };   // 6 vencidas
+rec["mat-0-0-0"] = { due: "2026-12-01", step: 1, src: "quiz", hist: [[NOW - 3600e3, "f"], [NOW - 7200e3, "f"]] };
+put("roteiro-review-v1", rec);
+put("roteiro-rev-prefs", { porDia: 3, t: 1 });
+out.antes = AV.urgentCount(NOW); out.l = AV.list(NOW, T);
+rec["ing-0-0-0"] = { due: "2026-12-02", step: 1, src: "quiz", hist: [[NOW - 600e3, "m"]] };     // a 3ª revisão de hoje
+put("roteiro-review-v1", rec);
+out.depois = AV.urgentCount(NOW);
+""")
+        rev = [a for a in r["l"] if a["k"] == "rev"][0]
+        self.assertEqual((r["antes"], rev["n"], rev["feitas"], rev["fila"]), (1, 1, 2, 5))
+        self.assertEqual(r["depois"], 0)
 
     def test_pendentes_quiz_e_aula_parada(self):
         r = rodar(r"""

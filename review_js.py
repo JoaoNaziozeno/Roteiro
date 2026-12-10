@@ -212,8 +212,67 @@ const RV = (() => {
     return it.n;
   }
 
-  return { KEY, STEPS, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
-           schedule, remove, restore, complete, quizPassed, stats, appendNote };
+  // ---- Meta diária: quantas revisões por dia (preferência) e a fila do que passa dela ----
+  // A meta não muda nenhuma data da agenda: só decide o que é "de hoje" e o que espera na fila.
+  const PREF_KEY = "roteiro-rev-prefs", DOSES = [3, 5, 8, 10, 0];   // 0 = sem limite
+  function prefs() {
+    const p = read(PREF_KEY, {}), d = p.porDia == null ? NaN : Number(p.porDia);
+    return { porDia: DOSES.indexOf(d) >= 0 ? d : 5, t: Number(p.t) || 0 };
+  }
+  function setPrefs(ch, now) {
+    const p = Object.assign(prefs(), ch || {}, { t: now == null ? Date.now() : now });
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) {}
+    if (typeof scheduleAwsRealtimeSync === "function") scheduleAwsRealtimeSync();
+    changed(null);
+    return p;
+  }
+
+  // Revisões registradas hoje (o histórico de cada aula guarda o instante de cada revisão)
+  function doneToday(now) {
+    const t = today(now), recs = readAll();
+    let n = 0;
+    for (const id in recs) {
+      const h = recs[id] && Array.isArray(recs[id].hist) ? recs[id].hist : [];
+      h.forEach(e => { const ts = Number(e && e[0]); if (ts && today(ts) === t) n++; });
+    }
+    return n;
+  }
+
+  // Meta de hoje: as mais antigas primeiro, até a meta (descontando as já feitas hoje); o resto é a fila.
+  // porDia: null = a preferência salva · keep(id): filtro opcional (a página Revisões tira aulas fora do roteiro)
+  function dose(now, porDia, keep) {
+    const t = today(now), pd = porDia == null ? prefs().porDia : porDia;
+    const due = agenda(now).filter(it => it.due <= t && (!keep || keep(it.id)));
+    const feitas = doneToday(now), rest = pd ? Math.max(0, Math.min(pd - feitas, due.length)) : due.length;
+    return { porDia: pd, feitas, rest, hoje: due.slice(0, rest), fila: due.slice(rest) };
+  }
+
+  // Projeção da fila, dia a dia: entram as revisões marcadas para o dia e saem até porDia (sem limite: todas).
+  // É uma estimativa: não conta as próximas revisões que as revisões feitas vão gerar.
+  // fim = em quantos dias a fila acaba (0 = não há fila; null = não acaba no período) · media = revisões que vencem por dia
+  function project(now, porDia, days, keep) {
+    const D = dose(now, porDia, keep), t = today(now), n = days || 14, porData = {};
+    agenda(now).forEach(it => {
+      if (keep && !keep(it.id)) return;
+      const d = it.due < t ? t : it.due;
+      porData[d] = (porData[d] || 0) + 1;
+    });
+    let fila = 0, fim = null, chegam = 0;
+    const plano = [];
+    for (let i = 0; i < n; i++) {
+      const d = addDays(t, i), c = porData[d] || 0;
+      fila += c;
+      if (i) chegam += c;
+      const faz = Math.min(!D.porDia ? fila : i === 0 ? D.rest : D.porDia, fila);
+      fila -= faz;
+      plano.push({ d, n: faz + (i === 0 ? D.feitas : 0), feitas: i === 0 ? D.feitas : 0 });
+      if (fim === null && fila === 0) fim = i;
+    }
+    return { plano, fim, fila: D.fila.length, porDia: D.porDia, media: n > 1 ? chegam / (n - 1) : 0 };
+  }
+
+  return { KEY, STEPS, PREF_KEY, DOSES, today, addDays, between, fmt, when, stateOf, agenda, byId, counts, preview,
+           schedule, remove, restore, complete, quizPassed, stats, appendNote, prefs, setPrefs, doneToday, dose, project };
 })();
 if (typeof module !== "undefined") module.exports = RV;
 """
@@ -223,6 +282,7 @@ REVIEW_UI_CSS = r"""
 .nav-rv-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;
   background:var(--t-hub);color:#04201d;font-size:.68rem;font-weight:800;line-height:1;vertical-align:1px}
 .nav-rv-badge.late{background:#ef6b5b;color:#fff}
+.nav-rv-badge.ok{background:#2fa36b;color:#fff}
 .nav-rv-badge[hidden]{display:none}
 .rv-menu{position:fixed;z-index:100000;width:320px;max-width:calc(100vw - 20px);padding:12px;border-radius:14px;
   border:1px solid var(--bd);background:var(--card);color:var(--tx);box-shadow:0 24px 60px rgba(0,0,0,.45);font-size:.85rem}
@@ -352,15 +412,16 @@ function openReviewMenu(id, anchor, mode) {
   const first = el.querySelector("button,input"); if (first) first.focus({ preventScroll: true });
 }
 
-// Contador do item "Revisões" no menu: revisões de hoje + atrasadas (vermelho se houver atrasada)
+// Contador do item "Revisões" no menu: o que falta da meta de hoje; ✓ quando ela foi cumprida (mesmo com fila)
 function rvNavBadge() {
   const b = document.getElementById("nav-rv-badge");
   if (!b || typeof RV === "undefined") return;
-  const c = RV.counts();
-  b.textContent = c.due;
-  b.hidden = !c.due;
-  b.classList.toggle("late", c.late > 0);
-  b.title = c.late ? c.late + " atrasada(s) e " + c.hoje + " para hoje" : c.hoje + " para hoje";
+  const D = RV.dose(), fila = D.fila.length ? " · fila: " + D.fila.length : "";
+  b.classList.remove("late");
+  b.classList.toggle("ok", !D.rest && D.feitas > 0);
+  b.textContent = D.rest ? D.rest : "✓";
+  b.hidden = !D.rest && !D.feitas;
+  b.title = D.rest ? (D.rest === 1 ? "Falta 1" : "Faltam " + D.rest) + " da meta de hoje" + fila : "Meta de hoje cumprida" + fila;
 }
 if (typeof window !== "undefined") window.addEventListener("rv:change", () => { try { rvNavBadge(); } catch (e) {} });
 """
