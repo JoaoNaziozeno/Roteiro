@@ -5160,7 +5160,8 @@ async function awsRealtimePullFromDynamoDB() {
   }
   if (cloud.pace) {
     try { localStorage.setItem("roteiro-hub-pace", cloud.pace); } catch (e) {}
-    if (typeof currentPace !== "undefined" && typeof HUB_PRESETS !== "undefined" && HUB_PRESETS[cloud.pace]) currentPace = cloud.pace;
+    if (typeof hubApplyPace === "function") hubApplyPace(cloud.pace);   // inclui a meta personalizada ("custom:...")
+    else if (typeof currentPace !== "undefined" && typeof HUB_PRESETS !== "undefined" && HUB_PRESETS[cloud.pace]) currentPace = cloud.pace;
   }
   setSyncBase(cloud.progress || {});
   const extraChanged = awsMergeExtra(cloud.extra);

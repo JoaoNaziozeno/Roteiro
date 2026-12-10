@@ -3579,6 +3579,19 @@ input:checked + .slider:before { transform: translateX(14px); }
 #jr-banner-text>b:first-child{display:block;font-size:.95rem}
 .jr-banner-sub{display:block;margin-top:4px;font-size:.84rem;font-weight:500;line-height:1.55;color:var(--tx)}
 .jr-banner-sub+.jr-banner-sub{margin-top:6px;font-size:.76rem;color:var(--mu)}
+/* Meta personalizada: meses, data final ou calculadora pelas horas por semana */
+.jr-goal{margin:0 0 14px;padding:14px 16px;border:1px solid var(--t-hub,#2dd4bf);border-radius:16px;background:var(--card)}
+.jr-goal[hidden]{display:none}
+.jr-goal h4{margin:0 0 2px;font-size:.98rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.jr-goal h4 button{border:0;background:none;color:var(--mu);font:inherit;font-size:1.1rem;cursor:pointer;padding:0 4px}
+.jr-goal .jr-goal-sub{margin:0 0 10px;font-size:.78rem;color:var(--mu)}
+.jr-goal .jr-goal-lbl{margin:12px 0 6px;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.jr-goal .jr-goal-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.jr-goal .jr-goal-chips input{min-height:32px;padding:4px 8px;border-radius:99px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;font-size:.78rem;color-scheme:dark light}
+.jr-goal .jr-goal-res{margin-top:10px;padding:11px 12px;border-radius:12px;background:color-mix(in srgb,var(--t-hub,#2dd4bf) 12%,transparent);font-size:.82rem;line-height:1.45}
+.jr-goal .jr-goal-res b{display:block;font-size:.95rem}
+.jr-goal .jr-goal-res span{display:block;color:var(--mu);margin-top:3px}
+.jr-goal .jr-goal-res .speed-preset-btn{margin-top:9px}
 
 .cq-sect{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:24px 26px;margin-bottom:28px;box-shadow:0 14px 40px rgba(6,20,27,.4)}
 .cq-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
@@ -5361,6 +5374,7 @@ try { avBellBadge(); } catch (e) {}  // número vermelho do sino (revisões + pr
         <button class="speed-preset-btn" id="btn-pace-sprint" onclick="setHubPace('sprint')">⚡ 4 meses</button>
         <button class="speed-preset-btn active" id="btn-pace-optimistic" onclick="setHubPace('optimistic')">🚀 6 meses</button>
         <button class="speed-preset-btn" id="btn-pace-standard" onclick="setHubPace('standard')">🎯 14 meses</button>
+        <button class="speed-preset-btn" id="btn-pace-custom" onclick="hubGoalToggle()" aria-controls="jr-goal">✏️ Personalizada</button>
       </div>
     </div>
 
@@ -5371,6 +5385,8 @@ try { avBellBadge(); } catch (e) {}  // número vermelho do sino (revisões + pr
         <button class="speed-reset-btn" onclick="resetStartDateToday()">Hoje</button>
       </div>
     </div>
+
+    <div class="jr-goal" id="jr-goal" hidden role="region" aria-label="Meta personalizada"></div>
 
     <div class="speed-diagnosis-card pace-nodata" id="jr-banner">
       <div id="jr-banner-text" style="flex:1">Carregando seus dados…</div>
@@ -6413,7 +6429,8 @@ async function awsRealtimePullFromDynamoDB() {
   }
   if (cloud.pace) {
     try { localStorage.setItem("roteiro-hub-pace", cloud.pace); } catch (e) {}
-    if (typeof currentPace !== "undefined" && typeof HUB_PRESETS !== "undefined" && HUB_PRESETS[cloud.pace]) currentPace = cloud.pace;
+    if (typeof hubApplyPace === "function") hubApplyPace(cloud.pace);   // inclui a meta personalizada ("custom:...")
+    else if (typeof currentPace !== "undefined" && typeof HUB_PRESETS !== "undefined" && HUB_PRESETS[cloud.pace]) currentPace = cloud.pace;
   }
   setSyncBase(cloud.progress || {});
   const extraChanged = awsMergeExtra(cloud.extra);
@@ -6667,18 +6684,104 @@ function triggerPulse() {
   c.classList.remove("pulse-update"); void c.offsetWidth; c.classList.add("pulse-update");
   setTimeout(() => c.classList.remove("pulse-update"), 700);
 }
+// Meta personalizada, guardada em PACE_KEY (e na nuvem, no campo "pace") como "custom:9m" (meses a partir do
+// início, acompanha a data de início) ou "custom:AAAA-MM-DD" (data final fixa)
+let hubCustom = null, hubGoalHoras = 10;
+function hubParseCustom(v) {
+  const m = /^custom:(\d{1,2})m$/.exec(v || "");
+  if (m && +m[1] >= 1 && +m[1] <= 60) return { months: +m[1] };
+  const d = /^custom:(\d{4}-\d{2}-\d{2})$/.exec(v || "");
+  return d ? { date: d[1] } : null;
+}
+// Aplica uma meta vinda do navegador ou da nuvem: um dos atalhos (4, 6, 14 meses, sem meta) ou a personalizada
+function hubApplyPace(v) {
+  const c = hubParseCustom(v);
+  if (c) { hubCustom = c; currentPace = "custom"; return true; }
+  if (v && HUB_PRESETS[v] && v !== "custom") { currentPace = v; return true; }
+  return false;
+}
+// A meta personalizada como os atalhos: {months, days, nome (para as frases), botao}
+function hubCustomPreset() {
+  if (!hubCustom) return null;
+  const DAY = 86400000, start = new Date(currentStartDate + "T00:00:00");
+  let end;
+  if (hubCustom.months) { end = new Date(start); end.setMonth(end.getMonth() + hubCustom.months); }
+  else end = new Date(hubCustom.date + "T00:00:00");
+  const days = Math.max(1, Math.round((end - start) / DAY));
+  return hubCustom.months
+    ? { months: hubCustom.months, days, nome: "sua meta de " + hubCustom.months + " meses", botao: "✏️ " + hubCustom.months + " meses" }
+    : { months: Math.round(days / 30.44), days, nome: "sua meta de " + formatDateBR(end), botao: "✏️ até " + formatDateBR(end).slice(0, 5) };
+}
+function hubSetCustom(c) {
+  if (!c) return;
+  hubCustom = c; currentPace = "custom";
+  try { localStorage.setItem(PACE_KEY, "custom:" + (c.months ? c.months + "m" : c.date)); } catch (e) {}
+  if (typeof scheduleAwsRealtimeSync === "function") scheduleAwsRealtimeSync();
+  triggerPulse(); calcAndPaint();
+}
+function hubGoalToggle() {
+  const g = jrEl("jr-goal"); if (!g) return;
+  g.hidden = !g.hidden;
+  jrEl("btn-pace-custom").setAttribute("aria-expanded", String(!g.hidden));
+  if (!g.hidden) hubGoalPaint();
+}
+
+// Painel da meta personalizada. A calculadora estima a data final pelas horas por semana:
+// cada ponto pede o seu tempo médio (RM.hoursPerPoint; sem registro, 0,3 h) mais o das revisões
+// (umas 6,4 por aula, de uns 6 min cada, divididas pelos pontos médios de uma aula).
+const HUB_GOAL_MESES = [9, 10, 12, 18], HUB_GOAL_HORAS = [5, 7, 10, 14, 20];
+// H horas por semana; J = window.__jr (remaining, hpp, T, now); ini = início (ms) → data final, meses desde o início e a sugestão
+function hubGoalCalc(H, J, ini) {
+  const DAY = 86400000, hpp = J.hpp || 0.3, rev = 6.4 * 0.1 / (J.T.points / J.T.topics);
+  const fim = J.now + J.remaining / (H / (hpp + rev)) * 7 * DAY, meses = (fim - ini) / (30.44 * DAY);
+  return { hpp, rev, fim, meses, aulasH: H * hpp / (hpp + rev), sug: Math.min(60, Math.max(1, Math.ceil(meses))) };
+}
+function hubGoalPaint() {
+  const g = jrEl("jr-goal"); if (!g || g.hidden) return;
+  const DAY = 86400000, J = window.__jr || {}, now = J.now || Date.now();
+  const ini = new Date(currentStartDate + "T00:00:00").getTime();
+  const on = currentPace === "custom" && hubCustom ? hubCustom : {};
+  const chip = (t, ativo, data) => '<button type="button" class="speed-preset-btn' + (ativo ? " active" : "") + '" ' + data + ">" + t + "</button>";
+  const pre = hubCustomPreset();
+  let h = '<h4><span>✏️ Meta personalizada</span><button type="button" onclick="hubGoalToggle()" aria-label="Fechar">✕</button></h4>' +
+    '<p class="jr-goal-sub">Contando do início, ' + formatDateBR(new Date(ini)) + "." +
+    (on.months || on.date ? " Meta atual: <b>" + pre.nome.replace("sua meta de ", "") + "</b>." : "") + "</p>" +
+    '<div class="jr-goal-lbl">Até quando?</div><div class="jr-goal-chips">' +
+    HUB_GOAL_MESES.map(m => chip(m + " meses", on.months === m, 'data-m="' + m + '"')).join("") +
+    '<input type="date" id="jr-goal-date" aria-label="Data final" value="' + (on.date || "") + '" min="' + currentStartDate + '"></div>';
+  // calculadora
+  const T = J.T, rem = J.remaining || 0;
+  h += '<div class="jr-goal-lbl">Ou calcule pelo seu tempo</div>' +
+    '<div style="font-size:.82rem;margin-bottom:6px">Quantas horas por semana você consegue estudar?</div><div class="jr-goal-chips">' +
+    HUB_GOAL_HORAS.map(x => chip(x + " h", x === hubGoalHoras, 'data-h="' + x + '"')).join("") + "</div>";
+  if (T && rem > 0) {
+    const H = hubGoalHoras, { hpp, fim, meses, aulasH, sug } = hubGoalCalc(H, J, ini);
+    h += '<div class="jr-goal-res"><b>Com ' + H + " h por semana, você termina por volta de " + formatDateBR(new Date(fim)) + ".</b>" +
+      "<span>São ≈ " + Math.round(aulasH) + " h de aulas novas e " + Math.round(H - aulasH) + " h de revisões por semana; " +
+      (meses >= 1 ? "uns " + Math.round(meses) + " meses desde o início" : "menos de 1 mês desde o início") + ". A conta usa " +
+      (J.hpp ? "o seu tempo médio (" + Math.round(hpp * 60) + " min por ponto)" : "uns " + Math.round(hpp * 60) + " min por ponto (o seu tempo médio aparece depois de umas 3 h de sessões registradas)") +
+      " e umas 6 revisões por aula.</span>" + chip("Usar " + sug + " meses", true, 'data-m="' + sug + '"') + "</div>";
+  } else if (T) h += '<div class="jr-goal-res"><b>Roteiro concluído 🎓</b></div>';
+  g.innerHTML = h;
+  g.querySelectorAll("[data-m]").forEach(b => b.onclick = () => hubSetCustom({ months: +b.dataset.m }));
+  g.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { hubGoalHoras = +b.dataset.h; hubGoalPaint(); });
+  const di = jrEl("jr-goal-date");
+  di.onchange = () => { if (/^\d{4}-\d{2}-\d{2}$/.test(di.value) && di.value > currentStartDate) hubSetCustom({ date: di.value }); };
+}
+
 function loadPaceSettings() {
   try {
     const sp = localStorage.getItem(PACE_KEY);
-    if (sp && HUB_PRESETS[sp]) currentPace = sp;
+    if (sp) hubApplyPace(sp);
     const ss = localStorage.getItem(START_KEY);
     if (ss && /^\d{4}-\d{2}-\d{2}$/.test(ss)) currentStartDate = ss;
     else { currentStartDate = new Date().toISOString().slice(0, 10); localStorage.setItem(START_KEY, currentStartDate); }
   } catch (e) { currentPace = "optimistic"; currentStartDate = new Date().toISOString().slice(0, 10); }
 }
 function setHubPace(k) {
-  if (!HUB_PRESETS[k]) return;
+  if (!HUB_PRESETS[k] || k === "custom") return;
   currentPace = k; try { localStorage.setItem(PACE_KEY, k); } catch (e) {}
+  const g = jrEl("jr-goal"); if (g && !g.hidden) hubGoalToggle();
   triggerPulse(); calcAndPaint();
 }
 function onStartDateChange(v) { if (!v) return; currentStartDate = v; try { localStorage.setItem(START_KEY, v); } catch (e) {} triggerPulse(); calcAndPaint(); }
@@ -6814,7 +6917,7 @@ function calcAndPaint() {
   const pf = jrEl("card-proj-fill"); if (pf) pf.style.width = Math.round(projDone / totalProj * 100) + "%";
 
   // meta e plano
-  const preset = HUB_PRESETS[currentPace] || HUB_PRESETS.optimistic;
+  const preset = (currentPace === "custom" ? hubCustomPreset() : HUB_PRESETS[currentPace]) || HUB_PRESETS.optimistic;
   const start = new Date(currentStartDate + "T00:00:00").getTime();
   const elapsed = Math.max(0, Math.floor((now - start) / DAY));
   const deadline = preset.days ? start + preset.days * DAY : null;
@@ -6825,11 +6928,12 @@ function calcAndPaint() {
   const req = deadline ? RM.requiredPace(remaining, now, deadline) : null;
   const curPace = series.length ? series.slice(0, 4).reduce((a, b) => a + b, 0) / Math.min(4, series.length) : null;
   const hpp = RM.hoursPerPoint(ses, ev, eff, logStart);
-  window.__jr = { remaining, fc, hpp, now };
+  window.__jr = { remaining, fc, hpp, now, T };
 
   const sInput = jrEl("hub-start-date"); if (sInput && !sInput.value) sInput.value = currentStartDate;
   document.querySelectorAll(".speed-preset-btn").forEach(b => b.classList.remove("active"));
   const cb = jrEl("btn-pace-" + currentPace); if (cb) cb.classList.add("active");
+  const cu = jrEl("btn-pace-custom"); if (cu) cu.textContent = currentPace === "custom" && preset.botao ? preset.botao : "✏️ Personalizada";
 
   // faixa de situação (5 estados)
   const B = { ahead: ["pace-ahead", "🟢 ADIANTADO"], ontrack: ["pace-ontrack", "🔵 NO RITMO"], attention: ["pace-attn", "🟡 ATENÇÃO"],
@@ -6840,7 +6944,7 @@ function calcAndPaint() {
   const perDay = deadline ? T.points / ((deadline - start) / DAY) : 0;
   const n0 = x => Math.round(x).toLocaleString("pt-BR");
   const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
-  const metaNome = "meta de " + preset.months + " meses";
+  const metaNome = preset.nome || "meta de " + preset.months + " meses";
   const fim = deadline ? formatDateBR(new Date(deadline)) : "";
   const PONTOS = '<span class="jr-banner-sub">Os pontos medem o esforço: cada aula vale conforme a dificuldade (Inglês ' +
     JR_TRACK_WEIGHTS.ing + ", IA " + JR_TRACK_WEIGHTS.ia + ", Matemática " + JR_TRACK_WEIGHTS.mat + "). Nas aulas com treino, " +
@@ -6852,7 +6956,7 @@ function calcAndPaint() {
   const emAulas = r => " (por exemplo, " + plural(Math.ceil(r / JR_TRACK_WEIGHTS.ia), "aula", "aulas") + " de IA ou " +
     plural(Math.ceil(r / JR_TRACK_WEIGHTS.mat), "aula", "aulas") + " de Matemática por semana)";
   if (st.k === "neutral") msg = "<b>Você está sem meta de prazo.</b>" +
-    '<span class="jr-banner-sub">O painel mostra seu ritmo, mas não compara com um plano. Se quiser uma data para mirar, escolha 4, 6 ou 14 meses acima.</span>';
+    '<span class="jr-banner-sub">O painel mostra seu ritmo, mas não compara com um plano. Se quiser uma data para mirar, escolha 4, 6 ou 14 meses acima, ou monte a sua em ✏️ Personalizada.</span>';
   else if (st.k === "nodata") msg = "<b>" + (elapsed === 0 ? "Hoje começa a sua jornada." : "Você está no dia " + elapsed + " da jornada.") + "</b>" +
     '<span class="jr-banner-sub">A comparação com o plano começa no 7º dia. Antes disso, uns poucos dias bons ou ruins mudariam muito o resultado.</span>';
   else {
@@ -6944,6 +7048,7 @@ function calcAndPaint() {
   else if (!deadline) end = now + 90 * DAY;
   jrSet("jr-chart", drawJourney({ start, end, now, deadline, total: T.points, pts: P.pts, curve: cv, fc }));
   updateWhatIf();
+  hubGoalPaint();
   if (typeof renderConquistas === "function") { try { renderConquistas(); } catch (e) { console.error(e); } }
 }
 
