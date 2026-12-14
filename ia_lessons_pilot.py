@@ -43,19 +43,34 @@ PILOT_LACOS = {
             "explicacao": "Guarde esta regra, ela vale para quase tudo em Python: <b>o começo entra, o fim não</b>.",
         },
         {
-            "tipo": "concreto",
-            "titulo": "A lista de chamada",
-            "corpo": r"""<p>A professora não escreve uma instrução para cada aluno. Ela segue uma regra só: <b>“para cada nome da lista, chame o nome e marque presença”</b>.</p>
-<p>Isso é um <code>for</code>: ele percorre uma coleção do começo ao fim e repete o mesmo bloco para cada item.</p>
-<pre class="lv2-code"><code>chamada = ["Ana", "Bia", "Caio"]
-for aluno in chamada:
-    print("Presente,", aluno)</code></pre>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · documentação oficial',
+            "titulo": 'O for do Python percorre itens',
+            "corpo": ('<p>O <code>for</code> percorre os itens de qualquer sequência, <b>na ordem</b>, ao contrário de C e '
+                'Pascal, onde você controla o passo e a parada. A documentação avisa para não alterar a coleção '
+                'enquanto a percorre.</p>'
+                + '<p>Em <code>range</code>, <b>o fim nunca entra</b>: <code>range(5, 10)</code> dá de 5 a 9; '
+                '<code>range(0, 10, 3)</code> dá 0, 3, 6 e 9; e o passo pode ser negativo.</p>'
+                + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#for-statements" '
+                'target="_blank" rel="noopener">Tutorial 4.2 “Instruções for”</a>, <a '
+                'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#the-range-function" target="_blank" '
+                'rel="noopener">4.3 “A função range()”</a> e <a '
+                'href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#the-for-statement" '
+                'target="_blank" rel="noopener">Referência 8.3 “A instrução for”</a>.</i></p>'),
         },
         {
-            "tipo": "crianca",
-            "corpo": r"""<p>“Faça <b>10 polichinelos</b>” é um <code>for</code>: você sabe quantas vezes vai repetir antes de começar.</p>
-<p>“<b>Pule corda até errar</b>” é um <code>while</code>: você repete <b>enquanto</b> uma condição for verdadeira, sem saber quando ela vai deixar de ser.</p>
-<p>E se a condição nunca ficar falsa? Você pula para sempre. Em programação isso se chama <b>laço infinito</b>, e é o erro mais comum de quem está começando.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Pense em Python',
+            "titulo": 'Atualizar uma variável',
+            "corpo": ('<p><code>x = x + 1</code> usa o valor antigo, então a variável precisa existir antes; sem isso, dá '
+                '<code>NameError</code>. Por isso o padrão é <b>inicializar</b> (<code>x = 0</code>) e depois '
+                'atualizar, o que o livro chama de incremento.</p>'
+                + '<p><code>a = b</code> não é igualdade matemática: depois de <code>a = 5; b = a; a = 3</code>, '
+                '<code>b</code> continua 5.</p>'
+                + '<p><i>Fontes: <a href="https://pense-python.caravela.club/07-iteracao/01-reatribuicao.html" '
+                'target="_blank" rel="noopener">Pense em Python 7.1 “Reatribuição”</a> e <a '
+                'href="https://pense-python.caravela.club/07-iteracao/02-atualizacao-de-variaveis.html" '
+                'target="_blank" rel="noopener">7.2 “Atualização de variáveis”</a>.</i></p>'),
         },
         {
             "tipo": "video",

@@ -14,9 +14,42 @@ AULAS["Instalar Python e usar o terminal"] = aula(
               ["O Python está com vírus.", "O Python não está instalado ou não foi adicionado ao PATH.", "O computador não suporta Python."], 1,
               ["Não tem nada a ver com vírus: o terminal só não achou o programa.", "Isso! O terminal procura programas numa lista de pastas chamada PATH. Se o Python não estiver nela, é como se não existisse.", "Qualquer computador dos últimos 15 anos roda Python."],
               "No Windows, marque a caixa <b>“Add python.exe to PATH”</b> na primeira tela do instalador."),
-        concreto("O terminal é um balcão de atendimento",
-                 "<p>Em vez de clicar em ícones, você <b>escreve o pedido</b>: “liste os arquivos”, “entre nesta pasta”, “rode este programa”. Parece antigo, mas é mais rápido e é como servidores e ferramentas de IA são operados.</p>"),
-        crianca("<p>O computador é uma casa com muitos cômodos (pastas). O terminal é você andando pela casa de olhos vendados e perguntando: “onde estou?” (<code>pwd</code>), “o que tem aqui?” (<code>ls</code> ou <code>dir</code>), “quero ir para a cozinha” (<code>cd cozinha</code>).</p>"),
+        texto('Como o terminal entende o que você digita',
+              '<p>O <b>shell</b> é uma interface de texto que dá acesso a todas as ferramentas do computador, não '
+              'só às que alguém pôs num menu. O prompt mostra onde você está: o nome da máquina e a pasta atual '
+              '(<code>~</code> é a sua pasta pessoal).</p>'
+              + '<p>O shell separa o comando pelos espaços: a <b>primeira palavra é o programa</b> a rodar e as '
+              'outras são os <b>argumentos</b>. Um nome com espaço vai entre aspas (<code>"Minhas Fotos"</code>). '
+              'Para achar o programa, o shell procura nas pastas listadas na variável <code>PATH</code>.</p>'
+              + '<p>Um caminho que começa na raiz é <b>absoluto</b>; os outros são <b>relativos</b> à pasta atual. '
+              '<code>.</code> é a pasta atual e <code>..</code> é a pasta de cima. No Windows os caminhos usam '
+              '<code>\\</code> e cada disco tem a sua raiz, como <code>C:\\</code>.</p>'
+              + '<p><i>Fonte: <a href="https://missing.csail.mit.edu/2020/course-shell/" target="_blank" '
+              'rel="noopener">Missing Semester (MIT, 2020), “Course Overview + The Shell”, seções “Using the shell” '
+              'e “Navigating in the shell”</a> (CC BY-NC-SA).</i></p>',
+              rot='Teoria · MIT Missing Semester'),
+        texto('O interpretador: modo interativo e script',
+              '<p>Rodar <code>python</code> com o nome de um arquivo <b>executa o script</b>. Sem arquivo, abre o '
+              '<b>modo interativo</b>, com o prompt <code>&gt;&gt;&gt;</code> e o prompt <code>...</code> nas '
+              'linhas de continuação. Para sair: <code>Ctrl-Z</code> no Windows, <code>Ctrl-D</code> no Linux e no '
+              'macOS, ou <code>quit()</code>.</p>'
+              + '<p><code>python --version</code> (ou <code>-V</code>) mostra a versão. No Windows, o gerenciador de '
+              'instalação deixa disponíveis os comandos <code>python</code>, <code>py</code> e '
+              '<code>pymanager</code> e recomenda o <code>python</code>; <code>py list</code> mostra as versões '
+              'instaladas e qual é a atual.</p>'
+              + '<p>O <i>Pense em Python</i> lembra uma diferença importante: no modo interativo, uma expressão '
+              'sozinha mostra o valor; no script, não mostra nada. É por isso que o seu primeiro programa precisa '
+              'de <code>print</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/interpreter.html#invoking-the-interpreter" '
+              'target="_blank" rel="noopener">Tutorial 2.1 “Chamando o interpretador” e 2.1.2 “Modo '
+              'interativo”</a>, <a href="https://docs.python.org/pt-br/3/using/cmdline.html#cmdoption-V" '
+              'target="_blank" rel="noopener">Linha de comando, 1.1.2 “Opções genéricas”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/using/windows.html#python-install-manager" target="_blank" '
+              'rel="noopener">Utilizando Python no Windows, 4.1</a> e <a '
+              'href="https://pense-python.caravela.club/02-variaveis-expressoes-e-instrucoes/04-modo-script.html" '
+              'target="_blank" rel="noopener">Pense em Python 2.4 “Modo script”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
         ver("os passos que o professor segue para instalar o Python e abrir o primeiro programa"),
         nota("Os comandos que você vai usar todo dia", [
             ("<code>python --version</code>", "python versão", "Mostra a versão instalada. No Mac e no Linux pode ser <code>python3</code>."),
@@ -71,9 +104,36 @@ AULAS["Variáveis e tipos (int, float, str, bool)"] = aula(
               ["Isso! As aspas fazem de <code>\"5\"</code> um texto, e somar textos é <b>grudar</b> um no outro.", "Seria 10 se fossem números. Com aspas, são textos.", "Não dá erro: o <code>+</code> entre dois textos é permitido e significa juntar."],
               "O mesmo símbolo <code>+</code> faz coisas diferentes conforme o <b>tipo</b> do dado. Por isso tipos importam.",
               cod='a = "5"\nb = "5"\nprint(a + b)'),
-        concreto("Caixas com etiqueta",
-                 "<p>Uma variável é uma <b>caixa com etiqueta</b>. <code>idade = 30</code> põe o 30 numa caixa etiquetada “idade”. Depois, toda vez que você escrever <code>idade</code>, o Python abre a caixa e pega o que está dentro.</p>"),
-        crianca("<p>Tipos são como potes da cozinha: um para <b>números inteiros</b> (quantos ovos), um para <b>números quebrados</b> (1,5 litro de leite), um para <b>palavras</b> (o nome da receita) e um para <b>sim ou não</b> (o forno está ligado?).</p>"),
+        texto('Números e booleanos para o Python',
+              '<p><code>=</code> atribui, e o interpretador não mostra nada. Números sem parte fracionária (2, 20) '
+              'são <code>int</code>; com parte fracionária (5.0, 1.6), <code>float</code>. Numa conta com os dois, '
+              'o <code>int</code> vira <code>float</code>: <code>4 * 3.75 - 1</code> dá <code>14.0</code>. E '
+              '<code>/</code> sempre devolve <code>float</code>.</p>'
+              + '<p><code>int</code>, <code>float</code> e <code>complex</code> são tipos distintos, '
+              '<code>bool</code> é um subtipo de <code>int</code>, e os inteiros não têm limite de tamanho. '
+              '<code>int(123.45)</code> corta a parte decimal e dá <code>123</code>.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/introduction.html#numbers" '
+              'target="_blank" rel="noopener">Tutorial 3.1.1 “Números”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/library/stdtypes.html#numeric-types-int-float-complex" '
+              'target="_blank" rel="noopener">Tipos embutidos, “Tipos numéricos”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/functions.html#int" target="_blank" '
+              'rel="noopener">Funções embutidas, int()</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Valores, nomes e regras',
+              '<p>Todo valor tem um tipo, e <code>type()</code> mostra qual é. Uma <b>atribuição</b> cria a '
+              'variável e dá a ela um valor; o livro desenha isso como uma seta do nome para o valor.</p>'
+              + '<p>Nomes usam letras, dígitos e <code>_</code>, mas não começam com dígito; minúsculas são a '
+              'convenção. <b>Palavras-chave</b> como <code>class</code>, <code>if</code>, <code>for</code> e '
+              '<code>True</code> não podem ser nomes: <code>76trombones</code> e <code>class</code> dão '
+              '<code>SyntaxError</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/01-a-jornada-do-programa/05-valores-e-tipos.html" '
+              'target="_blank" rel="noopener">Pense em Python 1.5 “Valores e tipos”</a>, <a '
+              'href="https://pense-python.caravela.club/02-variaveis-expressoes-e-instrucoes/01-instrucoes-de-atribuicao.html" '
+              'target="_blank" rel="noopener">2.1 “Instruções de atribuição”</a> e <a '
+              'href="https://pense-python.caravela.club/02-variaveis-expressoes-e-instrucoes/02-nomes-de-variaveis.html" '
+              'target="_blank" rel="noopener">2.2 “Nomes de variáveis”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o professor mostra a diferença entre número e texto"),
         nota("Os quatro tipos básicos", [
             ("<code>int</code>", "inteiro", "Números sem vírgula: <code>7</code>, <code>-3</code>, <code>2024</code>."),
@@ -134,9 +194,33 @@ AULAS["Entrada e saída de dados"] = aula(
               ["Seria 20 se o valor fosse número.", "Isso! O <code>input</code> sempre devolve <b>texto</b>, e texto vezes 2 é o texto repetido.", "Multiplicar texto por inteiro é permitido: repete o texto."],
               "Guarde para sempre: <code>input()</code> devolve <code>str</code>. Para fazer contas, converta.",
               cod='n = input("Número: ")\nprint(n * 2)'),
-        concreto("O caixa da padaria",
-                 "<p>O caixa <b>pergunta</b> (“quantos pães?”), <b>espera</b> você responder, <b>calcula</b> e <b>fala o total</b>. É o ciclo de quase todo programa: entrada, processamento, saída.</p>"),
-        crianca("<p><code>input</code> é o programa fazendo uma pergunta e ficando quietinho até você responder. <code>print</code> é o programa falando. E a f-string é uma frase com <b>lacunas</b> que o Python preenche: “Olá, {nome}!”.</p>"),
+        texto('O que input() faz de verdade',
+              '<p><code>input(prompt)</code> escreve a pergunta sem pular linha, lê uma linha do teclado e devolve '
+              '<b>uma string</b>, sem o Enter do final. Para fazer conta é preciso converter: '
+              "<code>int('123')</code> dá <code>123</code>, e <code>float()</code> aceita sinal e espaços em "
+              'volta.</p>'
+              + '<p>Na saída, a <b>f-string</b> leva <code>f</code> antes das aspas e expressões dentro de '
+              '<code>{}</code>. Depois de <code>:</code> vem o formato: <code>.2f</code> mostra duas casas decimais '
+              '(<code>{math.pi:.3f}</code> dá <code>3.142</code>), e um número inteiro define a largura mínima, '
+              'útil para alinhar colunas.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/functions.html#input" target="_blank" '
+              'rel="noopener">Funções embutidas, input(), int() e float()</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html#formatted-string-literals" '
+              'target="_blank" rel="noopener">Tutorial 7.1.1 “Literais de string formatados”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Por que converter é obrigatório',
+              '<p><code>input</code> para o programa e espera o Enter, e o que foi digitado chega como '
+              "<b>texto</b>. Com textos, <code>+</code> junta e <code>*</code> repete: <code>'Spam' * 3</code> dá "
+              "<code>'SpamSpamSpam'</code>. Por isso um número lido do teclado só vira número depois de passar por "
+              '<code>int()</code>.</p>'
+              + '<p>Se o texto não for de dígitos, <code>int()</code> dá <code>ValueError: invalid literal for '
+              'int()</code>. Tratar esse erro é assunto de uma aula mais à frente.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/11-entrada-de-teclado.html" '
+              'target="_blank" rel="noopener">Pense em Python 5.11 “Entrada de teclado”</a> e <a '
+              'href="https://pense-python.caravela.club/02-variaveis-expressoes-e-instrucoes/06-operacoes-com-strings.html" '
+              'target="_blank" rel="noopener">2.6 “Operações com strings”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o professor converte o que o usuário digita em número"),
         nota("Perguntar e responder", [
             ("<code>input(\"texto\")</code>", "input", "Mostra o texto, espera o usuário digitar e devolve o que foi digitado, sempre como <code>str</code>."),
@@ -200,8 +284,39 @@ AULAS["Condicionais (if, elif, else)"] = aula(
               ["Isso! Assim que um teste dá certo, o Python executa aquele bloco e <b>pula todos os outros</b>.", "85 também é maior que 70, mas o <code>elif</code> só é testado se o <code>if</code> de cima falhar.", "Numa cadeia <code>if/elif/else</code>, só <b>um</b> bloco roda."],
               "Por isso a <b>ordem</b> dos testes importa: do mais exigente para o menos exigente.",
               cod='nota = 85\nif nota >= 80:\n    print("A")\nelif nota >= 70:\n    print("B")\nelse:\n    print("C")'),
-        concreto("O semáforo", "<p><b>Se</b> estiver verde, siga. <b>Senão, se</b> estiver amarelo, reduza. <b>Senão</b>, pare. Três caminhos, e você segue exatamente um. É a estrutura <code>if / elif / else</code>.</p>"),
-        crianca("<p>É o jogo do “<b>se chover, levo guarda-chuva; senão, vou de boné</b>”. O programa olha a condição, responde sim ou não, e escolhe o caminho. O recuo (os espaços no começo da linha) mostra o que pertence a cada caminho.</p>"),
+        texto('O que conta como verdadeiro',
+              '<p><code>elif</code> é “else if” e substitui o <code>switch</code>/<code>case</code> de outras '
+              'linguagens. Na condição, são <b>falsos</b>: <code>None</code>, <code>False</code>, zero '
+              "(<code>0</code>, <code>0.0</code>) e coleções vazias (<code>''</code>, <code>[]</code>, "
+              '<code>{}</code>). Todo o resto é verdadeiro.</p>'
+              + '<p><code>and</code> e <code>or</code> param assim que sabem a resposta: o segundo lado só é avaliado '
+              'se for preciso. E <code>not</code> tem prioridade menor que as comparações, então <code>not a == '
+              'b</code> é <code>not (a == b)</code>.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#if-statements" '
+              'target="_blank" rel="noopener">Tutorial 4.1 “Instruções if”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/library/stdtypes.html#truth-value-testing" target="_blank" '
+              'rel="noopener">Tipos embutidos, “Teste do valor verdade”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/stdtypes.html#boolean-operations-and-or-not" '
+              'target="_blank" rel="noopener">“Operações booleanas”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Expressões booleanas',
+              '<p><code>==</code> compara e devolve <code>True</code> ou <code>False</code>, valores do tipo '
+              '<code>bool</code>. Não confunda com <code>=</code>, que atribui. Os outros operadores são '
+              '<code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> e <code>&lt;=</code>; não '
+              'existem <code>=&lt;</code> nem <code>=&gt;</code>.</p>'
+              + '<p>O <code>if</code> é uma instrução composta: o corpo recuado só roda se a condição for verdadeira, '
+              'e precisa ter pelo menos uma linha (<code>pass</code> serve para reservar o lugar). Com '
+              '<code>else</code>, roda <b>exatamente um</b> dos dois ramos.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/02-expressoes-booleanas.html" '
+              'target="_blank" rel="noopener">Pense em Python 5.2 “Expressões booleanas”</a>, <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/03-operadores-logicos.html" '
+              'target="_blank" rel="noopener">5.3 “Operadores lógicos”</a>, <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/04-execucao-condicional.html" '
+              'target="_blank" rel="noopener">5.4 “Execução condicional”</a> e <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/05-execucao-alternativa.html" '
+              'target="_blank" rel="noopener">5.5 “Execução alternativa”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o professor desenha os caminhos (os “desvios”) de uma condição"),
         nota("A gramática da decisão", [
             ("<code>if condição:</code>", "se", "Roda o bloco recuado só quando a condição é verdadeira."),

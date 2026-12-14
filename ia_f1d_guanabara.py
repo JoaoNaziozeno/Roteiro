@@ -18,9 +18,32 @@ AULAS["Operadores aritméticos"] = aula(
               ["Seria 25 se a soma viesse antes da multiplicação.", "Isso! A potência primeiro (4), depois a multiplicação (12), por fim a soma (17).", "O Python não calcula simplesmente da esquerda para a direita."],
               "Primeiro parênteses, depois potência, depois multiplicação e divisões, por último soma e subtração.",
               cod="print(5 + 3 * 2 ** 2)"),
-        concreto("A fila de prioridade do banco",
-                 "<p>Não importa quem chegou primeiro: a prioridade passa na frente. Os <b>parênteses</b> são a senha preferencial, depois vem <code>**</code>, depois <code>* / // %</code> e, no fim, <code>+ -</code>.</p>"),
-        crianca("<p>Você tem 17 balas e 5 amigos. Cada um ganha 3 (<code>17 // 5</code>) e sobram 2 na sua mão (<code>17 % 5</code>).</p>"),
+        texto('A ordem que o Python segue',
+              '<p>Pela tabela oficial de precedência, da mais forte para a mais fraca: parênteses → <code>**</code> '
+              '→ sinal de menos (<code>-x</code>) → <code>* / // %</code> → <code>+ -</code> → comparações → '
+              '<code>not</code> → <code>and</code> → <code>or</code>. Operadores da mesma linha vão da esquerda '
+              'para a direita, exceto <code>**</code>, que vai da direita para a esquerda.</p>'
+              + '<p>A pegadinha: <code>-3**2</code> dá <code>-9</code>, porque <code>**</code> vem antes do menos; '
+              'para 9, escreva <code>(-3)**2</code>. E ainda: <code>8 / 5</code> dá <code>1.6</code>, <code>17 // '
+              '3</code> dá <code>5</code> (descarta a fração) e <code>17 % 3</code> dá <code>2</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/reference/expressions.html#operator-precedence" '
+              'target="_blank" rel="noopener">Referência 6.17 “Precedência de operadores”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/introduction.html#numbers" target="_blank" '
+              'rel="noopener">Tutorial 3.1.1, nota [1]</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Divisão pelo piso e resto',
+              '<p>O livro usa a sigla <b>PEMDAS</b>: Parênteses, Exponenciação, Multiplicação e Divisão, Adição e '
+              'Subtração. <code>1 + 2**3</code> dá 9, não 27. Em <code>graus / 2 * pi</code> a divisão vem '
+              'primeiro; para dividir por 2π, use parênteses.</p>'
+              + '<p>Com 105 minutos: <code>105 // 60</code> dá 1 hora e <code>105 % 60</code> dá 45 minutos. <code>x '
+              '% y == 0</code> diz se x é divisível por y, e <code>x % 10</code> dá o último dígito.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/02-variaveis-expressoes-e-instrucoes/05-ordem-das-operacoes.html" '
+              'target="_blank" rel="noopener">Pense em Python 2.5 “Ordem das operações”</a> e <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/01-divisao-pelo-piso-e-modulo.html" '
+              'target="_blank" rel="noopener">5.1 “Divisão pelo piso e módulo”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("a ordem de precedência dos operadores"),
         nota("Os operadores", [
             ("<code>+ - *</code>", "mais, menos, vezes", "Soma, subtração e multiplicação."),
@@ -83,9 +106,26 @@ AULAS["Usar módulos prontos (import)"] = aula(
               ["Só depois de importar.", "Isso! <code>sqrt</code> não existe no programa até você importar.", "Nada é impresso: o programa para no erro."],
               "O Python liga com pouca coisa na memória. O resto você pede com <code>import</code>.",
               cod="print(sqrt(16))"),
-        concreto("A caixa de ferramentas",
-                 "<p><code>import math</code> traz a caixa inteira: para pegar uma peça você diz <code>math.sqrt</code>. <code>from math import sqrt</code> tira só essa chave e deixa na sua mão: aí basta <code>sqrt</code>.</p>"),
-        crianca("<p>Você não fabrica o lápis para desenhar: pega no estojo. O <code>import</code> é abrir o estojo.</p>"),
+        texto('O que acontece num import',
+              '<p>Um <b>módulo</b> é um arquivo <code>.py</code> com definições. <code>import fibo</code> põe só o '
+              'nome <code>fibo</code> no seu espaço de nomes, e as funções são usadas com ponto: '
+              '<code>fibo.fib(1000)</code>. Já <code>from fibo import fib</code> traz a função direto, e aí '
+              '<code>fibo</code> fica indefinido.</p>'
+              + '<p><code>import x as y</code> dá um apelido. <code>from x import *</code> existe, mas a documentação '
+              'desaconselha. O código do módulo roda só no primeiro import da sessão. Módulos como '
+              '<code>math</code> e <code>random</code> vêm com o Python e estão descritos na Referência da '
+              'Biblioteca.</p>'
+              + '<p><i>Fonte: <a href="https://docs.python.org/pt-br/3/tutorial/modules.html" target="_blank" '
+              'rel="noopener">Tutorial 6 “Módulos”, 6.1 “Mais sobre módulos” e 6.2 “Módulos padrões”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('O módulo é um objeto',
+              '<p><code>import math</code> cria um <b>objeto</b> chamado <code>math</code>, que aparece como '
+              "<code>&lt;module 'math' (built-in)&gt;</code>. Você chega às funções e constantes dele pela "
+              '<b>notação de ponto</b>: <code>math.sqrt(2)</code>, <code>math.pi</code>. As funções trigonométricas '
+              'recebem ângulos em radianos.</p>'
+              + '<p><i>Fonte: <a href="https://pense-python.caravela.club/03-funcoes/02-funcoes-matematicas.html" '
+              'target="_blank" rel="noopener">Pense em Python 3.2 “Funções matemáticas”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("a diferença entre <code>import</code> e <code>from ... import</code>"),
         nota("Importar", [
             ("<code>import math</code>", "importe math", "Usa com prefixo: <code>math.sqrt(16)</code>."),
@@ -145,9 +185,32 @@ AULAS["Manipular textos (strings)"] = aula(
               ["Isso! Posições 0, 1 e 2: o final da fatia fica de fora.", "O índice 3 não entra.", "A contagem começa em 0, não em 1."],
               "Numa fatia, o começo entra e o fim não.",
               cod='print("Python"[0:3])'),
-        concreto("Letras em vagões",
-                 "<p>A string é um trem com uma letra por vagão, numerado <b>a partir de 0</b>. Você pode copiar um trecho, mas não trocar um vagão: todo método devolve um <b>trem novo</b>.</p>"),
-        crianca("<p>É uma palavra de bloquinhos. Contar começa no zero. Se quiser mudar uma letra, monta outra palavra.</p>"),
+        texto('Índices, fatias, split e join',
+              '<p>O índice começa em 0, e índices negativos contam da direita: <code>palavra[-1]</code> é a última '
+              "letra. Numa fatia, <b>o início entra e o fim fica de fora</b>: <code>'Python'[0:2]</code> dá "
+              "<code>'Py'</code>. Índice fora do tamanho dá <code>IndexError</code>, mas uma fatia fora do tamanho "
+              'é aceita.</p>'
+              + '<p><code>split()</code> sem argumento separa nos espaços (vários espaços seguidos contam como um) e '
+              'devolve uma lista. <code>join</code> junta os itens de uma lista usando como separador a string em '
+              "que é chamado: <code>'-'.join(['a', 'b'])</code> dá <code>'a-b'</code>. <code>lower()</code> devolve "
+              'uma cópia em minúsculas.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/introduction.html#text" '
+              'target="_blank" rel="noopener">Tutorial 3.1.2 “Texto”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/stdtypes.html#string-methods" target="_blank" '
+              'rel="noopener">Tipos embutidos, “Métodos de string”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Por que todo método devolve uma string nova',
+              "<p>Strings são <b>imutáveis</b>: <code>saudacao[0] = 'J'</code> dá <code>TypeError</code>, e o jeito "
+              "é montar outra: <code>'J' + saudacao[1:]</code>. Um <b>método</b> é uma função chamada com ponto: "
+              "<code>palavra.upper()</code> devolve <code>'BANANA'</code> e deixa <code>palavra</code> como estava. "
+              "Se o início de uma fatia for maior ou igual ao fim, o resultado é <code>''</code>.</p>"
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/08-strings/04-fatiamento-de-strings.html" '
+              'target="_blank" rel="noopener">Pense em Python 8.4 “Fatiamento de strings”</a>, <a '
+              'href="https://pense-python.caravela.club/08-strings/05-strings-sao-imutaveis.html" target="_blank" '
+              'rel="noopener">8.5 “Strings são imutáveis”</a> e <a '
+              'href="https://pense-python.caravela.club/08-strings/08-metodos-de-strings.html" target="_blank" '
+              'rel="noopener">8.8 “Métodos de strings”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("os métodos de transformação, divisão e junção"),
         nota("O kit de textos", [
             ("<code>s[1:4]</code>", "fatia", "Posições 1, 2 e 3."),
@@ -207,9 +270,27 @@ AULAS["Condições aninhadas e elif"] = aula(
               ["É o que se queria, mas a ordem está errada.", "Isso! A primeira condição verdadeira vence, e as outras nem são testadas.", "Numa cadeia if/elif só um bloco roda."],
               "Comece pela condição mais exigente.",
               cod='nota = 9.5\nif nota >= 6:\n    print("passou")\nelif nota >= 9:\n    print("ótimo")'),
-        concreto("A triagem do hospital",
-                 "<p>A enfermagem pergunta do mais grave para o mais leve e <b>para no primeiro sim</b>. Dentro de “grave”, pode haver outra pergunta: precisa de cirurgia? Isso é uma condição aninhada.</p>"),
-        crianca("<p>Peneiras empilhadas: a pedra para na primeira em que fica presa e não passa pelas de baixo.</p>"),
+        texto('Exatamente um caminho',
+              '<p>O <code>if</code> escolhe <b>exatamente um</b> bloco: o Python avalia as condições uma por uma '
+              'até achar uma verdadeira, roda esse bloco e <b>nem avalia as outras</b>. Se nenhuma for verdadeira, '
+              'roda o <code>else</code>, se houver.</p>'
+              + '<p><i>Fonte: <a '
+              'href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#the-if-statement" '
+              'target="_blank" rel="noopener">Referência 8.1 “A instrução if”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('A primeira verdadeira vence',
+              '<p>Não há limite de <code>elif</code>, e o <code>else</code>, se existir, vem por último. Mesmo que '
+              'várias condições sejam verdadeiras, só roda a primeira da lista; por isso a ordem das faixas '
+              'importa.</p>'
+              + '<p>Condições aninhadas são difíceis de ler, e o livro aconselha evitá-las quando der: <code>if 0 '
+              '&lt; x:</code> com <code>if x &lt; 10:</code> dentro pode virar <code>if 0 &lt; x and x &lt; '
+              '10:</code>, ou simplesmente <code>if 0 &lt; x &lt; 10:</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/06-condicionais-encadeadas.html" '
+              'target="_blank" rel="noopener">Pense em Python 5.6 “Condicionais encadeadas”</a> e <a '
+              'href="https://pense-python.caravela.club/05-condicionais-e-recursividade/07-condicionais-aninhadas.html" '
+              'target="_blank" rel="noopener">5.7 “Condicionais aninhadas”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("por que a ordem dos <code>elif</code> muda o resultado"),
         nota("Vários caminhos", [
             ("<code>if a:</code>", "se", "Primeiro teste."),
@@ -278,9 +359,23 @@ AULAS["Repetir enquanto (while)"] = aula(
               ["O 1 também é impresso.", "Isso! 3, 2 e 1. Quando n vira 0, a condição falha.", "Seria infinito sem a linha que diminui n."],
               "A condição é conferida antes de cada volta.",
               cod="n = 3\nwhile n > 0:\n    print(n)\n    n = n - 1"),
-        concreto("Encher o balde",
-                 "<p>Você não conta quantos segundos leva: <b>enquanto</b> não encheu, deixa a torneira aberta. Mas alguma coisa precisa mudar a cada instante, senão você espera para sempre.</p>"),
-        crianca("<p>“Enquanto tiver brinquedo no chão, guarde um.” Se você não guardar nenhum, a tarefa nunca acaba.</p>"),
+        texto('O que o while faz a cada volta',
+              '<p>O <code>while</code> testa a condição repetidas vezes; enquanto for verdadeira, executa o bloco. '
+              'Quando fica falsa, roda o <code>else</code> (se houver) e o laço termina. <code>break</code> encerra '
+              'o laço sem rodar o <code>else</code>, e <code>continue</code> volta direto para o teste.</p>'
+              + '<p><i>Fonte: <a '
+              'href="https://docs.python.org/pt-br/3/reference/compound_stmts.html#the-while-statement" '
+              'target="_blank" rel="noopener">Referência 8.2 “A instrução while”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Todo laço precisa de um jeito de acabar',
+              '<p>O fluxo do <code>while</code> tem três passos: testa a condição; se for falsa, sai; se for '
+              'verdadeira, executa o corpo e volta ao teste.</p>'
+              + '<p>O corpo precisa <b>mudar alguma variável</b> para que a condição um dia fique falsa; senão, o '
+              'laço é infinito. O livro mostra até um laço (a sequência de Collatz) que ninguém conseguiu provar '
+              'que sempre termina.</p>'
+              + '<p><i>Fonte: <a href="https://pense-python.caravela.club/07-iteracao/03-instrucao-while.html" '
+              'target="_blank" rel="noopener">Pense em Python 7.3 “Instrução while”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("quando usar <code>while</code> em vez de <code>for</code>"),
         nota("As três peças", [
             ("<code>n = 1</code>", "começo", "O valor antes do laço."),
@@ -340,9 +435,28 @@ AULAS["Interromper laços (break) e f-strings"] = aula(
               ["Isso! No 3 o laço acaba antes do print.", "O break vem antes do print.", "Pular só o 3 seria <code>continue</code>."],
               "<code>break</code> encerra o laço inteiro.",
               cod='for n in [1, 2, 3, 4]:\n    if n == 3:\n        break\n    print(n, end=" ")'),
-        concreto("A saída de emergência",
-                 "<p>A condição do <code>while</code> é a porta no começo do corredor. O <code>break</code> é a <b>saída de emergência</b> no meio dele: passou por ela, o que está depois não acontece.</p>"),
-        crianca("<p>Você está contando carrinhos e a mãe chama para jantar: para na hora, nem termina o que ia contar.</p>"),
+        texto('break, continue e o else dos laços',
+              '<p><code>break</code> sai <b>na hora</b> do <code>for</code> ou <code>while</code> mais interno; '
+              '<code>continue</code> pula para a próxima volta. O <code>else</code> de um laço só roda se o laço '
+              'terminar <b>sem</b> <code>break</code>; ele pertence ao <code>for</code>, não ao '
+              '<code>if</code>.</p>'
+              + '<p>Nas f-strings, <code>{x=}</code> mostra o nome e o valor juntos, ótimo para conferir contas.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#break-and-continue-statements" '
+              'target="_blank" rel="noopener">Tutorial 4.4 “Instruções break e continue”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#else-clauses-on-loops" '
+              'target="_blank" rel="noopener">4.5 “Cláusulas else em laços”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html#formatted-string-literals" '
+              'target="_blank" rel="noopener">7.1.1 “Literais de string formatados”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('O padrão while True',
+              py("while True:\n    linha = input('> ')\n    if linha == 'pronto':\n        break")
+              + '<p>Com <code>break</code>, você testa a condição em qualquer ponto do laço e a escreve de forma '
+              '<b>afirmativa</b> (“pare quando isto acontecer”), o que o livro considera mais claro do que a forma '
+              'negativa.</p>'
+              + '<p><i>Fonte: <a href="https://pense-python.caravela.club/07-iteracao/04-break.html" target="_blank" '
+              'rel="noopener">Pense em Python 7.4 “break”</a> (exemplo adaptado).</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o <code>break</code> evita somar o valor de parada"),
         nota("As ferramentas", [
             ("<code>while True:</code>", "repita sempre", "Precisa de um <code>break</code> dentro."),
