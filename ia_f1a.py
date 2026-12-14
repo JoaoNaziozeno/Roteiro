@@ -462,8 +462,32 @@ AULAS["Listas e fatiamento"] = aula(
               ["O primeiro item é o de índice <b>0</b>, não 1.", "Isso! A contagem começa no zero: <code>letras[0]</code> é “a”, <code>letras[1]</code> é “b”.", "O índice 1 existe: a lista tem 3 itens, com índices 0, 1 e 2."],
               "Índices começam em 0. O último item é <code>lista[-1]</code>.",
               cod='letras = ["a", "b", "c"]\nprint(letras[1])'),
-        concreto("Uma fila de armários numerados", "<p>Uma lista é uma fileira de armários: cada um guarda uma coisa e tem um número na porta. A pegadinha: a numeração começa no <b>0</b>.</p>"),
-        crianca("<p>Fatiar é pedir “me dá do armário 1 <b>até antes</b> do 3”. Você recebe os armários 1 e 2. É a mesma regra do <code>range</code>: o começo entra, o fim não.</p>"),
+        texto('Listas mudam; fatias copiam',
+              '<p>Ao contrário das strings, listas são <b>mutáveis</b>: <code>cubos[3] = 64</code> troca um item. '
+              'Uma fatia devolve <b>uma lista nova</b> (uma cópia rasa): <code>quadrados[-3:]</code>.</p>'
+              + '<p>A atribuição simples nunca copia dados: depois de <code>rgba = rgb</code>, os dois nomes apontam '
+              'para a mesma lista. Para copiar, use <code>rgb[:]</code>. Atribuir a uma fatia muda o tamanho '
+              '(<code>letras[2:5] = []</code> apaga três itens), e métodos que só modificam a lista, como '
+              '<code>insert</code>, <code>remove</code> e <code>sort</code>, devolvem <code>None</code>.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/introduction.html#lists" '
+              'target="_blank" rel="noopener">Tutorial 3.1.3 “Listas”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#more-on-lists" target="_blank" '
+              'rel="noopener">5.1 “Mais sobre listas”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Percorrer, alterar e não cair no None',
+              '<p>Para só ler, <code>for x in lista</code> basta. Para alterar, você precisa dos índices: <code>for '
+              'i in range(len(numeros)): numeros[i] = numeros[i] * 2</code>. Índice fora do tamanho dá '
+              '<code>IndexError</code>, e índices negativos contam do fim.</p>'
+              + '<p>A armadilha que o livro marca como “ERRADO!” é <code>t = t.sort()</code>: <code>sort</code> muda '
+              'a lista e devolve <code>None</code>. Para manter a original, copie antes (<code>t2 = t[:]</code>) ou '
+              'use <code>sorted(t)</code>, que devolve uma lista nova.</p>'
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/10-listas/02-listas-sao-mutaveis.html" '
+              'target="_blank" rel="noopener">Pense em Python 10.2 “Listas são mutáveis”</a>, <a '
+              'href="https://pense-python.caravela.club/10-listas/03-percorrendo-uma-lista.html" target="_blank" '
+              'rel="noopener">10.3 “Percorrendo uma lista”</a> e <a '
+              'href="https://pense-python.caravela.club/10-listas/13-depuracao.html" target="_blank" '
+              'rel="noopener">10.13 “Depuração”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o professor mostra os índices positivos e negativos de uma lista"),
         nota("O essencial das listas", [
             ("<code>v = [10, 20, 30]</code>", "lista", "Valores entre colchetes, separados por vírgula."),
@@ -545,8 +569,39 @@ AULAS["Dicionários"] = aula(
               ["O dicionário nasce com 2 chaves, mas ganha mais uma.", "Antes da terceira linha, sim. Depois, há uma chave nova.", "Isso! Atribuir a uma chave que não existe <b>cria</b> a chave."],
               "Em dicionários, <code>d[chave] = valor</code> serve tanto para criar quanto para alterar.",
               cod='estoque = {"café": 10, "chá": 4}\nestoque["mate"] = 7\nprint(len(estoque))'),
-        concreto("A agenda de contatos", "<p>Você não procura “o contato número 37”. Procura “<b>Ana</b>” e o telefone aparece. O nome é a <b>chave</b>; o telefone é o <b>valor</b>.</p>"),
-        crianca("<p>Um dicionário é uma estante de gavetas com <b>etiquetas escritas</b> em vez de números. Você abre a gaveta “brinquedos” e pega o que tem dentro. Duas gavetas não podem ter a mesma etiqueta.</p>"),
+        texto('Chaves, valores e o get',
+              '<p>Um dicionário é indexado por <b>chaves de tipo imutável</b>: strings, números e tuplas que '
+              'contenham só imutáveis. Listas não podem ser chave. Gravar numa chave que já existe substitui o '
+              'valor.</p>'
+              + '<p><code>d[chave]</code> com uma chave ausente dá <code>KeyError</code>; <code>get()</code> devolve '
+              '<code>None</code>, ou o padrão que você passar. <code>list(d)</code> dá as chaves <b>na ordem de '
+              'inserção</b>, <code>in</code> testa se uma chave existe e <code>del</code> remove um par. Para '
+              'percorrer chave e valor juntos, use <code>.items()</code>.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#dictionaries" '
+              'target="_blank" rel="noopener">Tutorial 5.5 “Dicionários”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#looping-techniques" '
+              'target="_blank" rel="noopener">5.6 “Técnicas de iteração”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('O dicionário como contador',
+              '<p>Cada chave mapeia para um valor, e o par é um “item”. <code>in</code> num dicionário usa uma '
+              'tabela de hash e leva quase o mesmo tempo qualquer que seja o tamanho; numa lista, a busca é em '
+              'ordem e demora mais conforme ela cresce.</p>'
+              + '<p>O livro conta letras com um dicionário (um “histograma”), e <code>get(c, 0)</code> dispensa o '
+              '<code>if</code> para saber se a letra já apareceu. Um <code>for</code> sobre o dicionário percorre '
+              'as chaves.</p>'
+              + '<p>Valores podem ser listas e outros dicionários, que é o formato da resposta de uma API. Já uma '
+              'lista não pode ser chave: chaves precisam ser <i>hashable</i>, e tentar dá '
+              '<code>TypeError</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/11-dicionarios/01-um-dicionario-e-um-mapeamento.html" '
+              'target="_blank" rel="noopener">Pense em Python 11.1 “Um dicionário é um mapeamento”</a>, <a '
+              'href="https://pense-python.caravela.club/11-dicionarios/02-um-dicionario-como-uma-colecao-de-contadores.html" '
+              'target="_blank" rel="noopener">11.2 “Um dicionário como uma coleção de contadores”</a>, <a '
+              'href="https://pense-python.caravela.club/11-dicionarios/03-loop-e-dicionarios.html" target="_blank" '
+              'rel="noopener">11.3 “Loop e dicionários”</a> e <a '
+              'href="https://pense-python.caravela.club/11-dicionarios/05-dicionarios-e-listas.html" '
+              'target="_blank" rel="noopener">11.5 “Dicionários e listas”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o professor acessa e altera um valor pela chave"),
         nota("Chave e valor", [
             ("<code>d = {\"nome\": \"Ana\", \"idade\": 30}</code>", "dicionário", "Pares <code>chave: valor</code> entre chaves."),
@@ -628,8 +683,39 @@ AULAS["Tuplas e conjuntos"] = aula(
               ["A lista tem 5 itens, mas o conjunto elimina os repetidos.", "Isso! Um conjunto guarda cada valor <b>uma vez só</b>: {1, 2, 3}.", "<code>set()</code> aceita qualquer lista."],
               "Converter para <code>set</code> é o jeito mais rápido de tirar duplicatas.",
               cod='nums = [1, 2, 2, 3, 3]\nprint(len(set(nums)))'),
-        concreto("RG e lista de convidados", "<p>Seu <b>RG</b> tem campos fixos numa ordem fixa: nome, data, número. Isso é uma <b>tupla</b>. A <b>lista de convidados</b> de uma festa não tem ordem e ninguém entra duas vezes: isso é um <b>conjunto</b>.</p>"),
-        crianca("<p>Tupla é uma lista <b>plastificada</b>: dá para ler, não dá para riscar. Conjunto é um saco de figurinhas <b>sem repetidas</b>: se você tentar pôr uma que já tem, nada acontece.</p>"),
+        texto('Tuplas e conjuntos na documentação',
+              '<p>Uma <b>tupla</b> é uma sequência de valores separados por vírgula: <code>t = 12345, 54321, '
+              "'olá!'</code>. Ela é imutável (<code>t[0] = 88888</code> dá <code>TypeError</code>), mas pode conter "
+              'objetos mutáveis, como listas. A tupla vazia é <code>()</code>, e a de um item precisa da vírgula no '
+              "fim: <code>'olá',</code>. <code>x, y, z = t</code> desempacota a tupla, e o número de variáveis à "
+              'esquerda precisa ser igual ao de elementos.</p>'
+              + '<p>Um <b>conjunto</b> não tem ordem nem repetidos e serve para testar se um item está dentro '
+              "(<code>'laranja' in cesta</code>). <code>a - b</code> é o que está só em <code>a</code>, <code>a | "
+              'b</code> o que está em um ou no outro, <code>a &amp; b</code> o que está nos dois e <code>a ^ '
+              'b</code> o que está em só um deles. Conjunto vazio é <code>set()</code>, porque <code>{}</code> cria '
+              'um dicionário.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#tuples-and-sequences" '
+              'target="_blank" rel="noopener">Tutorial 5.3 “Tuplas e sequências”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/datastructures.html#sets" target="_blank" '
+              'rel="noopener">5.4 “Conjuntos”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Tupla para devolver valores, conjunto para achar repetidos',
+              '<p>A rigor, uma função devolve um valor só; mas, se esse valor for uma tupla, o efeito é o de '
+              'devolver vários: <code>quoc, resto = divmod(7, 3)</code> dá 2 e 1. É o caso de uma função que '
+              'devolve <code>min(t), max(t)</code>.</p>'
+              + '<p>Em <code>a, b = b, a</code>, todo o lado direito é calculado antes de qualquer atribuição; é isso '
+              'que troca os valores. Se as contagens não baterem, dá <code>ValueError: too many values to '
+              'unpack</code>.</p>'
+              + '<p>Como um conjunto guarda cada elemento uma vez só, <code>len(set(t)) &lt; len(t)</code> diz se '
+              '<code>t</code> tem repetidos.</p>'
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/12-tuplas/02-atribuicao-de-tuplas.html" '
+              'target="_blank" rel="noopener">Pense em Python 12.2 “Atribuição de tuplas”</a>, <a '
+              'href="https://pense-python.caravela.club/12-tuplas/03-tuplas-como-valores-de-retorno.html" '
+              'target="_blank" rel="noopener">12.3 “Tuplas como valores de retorno”</a> e <a '
+              'href="https://pense-python.caravela.club/19-extra/05-conjuntos.html" target="_blank" '
+              'rel="noopener">19.5 “Conjuntos”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         nota("Parênteses e chaves", [
             ("<code>p = (3, 4)</code>", "tupla", "Como lista, mas imutável: <code>p[0] = 9</code> dá erro."),
             ("<code>x, y = p</code>", "desempacotar", "Distribui os itens em variáveis: <code>x = 3</code>, <code>y = 4</code>."),
