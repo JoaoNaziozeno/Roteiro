@@ -14,8 +14,32 @@ AULAS["Python assíncrono (async/await)"] = aula(
         chute("Você precisa fazer 3 chamadas a uma API; cada uma demora 1 segundo só esperando a resposta. Com async, quanto tempo leva no total?", ["3 segundos, não tem jeito.", "Perto de 1 segundo.", "0 segundos."], 1,
               ["Isso acontece quando você espera uma de cada vez.", "Isso! Enquanto uma espera a rede, as outras também estão esperando: as esperas se sobrepõem.", "A espera da rede continua existindo; ela só deixa de se somar."],
               "Async não deixa a rede mais rápida: ele para de desperdiçar o tempo de espera."),
-        concreto("O garçom que não fica parado", "<p>Um garçom anota o pedido da mesa 1 e leva até a cozinha. Ele <b>não fica parado</b> na porta da cozinha esperando o prato ficar pronto: vai atender a mesa 2, a mesa 3, e volta quando a cozinha chama. Um garçom só, várias mesas ao mesmo tempo.</p><p>No código, o <code>await</code> é o momento em que o garçom diz “vou esperar a cozinha, enquanto isso posso atender outra mesa”.</p>"),
-        crianca("<p>Imagine que você colocou 3 pipocas no micro-ondas, uma de cada vez: são 9 minutos. Se você tivesse 3 micro-ondas e ligasse todos juntos, em 3 minutos estaria tudo pronto. O async é ligar todos os micro-ondas juntos em vez de ficar parado olhando um só.</p>"),
+        texto('Corrotinas, tarefas e gather',
+              '<p><code>async def</code> declara uma <b>corrotina</b>. Chamá-la sozinha não executa nada: só '
+              'devolve um objeto corrotina. Ela roda com <code>asyncio.run()</code> (no ponto de entrada), com '
+              '<code>await</code> ou como tarefa (<code>create_task</code>, <code>TaskGroup</code>). '
+              '<code>asyncio.sleep()</code> suspende a tarefa atual e deixa as outras rodarem.</p>'
+              + '<p><code>asyncio.gather()</code> executa as corrotinas juntas e devolve os resultados <b>na ordem em '
+              'que foram passadas</b>, não na ordem em que terminaram. Um <code>Semaphore</code> mantém um '
+              'contador: cada entrada em <code>async with sem:</code> diminui, cada saída aumenta, e, em zero, a '
+              'próxima tarefa espera a vez.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/asyncio-task.html#coroutines" '
+              'target="_blank" rel="noopener">documentação do asyncio, “Corrotinas”, “Aguardáveis”, “Dormindo” e '
+              '“Running tasks concurrently”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/asyncio-sync.html#semaphore" target="_blank" '
+              'rel="noopener">“Synchronization Primitives”, Semaphore</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Quando o async ajuda',
+              '<p>Assíncrono quer dizer que, enquanto espera algo terminar em outro lugar, o programa faz outro '
+              'trabalho. A espera típica é de <b>I/O</b>: rede, disco, APIs remotas, banco de dados. Já um trabalho '
+              '<b>limitado por CPU</b> gasta o tempo calculando: processar imagem e áudio, visão computacional, '
+              'treino de modelos.</p>'
+              + '<p>Concorrência não é paralelismo: o async ajuda na espera; para cálculo pesado, ajudam paralelismo '
+              'e multiprocessamento. E dá para combinar os dois.</p>'
+              + '<p><i>Fonte: <a href="https://fastapi.tiangolo.com/pt/async/" target="_blank" '
+              'rel="noopener">FastAPI, “Concorrência e async / await”, seções “Código assíncrono” e “Concorrência é '
+              'melhor que paralelismo?”</a>.</i></p>',
+              rot='Teoria · documentação do FastAPI'),
         ver("o que é uma corrotina e o que o <code>await</code> faz"),
         texto("Do jeito lento para o jeito rápido", py('''
 import asyncio

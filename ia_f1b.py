@@ -14,8 +14,32 @@ AULAS["Arquivos (ler e escrever)"] = aula(
               ["Seria 4 com o modo <code>\"a\"</code> (acrescentar).", "Isso! O modo <code>\"w\"</code> <b>apaga tudo</b> e começa do zero.", "O arquivo é reescrito, não fica como estava."],
               "<code>\"w\"</code> é o modo mais perigoso: sobrescreve sem perguntar.",
               cod='with open("notas.txt", "w") as f:\n    f.write("nova linha\\n")'),
-        concreto("O caderno", "<p>Para usar um caderno você <b>abre</b>, <b>lê ou escreve</b> e <b>fecha</b>. Com arquivos é igual. O <code>with</code> é o amigo que fecha o caderno por você, mesmo que algo dê errado no meio.</p>"),
-        crianca("<p>Três jeitos de abrir: <b>r</b> é “só quero ler”. <b>w</b> é “arranca todas as folhas e começa de novo”. <b>a</b> é “continua escrevendo depois da última linha”.</p>"),
+        texto('Abrir, ler e gravar',
+              "<p><code>open(arquivo, modo)</code>: <code>'r'</code> lê (é o padrão), <code>'w'</code> <b>apaga o "
+              "conteúdo existente</b>, <code>'a'</code> acrescenta ao final, <code>'b'</code> abre em modo binário. "
+              'O <code>with</code> fecha o arquivo mesmo se ocorrer uma exceção; sem <code>with</code> ou '
+              '<code>close()</code>, a documentação avisa que os dados podem não chegar ao disco.</p>'
+              + '<p><code>read()</code> lê tudo e <code>readline()</code> lê uma linha, com o <code>\\n</code>; a '
+              'string vazia indica o fim. Percorrer com <code>for linha in f</code> é eficiente e simples. '
+              '<code>write()</code> só aceita string: outros tipos passam por <code>str()</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html#reading-and-writing-files" '
+              'target="_blank" rel="noopener">Tutorial 7.2 “Lendo e escrevendo arquivos”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/inputoutput.html#methods-of-file-objects" '
+              'target="_blank" rel="noopener">7.2.1 “Métodos de objetos arquivo”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/errors.html#predefined-clean-up-actions" '
+              'target="_blank" rel="noopener">8.8 “Ações de limpeza predefinidas”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Gravar é escrever numa posição',
+              "<p>Abrir em <code>'w'</code> um arquivo que já existe elimina os dados antigos; se ele não existe, é "
+              'criado. O objeto arquivo guarda a posição: cada <code>write</code> continua de onde o anterior parou '
+              'e devolve quantos caracteres gravou. Se você não fechar o arquivo, ele só é fechado quando o '
+              'programa termina.</p>'
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/14-arquivos/02-leitura-e-escrita.html" '
+              'target="_blank" rel="noopener">Pense em Python 14.2 “Leitura e escrita”</a> e <a '
+              'href="https://pense-python.caravela.club/14-arquivos/03-operador-de-formatacao.html" target="_blank" '
+              'rel="noopener">14.3 “Operador de formatação”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("como o professor abre, grava e fecha um arquivo"),
         nota("Abrir, ler e gravar", [
             ("<code>with open(\"a.txt\", \"r\", encoding=\"utf-8\") as f:</code>", "abrir para leitura", "O <code>with</code> fecha o arquivo sozinho no fim do bloco. <code>encoding=\"utf-8\"</code> evita problemas com acentos."),
@@ -84,8 +108,35 @@ AULAS["Tratamento de erros (try/except)"] = aula(
               ["Sem o <code>try</code> quebraria. Com ele, o erro é capturado.", "Isso! A divisão por zero pula para o <code>except</code>, e o programa <b>continua</b> depois.", "O <code>except</code> também roda, antes."],
               "Depois de tratado, o erro deixa de ser fatal.",
               cod='try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    print("erro")\nprint("fim")'),
-        concreto("A rede do trapezista", "<p>O trapezista <b>tenta</b> o salto. Se cair, a <b>rede</b> segura e o show continua. O <code>try</code> é o salto; o <code>except</code> é a rede.</p>"),
-        crianca("<p>“<b>Tenta</b> abrir o pote. <b>Se</b> estiver emperrado, pede ajuda. <b>De qualquer jeito</b>, guarda o pote no armário depois.” Tentar, reagir e arrumar a bagunça: <code>try</code>, <code>except</code>, <code>finally</code>.</p>"),
+        texto('Como o try funciona, passo a passo',
+              '<p>Roda o bloco <code>try</code>. Se não houver exceção, o <code>except</code> é pulado. Se houver, '
+              'o resto do <code>try</code> é pulado e roda o <code>except</code> cujo tipo combina; se nenhum '
+              'combinar, a exceção sobe e o programa para com uma mensagem de erro. Vários tipos vão entre '
+              'parênteses: <code>except (ValueError, TypeError):</code>.</p>'
+              + '<p>O <code>else</code> roda quando não houve exceção; a documentação diz que é melhor do que pôr '
+              'esse código no <code>try</code>, porque você não captura exceções que o código protegido não lançou. '
+              'O <code>finally</code> roda sempre e serve para liberar recursos. <code>raise ValueError(...)</code> '
+              'lança uma exceção, e um <code>raise</code> sozinho dentro do <code>except</code> relança a '
+              'atual.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html#handling-exceptions" '
+              'target="_blank" rel="noopener">Tutorial 8.3 “Tratamento de exceções”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/errors.html#raising-exceptions" target="_blank" '
+              'rel="noopener">8.4 “Levantando exceções”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/errors.html#defining-clean-up-actions" '
+              'target="_blank" rel="noopener">8.7 “Definindo ações de limpeza”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Tentar primeiro',
+              '<p>Abrir um arquivo pode falhar de vários jeitos: o arquivo não existe, falta permissão, o caminho é '
+              'uma pasta. Testar cada caso antes daria código demais; o livro defende ir em frente, <b>tentar</b> e '
+              'tratar o problema quando ele acontece.</p>'
+              + '<p>O exemplo do livro usa um <code>except</code> genérico, e o próprio livro observa que a mensagem '
+              'resultante não ajuda muito. A documentação lembra que exceções não são necessariamente fatais, ao '
+              'contrário de um erro de sintaxe.</p>'
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/14-arquivos/05-captura-de-excecoes.html" '
+              'target="_blank" rel="noopener">Pense em Python 14.5 “Captura de exceções”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/errors.html#exceptions" target="_blank" '
+              'rel="noopener">Tutorial 8.1 e 8.2 “Exceções”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("os tipos de erro que o professor provoca de propósito"),
         nota("As quatro partes", [
             ("<code>try:</code>", "tente", "O código que pode falhar."),
@@ -160,8 +211,30 @@ AULAS["Ambientes virtuais e pip"] = aula(
         chute("Você instalou <code>requests</code> com o ambiente virtual <b>desativado</b> e depois ativou o ambiente. O <code>import requests</code> funciona dentro dele?", ["Sim, o pip instala para todos.", "Não: foi instalado fora do ambiente.", "Só no Windows."], 1,
               ["Cada ambiente tem sua própria pasta de pacotes.", "Isso! O pacote foi para o Python global. O ambiente virtual é isolado e não o enxerga.", "O comportamento é igual em todos os sistemas."],
               "Regra de ouro: <b>ative o ambiente antes</b> de qualquer <code>pip install</code>."),
-        concreto("Uma cozinha por receita", "<p>Imagine que cada receita tivesse sua <b>própria despensa</b>, com exatamente os ingredientes e as marcas que ela pede. Nada vence, nada se mistura. Um ambiente virtual é essa despensa: uma pasta com um Python e as bibliotecas daquele projeto.</p>"),
-        crianca("<p>É como ter uma <b>caixa de brinquedos para cada brincadeira</b>. As peças do Lego não se misturam com as do quebra-cabeça, e nenhuma some.</p>"),
+        texto('Por que um ambiente por projeto',
+              '<p>Aplicações diferentes podem precisar de versões diferentes da mesma biblioteca. Um <b>ambiente '
+              'virtual</b> é uma pasta com um Python e os pacotes do projeto, e atualizar um ambiente não afeta os '
+              'outros.</p>'
+              + '<p><code>python -m venv .venv</code> cria; <code>.venv\\Scripts\\activate</code> ativa no Windows '
+              '(<code>source .venv/bin/activate</code> no Mac e no Linux), e o prompt passa a mostrar o nome do '
+              'ambiente; <code>deactivate</code> sai. <code>python -m pip freeze &gt; requirements.txt</code> '
+              'registra as versões e <code>python -m pip install -r requirements.txt</code> recria o ambiente.</p>'
+              + '<p><i>Fonte: <a href="https://docs.python.org/pt-br/3/tutorial/venv.html" target="_blank" '
+              'rel="noopener">Tutorial 12 “Ambientes virtuais e pacotes”, 12.1 a 12.3</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Conferir que o ambiente certo está ativo',
+              '<p>O guia oficial de empacotamento recomenda criar o ambiente <b>dentro da pasta do projeto</b>, com '
+              'o nome <code>.venv</code>, e deixá-lo fora do controle de versão (<code>.gitignore</code>). Ativar '
+              'põe o <code>python</code> e o <code>pip</code> do ambiente no PATH; confira com <code>where '
+              'python</code> (Windows) ou <code>which python</code>: o caminho precisa apontar para '
+              '<code>.venv</code>.</p>'
+              + '<p>No <code>requirements.txt</code>, <code>requests==2.18.4</code> fixa uma versão exata; faixas '
+              'como <code>&gt;=2.0.0,&lt;3.0.0</code> também são aceitas.</p>'
+              + '<p><i>Fonte: <a '
+              'href="https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/" '
+              'target="_blank" rel="noopener">Python Packaging User Guide, “Install packages in a virtual '
+              'environment using pip and venv”</a> (em inglês).</i></p>',
+              rot='Teoria · Python Packaging User Guide'),
         nota("Os comandos", [
             ("<code>python -m venv .venv</code>", "criar", "Cria a pasta <code>.venv</code> com o ambiente."),
             ("<code>.venv\\Scripts\\activate</code>", "ativar (Windows)", "No Mac e no Linux: <code>source .venv/bin/activate</code>. O nome do ambiente aparece no início da linha do terminal."),

@@ -581,9 +581,32 @@ AULAS["Funções: escopo, opcionais e docstrings"] = aula(
               ["Isso! O x de dentro é outro: nasce e morre na função.", "A atribuição dentro da função criou uma variável local.", "É válido ter o mesmo nome nos dois escopos."],
               "O que é criado dentro da função fica dentro dela.",
               cod="x = 1\ndef mudar():\n    x = 5\nmudar()\nprint(x)"),
-        concreto("A cozinha do restaurante",
-                 "<p>O cliente não vê as panelas (variáveis locais), só recebe o prato (<code>return</code>). O cardápio é a <b>docstring</b>. “Se não falar nada, vem ao ponto” é o <b>parâmetro opcional</b>.</p>"),
-        crianca("<p>O que se inventa dentro da cabana fica na cabana. Para alguém de fora ter, você precisa entregar pela porta.</p>"),
+        texto('Espaços de nomes e escopos',
+              '<p>Um <b>espaço de nomes</b> liga nomes a objetos; um <b>escopo</b> é a região do código onde esse '
+              'espaço é acessível diretamente. Sem <code>global</code> ou <code>nonlocal</code>, uma atribuição vai '
+              'sempre para o escopo mais interno. <code>global</code> liga o nome ao módulo; <code>nonlocal</code>, '
+              'à função que envolve a atual.</p>'
+              + '<p>Convenção da docstring: a primeira linha é um resumo curto, que começa com maiúscula e termina '
+              'com ponto; se houver mais linhas, a segunda fica em branco.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/classes.html#python-scopes-and-namespaces" '
+              'target="_blank" rel="noopener">Tutorial 9.2 “Escopos e espaços de nomes do Python”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#documentation-strings" '
+              'target="_blank" rel="noopener">4.9.7 “Strings de documentação”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Variáveis locais e a pilha',
+              '<p>Uma variável criada dentro de uma função é <b>local</b>: só existe lá e some quando a função '
+              "termina. Os parâmetros também são locais. Usar a variável fora dá <code>NameError: name 'cat' is not "
+              'defined</code>.</p>'
+              + '<p>No diagrama da pilha, cada chamada é um quadro com os seus parâmetros e variáveis; o que fica '
+              'fora das funções pertence a <code>__main__</code>. Quando dá erro, o traceback lista as chamadas '
+              'nessa mesma ordem.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/03-funcoes/08-as-variaveis-e-os-parametros-sao-locais.html" '
+              'target="_blank" rel="noopener">Pense em Python 3.8 “As variáveis e os parâmetros são locais”</a> e '
+              '<a href="https://pense-python.caravela.club/03-funcoes/09-diagrama-da-pilha.html" target="_blank" '
+              'rel="noopener">3.9 “Diagrama da pilha”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("escopo de variáveis e parâmetros opcionais"),
         nota("Função bem feita", [
             ("<code>def f(a, b=0):</code>", "b opcional", "Se não vier, vale 0."),

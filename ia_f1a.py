@@ -384,8 +384,38 @@ AULAS["Funções, parâmetros e retorno"] = aula(
               ["A função até calcula 8, mas não <b>devolve</b> o resultado: falta o <code>return</code>.", "Isso! Sem <code>return</code>, a função devolve <code>None</code> (“nada”). O 8 foi calculado e jogado fora.", "O <code>print</code> de fora roda e mostra o que a função devolveu: <code>None</code>."],
               "<code>return</code> é a função <b>entregando</b> o resultado para quem chamou.",
               cod='def dobro(x):\n    x * 2\n\nprint(dobro(4))'),
-        concreto("O liquidificador", "<p>Você coloca ingredientes (<b>parâmetros</b>), aperta o botão (<b>chama</b> a função) e recebe a vitamina (<b>retorno</b>). Não precisa saber como o motor funciona, e pode usar quantas vezes quiser com ingredientes diferentes.</p>"),
-        crianca("<p>Uma função é uma <b>receita com nome</b>. Em vez de explicar toda vez como se faz brigadeiro, você só diz “faz um brigadeiro”. E a receita pode ter lacunas: “faz um brigadeiro de <b>{sabor}</b>”.</p>"),
+        texto('O que acontece quando você chama uma função',
+              '<p>Uma string logo no começo do corpo é a <b>docstring</b>. Cada chamada cria uma tabela local, e as '
+              'atribuições feitas na função vão para ela. Para achar um nome, o Python procura na função, depois '
+              'nas funções que a envolvem, no módulo e, por fim, nos nomes embutidos. Sem <code>return</code>, a '
+              'função devolve <code>None</code> (o modo interativo esconde; <code>print</code> mostra).</p>'
+              + '<p>O valor padrão de um parâmetro é calculado <b>uma vez só</b>, na definição. Por isso um padrão '
+              'mutável (<code>def f(a, L=[])</code>) acumula itens entre chamadas; a documentação recomenda usar '
+              '<code>None</code> e criar a lista dentro. Argumentos nomeados vêm depois dos posicionais.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#defining-functions" '
+              'target="_blank" rel="noopener">Tutorial 4.8 “Definindo funções”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#default-argument-values" '
+              'target="_blank" rel="noopener">4.9.1 “Argumentos com valor padrão”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#keyword-arguments" target="_blank" '
+              'rel="noopener">4.9.2 “Argumentos nomeados”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('return não é print',
+              '<p>Definir uma função só cria o objeto função; o corpo roda apenas quando ela é chamada, e chamar '
+              'antes de definir dá erro. Na chamada, cada argumento é atribuído a um parâmetro, e o nome usado fora '
+              'não precisa ser igual ao de dentro.</p>'
+              + '<p><code>return</code> sai da função <b>na hora</b>; o que vem depois é código morto. Uma função que '
+              "só faz uma ação devolve <code>None</code>, que não é a string <code>'None'</code>. E, se algum "
+              'caminho não chega a um <code>return</code>, o resultado também é <code>None</code>: o '
+              '<code>absolute_value(0)</code> do livro mostra isso.</p>'
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/03-funcoes/05-uso-e-definicoes.html" '
+              'target="_blank" rel="noopener">Pense em Python 3.5 “Uso e definições”</a>, <a '
+              'href="https://pense-python.caravela.club/03-funcoes/07-parametros-e-argumentos.html" target="_blank" '
+              'rel="noopener">3.7 “Parâmetros e argumentos”</a>, <a '
+              'href="https://pense-python.caravela.club/03-funcoes/10-funcoes-com-resultado-e-funcoes-nulas.html" '
+              'target="_blank" rel="noopener">3.10 “Funções com resultado e funções nulas”</a> e <a '
+              'href="https://pense-python.caravela.club/06-funcoes-com-resultado/01-valores-de-retorno.html" '
+              'target="_blank" rel="noopener">6.1 “Valores de retorno”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("a diferença que o professor mostra entre uma função que imprime e uma que retorna"),
         nota("Anatomia de uma função", [
             ("<code>def nome(a, b):</code>", "definir", "Cria a função. <code>a</code> e <code>b</code> são os parâmetros: nomes para os valores que vão chegar."),
@@ -802,8 +832,45 @@ AULAS["Orientação a objetos (classes, métodos, herança)"] = aula(
               ["O contador começa em 0, mas o método é chamado duas vezes.", "Isso! Cada chamada de <code>clicar()</code> soma 1 ao atributo <b>daquele objeto</b>.", "O código é válido: <code>self.total</code> existe desde o <code>__init__</code>."],
               "Um objeto <b>lembra</b> do próprio estado entre uma chamada e outra.",
               cod='class Contador:\n    def __init__(self):\n        self.total = 0\n    def clicar(self):\n        self.total += 1\n\nc = Contador()\nc.clicar()\nc.clicar()\nprint(c.total)'),
-        concreto("A forma e os biscoitos", "<p>A <b>classe</b> é a forma de biscoito: define o formato. Os <b>objetos</b> são os biscoitos: cada um feito com a mesma forma, mas com seu próprio recheio. Mudar um biscoito não muda os outros.</p>"),
-        crianca("<p>Pense num personagem de jogo. Ele <b>tem</b> coisas (vida, nome, nível): são os <b>atributos</b>. E <b>faz</b> coisas (pular, atacar): são os <b>métodos</b>. A classe é a ficha em branco; cada jogador preenche a sua.</p>"),
+        texto('Classe, instância e self',
+              '<p><code>class Nome:</code> cria um objeto classe; chamar a classe cria uma instância e executa o '
+              '<code>__init__</code> com os argumentos passados. Atributos nascem na primeira atribuição. '
+              '<code>x.f()</code> é <b>exatamente</b> <code>MinhaClasse.f(x)</code>: por isso todo método recebe o '
+              'objeto como primeiro parâmetro, e chamá-lo de <code>self</code> é só uma convenção.</p>'
+              + '<p>A armadilha: uma lista definida no corpo da classe é <b>compartilhada por todas as '
+              'instâncias</b>; crie-a no <code>__init__</code>. Na herança (<code>class Gato(Animal):</code>), um '
+              'atributo que não está na filha é procurado na mãe; a filha pode sobrescrever métodos e ainda chamar '
+              'o da mãe com <code>Animal.metodo(self, ...)</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/classes.html#a-first-look-at-classes" target="_blank" '
+              'rel="noopener">Tutorial 9.3.1 a 9.3.5</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/classes.html#random-remarks" target="_blank" '
+              'rel="noopener">9.4 “Observações aleatórias”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/classes.html#inheritance" target="_blank" '
+              'rel="noopener">9.5 “Herança”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Tipos definidos por você',
+              '<p>Uma classe é um <b>tipo definido pelo programador</b>; criar um objeto a partir dela é '
+              'instanciar, e os atributos são acessados com ponto. Um método é uma função associada à classe e pode '
+              'ser chamado de dois jeitos: <code>Time.print_time(start)</code> ou <code>start.print_time()</code>, '
+              'em que o objeto vai para o primeiro parâmetro.</p>'
+              + '<p>O <code>__init__</code> é chamado quando o objeto é instanciado e aceita valores padrão. Na '
+              'herança, a classe filha é uma versão modificada da mãe: herda os métodos e pode sobrescrevê-los. O '
+              'livro alerta que herança demais deixa o programa difícil de ler.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/15-classes-e-objetos/01-tipos-definidos-pelos-programadores.html" '
+              'target="_blank" rel="noopener">Pense em Python 15.1</a>, <a '
+              'href="https://pense-python.caravela.club/15-classes-e-objetos/02-atributos.html" target="_blank" '
+              'rel="noopener">15.2</a>, <a '
+              'href="https://pense-python.caravela.club/17-classes-e-metodos/01-recursos-de-orientacao-a-objeto.html" '
+              'target="_blank" rel="noopener">17.1</a>, <a '
+              'href="https://pense-python.caravela.club/17-classes-e-metodos/02-exibicao-de-objetos.html" '
+              'target="_blank" rel="noopener">17.2</a>, <a '
+              'href="https://pense-python.caravela.club/17-classes-e-metodos/05-metodo-init.html" target="_blank" '
+              'rel="noopener">17.5 “Método init”</a> e <a '
+              'href="https://pense-python.caravela.club/18-heranca/07-heranca.html" target="_blank" '
+              'rel="noopener">18.7 “Herança”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("o exemplo de classe e objeto que o professor constrói"),
         nota("As peças de uma classe", [
             ("<code>class Nome:</code>", "classe", "O molde. Por convenção, nome com inicial maiúscula."),
@@ -917,8 +984,33 @@ AULAS["Módulos e pacotes"] = aula(
               ["Isso! <code>sqrt</code> é raiz quadrada e sempre devolve <code>float</code>.", "Isso seria 16 ao quadrado. <code>sqrt</code> é a raiz.", "Com <code>import math</code> na primeira linha, <code>math.sqrt</code> existe."],
               "O prefixo <code>math.</code> diz de qual “caixa de ferramentas” a função veio.",
               cod='import math\nprint(math.sqrt(16))'),
-        concreto("Caixas de ferramentas", "<p>Você não carrega todas as ferramentas da casa no bolso. Pega a caixa de <b>elétrica</b> quando vai mexer na tomada. Um <b>módulo</b> é uma caixa: <code>import math</code> traz as ferramentas de matemática para a bancada.</p>"),
-        crianca("<p>Um módulo é um <b>arquivo</b> <code>.py</code> com funções prontas. Um pacote é uma <b>pasta</b> cheia de módulos. Importar é dizer: “vou usar as coisas daquele arquivo ali”.</p>"),
+        texto('Onde o Python procura e o que é um pacote',
+              '<p>Para achar um módulo, o Python procura na pasta do script, depois no <code>PYTHONPATH</code> e, '
+              'por fim, nas pastas da instalação (incluindo <code>site-packages</code>). Como a pasta do script vem '
+              'primeiro, <b>um arquivo seu chamado <code>random.py</code> esconde o módulo padrão</b>.</p>'
+              + '<p>Um <b>pacote</b> é uma pasta de módulos com nomes pontuados (<code>sound.effects.echo</code>) e '
+              'um <code>__init__.py</code>. <code>if __name__ == "__main__":</code> permite que o mesmo arquivo '
+              'funcione como módulo importável e como script.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/modules.html#executing-modules-as-scripts" '
+              'target="_blank" rel="noopener">Tutorial 6.1.1 “Executando módulos como scripts”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/modules.html#the-module-search-path" target="_blank" '
+              'rel="noopener">6.1.2 “O caminho de busca dos módulos”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/modules.html#packages" target="_blank" '
+              'rel="noopener">6.4 “Pacotes”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Escrever o seu módulo e repetir o sorteio',
+              '<p>Qualquer arquivo <code>.py</code> pode ser importado, e o <code>import</code> <b>executa</b> o '
+              'código do arquivo, inclusive testes deixados no fim; por isso eles vão sob <code>if __name__ == '
+              "'__main__':</code>. Um módulo só é importado uma vez por sessão.</p>"
+              + '<p>No <code>random</code>, repetir a mesma semente (<code>random.seed(42)</code>) repete a mesma '
+              'sequência. A documentação avisa que esses números não servem para segurança: para isso, use o módulo '
+              '<code>secrets</code>.</p>'
+              + '<p><i>Fontes: <a href="https://pense-python.caravela.club/14-arquivos/09-escrevendo-modulos.html" '
+              'target="_blank" rel="noopener">Pense em Python 14.9 “Escrevendo módulos”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/random.html#notes-on-reproducibility" target="_blank" '
+              'rel="noopener">documentação de random, seed() e “Notas sobre reprodutibilidade”</a>.</i></p>',
+              rot='Teoria · Pense em Python e documentação de random'),
         ver("as formas de importação que o professor compara"),
         nota("Três jeitos de importar", [
             ("<code>import math</code>", "importa o módulo", "Usa com prefixo: <code>math.pi</code>. É o mais claro."),
