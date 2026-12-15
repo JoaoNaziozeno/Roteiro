@@ -304,8 +304,43 @@ AULAS["Git: commit, branch, merge"] = aula(
         chute("Você editou 3 arquivos, mas rodou <code>git add</code> só em 1 e depois <code>git commit</code>. O que entra no commit?", ["Os 3 arquivos.", "Só o arquivo adicionado.", "Nenhum."], 1,
               ["O Git só registra o que você pôs na área de preparação.", "Isso! <code>add</code> escolhe o que entra na “foto”; <code>commit</code> tira a foto.", "O arquivo adicionado entra."],
               "Dois passos de propósito: você monta o commit com cuidado antes de registrar."),
-        concreto("O ponto de salvamento do jogo", "<p>Antes de enfrentar o chefão, você <b>salva o jogo</b>. Se der errado, volta ao ponto salvo. Um <b>commit</b> é um ponto de salvamento do projeto inteiro, com uma mensagem dizendo o que mudou.</p>"),
-        crianca("<p><b>Branch</b> é uma realidade paralela: você testa uma ideia maluca sem estragar a história principal. Se a ideia for boa, o <b>merge</b> junta as duas histórias. Se for ruim, você apaga a realidade paralela e ninguém fica sabendo.</p>"),
+        texto('Os três estados',
+              '<p>O Git guarda <b>fotografias</b> (snapshots) do projeto, não listas de diferenças. Quase toda '
+              'operação é local, então dá para commitar sem internet. Tudo é identificado por um código SHA-1 de 40 '
+              'caracteres, e o Git quase sempre só acrescenta dados: depois de commitado, é muito difícil '
+              'perder.</p>'
+              + '<p>Um arquivo pode estar <b>modificado</b> (alterado e ainda não commitado), <b>preparado</b> '
+              '(marcado para o próximo commit) ou <b>commitado</b> (guardado no banco local). São três lugares: a '
+              'árvore de trabalho, a área de preparação (o <i>index</i>) e o diretório Git. O <code>git add</code> '
+              'prepara o arquivo <b>do jeito que ele está naquele momento</b>: se você editar de novo, precisa '
+              'rodar <code>git add</code> outra vez.</p>'
+              + '<p><i>Fontes: <a href="https://git-scm.com/book/pt-br/v2/Primeiros-Passos-O-que-%c3%a9-Git%3F" '
+              'target="_blank" rel="noopener">Pro Git 1.3 “O que é Git?”</a> e <a '
+              'href="https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Gravando-Altera%c3%a7%c3%b5es-no-Reposit%c3%b3rio" '
+              'target="_blank" rel="noopener">2.2 “Gravando alterações no repositório”</a> (CC BY-NC-SA '
+              '3.0).</i></p>',
+              rot='Teoria · Pro Git'),
+        texto('Branch é um ponteiro, e a mensagem conta a história',
+              '<p>Um branch é um <b>ponteiro móvel e leve</b> para um commit: criar um equivale a gravar 41 bytes '
+              'num arquivo. O <code>HEAD</code> aponta para o branch em que você está. <code>git branch x</code> '
+              'cria sem mudar para ele; <code>git switch -c x</code> cria e muda.</p>'
+              + '<p>No merge, se um branch está logo atrás do outro, o Git só avança o ponteiro '
+              '(<i>fast-forward</i>); se as histórias divergiram, ele cria um <b>commit de mesclagem</b>, com dois '
+              'pais. Num conflito, o Git para e marca o arquivo com <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, '
+              '<code>=======</code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>: você edita, roda <code>git '
+              'add</code> e <code>git commit</code>.</p>'
+              + '<p>Para a mensagem de commit, o livro recomenda uma linha de resumo com <b>50 caracteres ou '
+              'menos</b>, uma linha em branco e depois a explicação do motivo, no modo imperativo (“Fix bug”, não '
+              '“Fixed bug”). E rodar <code>git diff --check</code> antes, para pegar espaços sobrando.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://git-scm.com/book/pt-br/v2/Ramifica%c3%a7%c3%a3o-Branching-no-Git-Branches-em-Poucas-Palavras" '
+              'target="_blank" rel="noopener">Pro Git 3.1 “Branches em poucas palavras”</a>, <a '
+              'href="https://git-scm.com/book/pt-br/v2/Ramifica%c3%a7%c3%a3o-Branching-no-Git-Ramifica%c3%a7%c3%a3o-Branching-e-Mesclagem-Merging-B%c3%a1sicas" '
+              'target="_blank" rel="noopener">3.2 “Ramificação e mesclagem básicas”</a> e <a '
+              'href="https://git-scm.com/book/pt-br/v2/Git-Distribu%c3%addo-Contribuindo-com-um-Projeto" '
+              'target="_blank" rel="noopener">5.2 “Contribuindo com um projeto”, “Diretrizes de '
+              'commit”</a>.</i></p>',
+              rot='Teoria · Pro Git'),
         ver("o caminho de um arquivo: modificado, preparado e commitado"),
         nota("O dia a dia do Git", [
             ("<code>git init</code>", "iniciar", "Transforma a pasta num repositório."),
@@ -372,8 +407,30 @@ AULAS["GitHub: repositórios e README"] = aula(
         chute("Você fez 3 commits no seu computador e ainda não rodou <code>git push</code>. O que aparece no GitHub?", ["Os 3 commits.", "Nada de novo.", "Só o último commit."], 1,
               ["Commit é local. Nada vai para a nuvem sozinho.", "Isso! Commits ficam na sua máquina até o <code>push</code>.", "O <code>push</code> envia todos os commits pendentes, mas só quando você roda."],
               "<code>commit</code> salva <b>aqui</b>; <code>push</code> envia <b>para lá</b>."),
-        concreto("Pasta local e pasta na nuvem", "<p>É como um documento no computador e a cópia no Drive, só que a sincronização é <b>manual</b>: <code>push</code> sobe as suas mudanças, <code>pull</code> desce as dos outros.</p>"),
-        crianca("<p>O README é a <b>capa do caderno</b>: quem pega o seu projeto lê primeiro ali o que é, para que serve e como usar. Sem capa, ninguém abre.</p>"),
+        texto('O que um README precisa dizer',
+              '<p>O README costuma ser a primeira coisa que alguém vê no repositório. Segundo a documentação, ele '
+              'diz <b>o que o projeto faz</b>, por que é útil, <b>como começar</b>, onde conseguir ajuda e quem '
+              'mantém. O GitHub o mostra automaticamente se ele estiver na raiz, em <code>.github</code> ou em '
+              '<code>docs</code>; documentação longa fica melhor numa wiki.</p>'
+              + '<p>No Markdown, títulos usam de 1 a 6 <code>#</code>, listas usam <code>-</code> e código vai entre '
+              'crases; a partir dos títulos, o GitHub gera um sumário sozinho.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.github.com/pt/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" '
+              'target="_blank" rel="noopener">GitHub Docs, “Sobre o arquivo README do repositório”</a> e <a '
+              'href="https://docs.github.com/pt/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax" '
+              'target="_blank" rel="noopener">“Sintaxe básica de escrita e formatação”</a> (CC BY 4.0).</i></p>',
+              rot='Teoria · documentação do GitHub'),
+        texto('Remoto, fetch, pull e push',
+              '<p>Um <b>remoto</b> é uma versão do projeto hospedada em outro lugar. <code>git clone</code> cria o '
+              'remoto chamado <code>origin</code>, e <code>git remote -v</code> mostra o endereço.</p>'
+              + '<p><code>git fetch</code> baixa o que é novo, mas <b>não mescla</b> nem mexe no seu trabalho; '
+              '<code>git pull</code> baixa e tenta mesclar. <code>git push</code> só funciona se ninguém tiver '
+              'enviado algo antes de você: se alguém enviou, o Git recusa (<i>non-fast forward</i>), e você precisa '
+              'trazer o trabalho da outra pessoa primeiro.</p>'
+              + '<p><i>Fonte: <a '
+              'href="https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Trabalhando-com-Reposit%c3%b3rios-Remotos" '
+              'target="_blank" rel="noopener">Pro Git 2.5 “Trabalhando com repositórios remotos”</a>.</i></p>',
+              rot='Teoria · Pro Git'),
         nota("Local e remoto", [
             ("<code>git clone URL</code>", "clonar", "Baixa um repositório inteiro, com todo o histórico."),
             ("<code>git remote add origin URL</code>", "ligar", "Diz ao seu repositório local onde fica a cópia na nuvem."),
@@ -434,8 +491,40 @@ AULAS["Consumir APIs com requests e JSON"] = aula(
         chute("Uma API respondeu com o código de status <b>404</b>. O que significa?", ["Deu tudo certo.", "O endereço pedido não foi encontrado.", "O servidor está fora do ar."], 1,
               ["Sucesso é 200.", "Isso! 4xx são erros de quem pediu (endereço errado, falta de permissão).", "Servidor com problema responde 5xx."],
               "200 = ok · 4xx = erro no pedido · 5xx = erro no servidor."),
-        concreto("O garçom", "<p>Você não entra na cozinha. Faz o <b>pedido</b> ao garçom (a API), que leva à cozinha (o servidor) e volta com o <b>prato</b> (a resposta). Você só precisa conhecer o cardápio: quais pedidos existem e como fazê-los.</p>"),
-        crianca("<p>É como mandar uma <b>carta com uma pergunta</b> para um endereço e receber outra carta com a resposta, escrita num formato combinado. O endereço é a URL; o formato combinado é o JSON.</p>"),
+        texto('Pedido, status e JSON',
+              "<p><code>r = requests.get(url)</code> devolve um objeto de resposta; <code>params={'chave': "
+              "'valor'}</code> monta a parte da URL depois do <code>?</code>; <code>r.json()</code> decodifica o "
+              'corpo.</p>'
+              + '<p>A documentação alerta: <b><code>r.json()</code> funcionar não significa que deu certo</b>, porque '
+              'há servidores que devolvem JSON também nas respostas de erro. Confira <code>r.status_code</code> ou '
+              'chame <code>r.raise_for_status()</code>, que lança <code>HTTPError</code> nos códigos 4xx e 5xx. Sem '
+              '<code>timeout</code>, a requisição pode esperar para sempre, e a documentação diz que quase todo '
+              'código de produção deveria usá-lo.</p>'
+              + '<p><code>json.loads()</code> transforma texto JSON em objeto Python: <code>object</code> vira '
+              '<code>dict</code>, <code>array</code> vira <code>list</code>, <code>true</code> vira '
+              '<code>True</code> e <code>null</code> vira <code>None</code>. JSON inválido dá '
+              '<code>JSONDecodeError</code>.</p>'
+              + '<p><i>Fontes: <a href="https://requests.readthedocs.io/en/latest/user/quickstart/" target="_blank" '
+              'rel="noopener">Requests, “Quickstart”, seções “JSON Response Content”, “Response Status Codes” e '
+              '“Timeouts”</a> (em inglês) e <a href="https://docs.python.org/pt-br/3/library/json.html" '
+              'target="_blank" rel="noopener">documentação de json, “Uso básico” e “Exceções”</a>.</i></p>',
+              rot='Teoria · documentação de requests e json'),
+        texto('O que o código de status diz',
+              '<p>O HTTP é cliente-servidor, e quem começa a conversa é sempre o cliente. A <b>requisição</b> tem '
+              'método (<code>GET</code>, <code>POST</code>), caminho, cabeçalhos e, às vezes, um corpo; a '
+              '<b>resposta</b> tem um código de status, uma mensagem curta, cabeçalhos e o corpo. O HTTP não guarda '
+              'estado entre uma requisição e outra.</p>'
+              + '<p>Os códigos se dividem em cinco classes: <code>1xx</code> informativas, <code>2xx</code> sucesso, '
+              '<code>3xx</code> redirecionamento, <code>4xx</code> erro do cliente, <code>5xx</code> erro do '
+              'servidor. <code>200</code>: deu certo. <code>404</code>: o recurso não existe (numa API, o endereço '
+              'pode estar certo e só o item pedido não existir). <code>401</code>: na prática, “não autenticado”. '
+              '<code>429</code>: requisições demais num intervalo. <code>500</code>: o servidor encontrou uma '
+              'situação que não sabe tratar.</p>'
+              + '<p><i>Fontes: <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Reference/Status" '
+              'target="_blank" rel="noopener">MDN, “Códigos de status de respostas HTTP”</a> e <a '
+              'href="https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/Overview" target="_blank" '
+              'rel="noopener">“Uma visão geral do HTTP”</a>.</i></p>',
+              rot='Teoria · MDN Web Docs'),
         ver("como o professor confere o status e extrai um campo do JSON"),
         nota("O pedido e a resposta", [
             ("<code>requests.get(url, params={...})</code>", "pedir", "Faz o pedido. <code>params</code> vira o <code>?chave=valor</code> da URL."),
