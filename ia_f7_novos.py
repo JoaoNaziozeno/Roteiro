@@ -192,7 +192,19 @@ AULAS["Desenvolver com assistentes de IA (Claude Code, Copilot, Cursor)"] = aula
         chute("O assistente gerou uma função que parece certa e roda sem erro. O que você faz?", ["Aceita e faz o commit: rodou, está certo.", "Lê, escreve ou roda testes com casos de borda, e só então aceita.", "Pede para ele gerar de novo até parecer melhor."], 1,
               ["Rodar sem erro não quer dizer estar certo: o bug mais comum é o silencioso.", "Isso! Você é o responsável pelo código, não o assistente.", "Gerar de novo sem critério é loteria."],
               "Código gerado é um rascunho de um colega muito rápido, que às vezes se engana com toda a confiança do mundo."),
-        concreto("O estagiário genial e distraído", "<p>Pense no assistente como um estagiário que digita absurdamente rápido, conhece todas as bibliotecas, mas não conhece o seu sistema e às vezes inventa coisas com convicção. Você não deixaria um estagiário publicar código sem revisão. Explicar bem a tarefa e revisar o resultado continua sendo o seu trabalho.</p>"),
+        texto('O que a documentação recomenda',
+              '<p>O Copilot vai bem em escrever testes e código repetitivo, corrigir sintaxe, explicar código e '
+              'gerar expressões regulares; a documentação diz que ele não foi feito para substituir o seu '
+              'conhecimento: <b>quem está no comando é você</b>.</p>'
+              + '<p>Nos pedidos: divida tarefas complexas, seja específico, dê <b>exemplos de entradas, saídas e '
+              'implementações</b>, e deixe abertos os arquivos relevantes (e fechados os que não têm relação).</p>'
+              + '<p>Ele pode errar. Antes de aceitar o código: <b>entenda</b> o que ele faz; revise funcionamento, '
+              'segurança, legibilidade e manutenção; e use testes automatizados e ferramentas como linters e '
+              'análise de código.</p>'
+              + '<p><i>Fonte: <a href="https://docs.github.com/pt/copilot/get-started/best-practices" target="_blank" '
+              'rel="noopener">GitHub Docs, “Práticas recomendadas para usar GitHub Copilot”</a> (CC BY '
+              '4.0).</i></p>',
+              rot='Teoria · documentação do GitHub Copilot'),
         ver("como a pessoa do vídeo pede as tarefas e confere o que foi gerado"),
         tabela("Pedido fraco × pedido forte", ["Pedido fraco", "Pedido forte"], [
             ["“faz uma função de média móvel”", "“função <code>media_movel(valores, n)</code> que devolve a média de cada janela de n valores seguidos; n ≤ 0 levanta ValueError; exemplo: [1,2,3,4] e n=2 dá [1.5, 2.5, 3.5]”"],
