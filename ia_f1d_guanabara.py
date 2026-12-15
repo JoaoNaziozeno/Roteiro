@@ -519,9 +519,34 @@ AULAS["Listas compostas (listas dentro de listas)"] = aula(
               ["Seria a linha 0, coluna 1.", "Isso! Linha 1 é [3, 4]; coluna 0 dela é 3.", "Esse é m[1][1]."],
               "Primeiro colchete escolhe a linha, o segundo a coluna.",
               cod="m = [[1, 2], [3, 4]]\nprint(m[1][0])"),
-        concreto("O prédio",
-                 "<p><code>m[2][5]</code> é andar 2, apartamento 5. Primeiro o elevador (linha), depois o corredor (coluna). Os dois começam em zero.</p>"),
-        crianca("<p>Uma gaveta com caixinhas dentro: primeiro abre a gaveta, depois escolhe a caixinha.</p>"),
+        texto('A armadilha da lista multidimensional',
+              '<p>O FAQ oficial mostra <code>A = [[None] * 2] * 3</code>: parece certo ao imprimir, mas '
+              '<code>A[0][0] = 5</code> muda a primeira coluna de <b>todas</b> as linhas. Replicar uma lista com '
+              '<code>*</code> não cria cópias, só três referências para a mesma lista.</p>'
+              + '<p>O jeito certo é criar cada linha separadamente, com um laço ou com <code>A = [[None] * w for i in '
+              'range(h)]</code>. Para matrizes de verdade, o FAQ aponta o NumPy.</p>'
+              + '<p><i>Fonte: <a '
+              'href="https://docs.python.org/pt-br/3/faq/programming.html#how-do-i-create-a-multidimensional-list" '
+              'target="_blank" rel="noopener">FAQ de programação, “Como faço para criar uma lista '
+              'multidimensional?”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Uma lista dentro de outra é um elemento',
+              "<p>Uma lista pode conter outra: <code>['spam', 2.0, 5, [10, 20]]</code>. A lista de dentro conta "
+              'como <b>um</b> elemento, então <code>len</code> dá 4.</p>'
+              + '<p>Depois de <code>b = a</code>, os dois nomes são o mesmo objeto (um é apelido do outro), e '
+              '<code>b[0] = 42</code> muda <code>a</code> também. Duas listas criadas separadamente com os mesmos '
+              'valores são equivalentes, mas não idênticas: <code>a is b</code> dá <code>False</code>. O livro '
+              'conclui que é mais seguro evitar apelidos para objetos mutáveis.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/10-listas/01-uma-lista-e-uma-sequencia.html" '
+              'target="_blank" rel="noopener">Pense em Python 10.1 “Uma lista é uma sequência”</a>, <a '
+              'href="https://pense-python.caravela.club/10-listas/03-percorrendo-uma-lista.html" target="_blank" '
+              'rel="noopener">10.3</a>, <a '
+              'href="https://pense-python.caravela.club/10-listas/10-objetos-e-valores.html" target="_blank" '
+              'rel="noopener">10.10 “Objetos e valores”</a> e <a '
+              'href="https://pense-python.caravela.club/10-listas/11-alias.html" target="_blank" '
+              'rel="noopener">10.11 “Alias”</a>.</i></p>',
+              rot='Teoria · Pense em Python'),
         ver("por que ele usa <code>[:]</code> ao guardar uma lista dentro de outra"),
         nota("Linha e coluna", [
             ("<code>m[i]</code>", "linha i", "Uma lista inteira."),
