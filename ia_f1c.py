@@ -649,7 +649,26 @@ AULAS["30 exercícios (Beecrowd, HackerRank, Exercism)"] = aula(
         chute("Você travou num exercício há 15 minutos. Qual a melhor atitude?", ["Ver a solução pronta e seguir em frente.", "Reler o enunciado, resolver um exemplo à mão e escrever os passos em português.", "Desistir: esse exercício é difícil demais."], 1,
               ["Ver a resposta dá alívio, mas o que ensina é o esforço de procurar.", "Isso! Quase todo travamento é um problema de <b>entendimento</b>, não de código. Voltar ao papel destrava.", "Travar faz parte. Sem alguma dificuldade, não há aprendizado."],
               "Dificuldade na medida certa é sinal de que você está aprendendo."),
-        concreto("A academia", "<p>Ninguém fica forte assistindo a vídeos de musculação. Programar é igual: o músculo cresce na <b>repetição com carga</b>. Trinta exercícios pequenos valem mais que um curso inteiro só assistido.</p>"),
+        texto('Um método para não travar',
+              '<p>O livro chama de <b>desenvolvimento incremental</b> a técnica de evitar longas sessões de '
+              'depuração acrescentando e testando pouco código de cada vez: comece com um programa que funciona, '
+              'faça mudanças pequenas (uma ou duas linhas) e guarde valores intermediários em variáveis para poder '
+              'mostrá-los e conferir. Os <code>print</code> de conferência são um <b>andaime</b>: ajudam a '
+              'construir e saem da versão final. No exemplo do livro, o resultado esperado é conhecido antes de '
+              'começar (o triângulo 3-4-5 tem hipotenusa 5).</p>'
+              + '<p>São três tipos de erro: de <b>sintaxe</b> (a estrutura está errada, e o Python acusa antes de '
+              'rodar), de <b>execução</b> (algo dá errado enquanto roda) e <b>semântico</b> (roda sem erro, mas faz '
+              'a coisa errada; só você sabe o que deveria fazer).</p>'
+              + '<p>Quando travar, o livro sugere se afastar do computador alguns minutos; tentar qualquer coisa até '
+              'funcionar (“programação aleatória”) é sintoma de frustração. Ao pedir ajuda, simplifique o programa, '
+              'ache a menor entrada que causa o erro e saiba descrevê-lo. A meta, diz o livro, não é só fazer '
+              'funcionar: é aprender a fazer funcionar.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/06-funcoes-com-resultado/02-desenvolvimento-incremental.html" '
+              'target="_blank" rel="noopener">Pense em Python 6.2 “Desenvolvimento incremental”</a> e <a '
+              'href="https://pense-python.caravela.club/apendice-a-depuracao.html" target="_blank" '
+              'rel="noopener">Apêndice A “Depuração” (A.1 a A.3, A.3.4 e A.3.5)</a> (CC BY-NC 3.0).</i></p>',
+              rot='Teoria · Pense em Python'),
         passos("O método dos 4 passos", [
             ("<b>Entenda</b>: diga com suas palavras o que entra e o que sai.", "Se não consegue explicar, ainda não entendeu."),
             ("<b>Resolva à mão</b> um exemplo pequeno.", "Você descobre o algoritmo fazendo, não pensando no código."),
@@ -741,8 +760,39 @@ AULAS["Algoritmos de busca e ordenação"] = aula(
         chute("Uma lista <b>ordenada</b> tem 1.000 números. No pior caso, quantas comparações a busca binária precisa para achar um deles?", ["1.000", "500", "Cerca de 10"], 2,
               ["Isso é a busca linear: olhar um por um.", "Metade seria o caso médio da busca linear.", "Isso! Cada comparação <b>descarta metade</b>: 1000 → 500 → 250 → ... → 1. São uns 10 passos."],
               "Dobrar o tamanho da lista custa só <b>um</b> passo a mais."),
-        concreto("A lista telefônica", "<p>Para achar “Silva”, ninguém começa na página 1. Você abre <b>no meio</b>, vê que caiu em “M”, descarta a metade da esquerda e repete. Isso é a busca binária, e só funciona porque a lista está <b>em ordem</b>.</p>"),
-        crianca("<p>O jogo de adivinhar um número de 1 a 100: se você chuta sempre o <b>meio</b> e a resposta é “maior” ou “menor”, acerta em no máximo 7 tentativas.</p>"),
+        texto('Dividir ao meio, e o que isso custa',
+              '<p>A <b>busca binária</b> olha o item do meio; se não for o procurado, usa a ordem da lista para '
+              'descartar a metade em que ele não pode estar, e repete. Cada comparação elimina cerca de metade do '
+              'que resta (n/2, n/4, n/8…), então o número máximo de comparações é log n: <b>O(log n)</b>. Só '
+              'funciona com a lista ordenada. A versão recursiva com fatias não é logarítmica de verdade, porque '
+              'fatiar custa tempo: o ideal é passar os índices, como no exercício. E, em listas pequenas, ordenar '
+              'pode não compensar; ordenar uma vez e buscar muitas compensa.</p>'
+              + '<p>A <b>ordenação por seleção</b> faz uma troca só por passada: procura o maior item que falta e o '
+              'põe no lugar (o exercício escolhe o menor, a mesma ideia). Ela faz as mesmas comparações da '
+              'ordenação por bolha, <b>O(n²)</b>, mas, com menos trocas, costuma ser mais rápida na prática.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://runestone.academy/ns/books/published/pythonds/SortSearch/TheBinarySearch.html" '
+              'target="_blank" rel="noopener">Problem Solving with Algorithms and Data Structures using Python, 6.4 '
+              '“The Binary Search”</a> e <a '
+              'href="https://runestone.academy/ns/books/published/pythonds/SortSearch/TheSelectionSort.html" '
+              'target="_blank" rel="noopener">6.8 “The Selection Sort”</a> (em inglês, CC BY-NC-SA 4.0).</i></p>',
+              rot='Teoria · Problem Solving with Algorithms and Data Structures'),
+        texto('O que o Python já traz',
+              '<p>O módulo <code>bisect</code> mantém uma lista ordenada sem reordená-la a cada inserção, usando '
+              'bisseção: <code>bisect_left</code> devolve onde o item entraria (à esquerda de iguais), e a receita '
+              '“Buscando em listas ordenadas” combina isso com a conferência <code>a[i] == x</code>. A documentação '
+              'avisa que a busca é O(log n), mas inserir com <code>insort</code> é O(n), e esse custo domina.</p>'
+              + '<p><code>lista.sort()</code> ordena a própria lista, devolve <code>None</code> e é estável; '
+              '<code>sorted()</code> devolve uma lista nova. Pela tabela oficial de complexidade, <code>x in '
+              'lista</code> é O(n) e ordenar é O(n log n) no pior caso; a ordenação é adaptativa, e uma lista que '
+              'já está ordenada sai com O(n) comparações.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/bisect.html#searching-sorted-lists" '
+              'target="_blank" rel="noopener">documentação de bisect, “Buscando em listas ordenadas” e “Observações '
+              'sobre desempenho”</a>, <a href="https://docs.python.org/pt-br/3/library/stdtypes.html#list.sort" '
+              'target="_blank" rel="noopener">Tipos embutidos, list.sort</a> e <a '
+              'href="https://docs.python.org/3/builtins/time-complexity.html" target="_blank" rel="noopener">“Time '
+              'complexity of operations on built-in types”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação oficial'),
         ver("como o professor acompanha o meio, o início e o fim a cada passo"),
         nota("As duas buscas", [
             ("Busca linear", "um por um", "Funciona em qualquer lista. No pior caso, olha todos os itens."),
@@ -839,7 +889,18 @@ AULAS["Noções de complexidade (Big O)"] = aula(
               ["Seria com um laço só.", "Seria com dois laços, um depois do outro.", "Isso! Laço dentro de laço multiplica: 1.000 × 1.000. É o O(n²)."],
               "Laços <b>aninhados</b> multiplicam; laços <b>em sequência</b> somam.",
               cod='for i in range(n):\n    for j in range(n):\n        print(i, j)'),
-        concreto("Apertos de mão", "<p>Numa festa, cumprimentar o <b>anfitrião</b> é 1 aperto, não importa quantos convidados: O(1). Cada convidado cumprimentar o anfitrião são n apertos: O(n). <b>Todos se cumprimentarem entre si</b> são cerca de n²/2: O(n²). Com 10 pessoas, 45; com 1.000, quase meio milhão.</p>"),
+        texto('Quanto custa cada operação no Python',
+              '<p>A documentação oficial usa a notação Big O para descrever como o tempo de uma operação cresce com '
+              'o tamanho dos dados, e tem uma tabela para os tipos embutidos do CPython. Na <b>lista</b>: acessar '
+              '<code>l[k]</code> é O(1); <code>append</code> é O(1) amortizado; inserir ou remover perto do começo '
+              'é caro, porque tudo o que vem depois precisa andar; e <code>x in lista</code> é <b>O(n)</b>.</p>'
+              + '<p>No <b>dicionário</b> e no <b>conjunto</b>, <code>x in s</code> é <b>O(1) em média</b>; o pior '
+              'caso, quando todas as chaves caem no mesmo hash, é O(n). E uma armadilha: montar uma string '
+              'concatenando pedaços num laço é <b>quadrático</b>.</p>'
+              + '<p><i>Fonte: <a href="https://docs.python.org/3/builtins/time-complexity.html" target="_blank" '
+              'rel="noopener">documentação do Python, “Time complexity of operations on built-in types”, seções '
+              'list, dict e set</a> (em inglês).</i></p>',
+              rot='Teoria · documentação oficial'),
         tabela("A escada da complexidade", ["Notação", "Nome", "Exemplo", "n = 1 milhão"], [
             ["O(1)", "constante", "Acessar <code>v[5]</code>; buscar chave num dicionário", "1 passo"],
             ["O(log n)", "logarítmica", "Busca binária", "~20 passos"],
@@ -902,7 +963,24 @@ AULAS["Projeto de linha de comando completo"] = aula(
         chute("Você vai fazer um gerenciador de tarefas. Por onde começar?", ["Pelo menu colorido.", "Pela lista de funções: adicionar, listar, concluir, salvar, carregar.", "Pela interface gráfica."], 1,
               ["A aparência vem por último.", "Isso! Primeiro o <b>núcleo</b> testável; o menu é só uma casca que chama essas funções.", "Interface gráfica multiplicaria o trabalho sem ensinar o essencial."],
               "Separe a <b>lógica</b> (funções que recebem e devolvem dados) da <b>conversa</b> com o usuário (<code>input</code> e <code>print</code>)."),
-        concreto("A cozinha e o balcão", "<p>Num restaurante, o <b>balcão</b> anota pedidos e entrega pratos; a <b>cozinha</b> prepara. Se o balcão mudar (delivery, aplicativo), a cozinha continua igual. No seu programa, o menu é o balcão e as funções são a cozinha.</p>"),
+        texto('Do núcleo à casca',
+              '<p>O <i>Pense em Python</i> propõe um plano: comece com um programa pequeno, sem funções; quando '
+              'funcionar, separe um pedaço coerente numa função com nome; generalize com parâmetros; repita, e no '
+              'fim refatore.</p>'
+              + '<p>O <code>argparse</code> é o módulo recomendado da biblioteca padrão para ler a linha de comando. '
+              'Argumentos <b>posicionais</b> são identificados pela posição (faltar um dá erro); <b>opcionais</b> '
+              'são como <code>--verbose</code> ou <code>-v</code>. A ajuda (<code>-h</code>/<code>--help</code>) e '
+              'a mensagem de uso vêm de graça. Os valores chegam como texto: <code>type=int</code> para número. '
+              '<code>action="store_true"</code> vira <code>True</code> se a opção aparecer e <code>False</code> se '
+              'não. O padrão é <code>parser = argparse.ArgumentParser()</code>, '
+              '<code>parser.add_argument(...)</code> e <code>args = parser.parse_args()</code>.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pense-python.caravela.club/04-estudo-de-caso-projeto-de-interface/08-um-plano-de-desenvolvimento.html" '
+              'target="_blank" rel="noopener">Pense em Python 4.8 “Um plano de desenvolvimento”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/howto/argparse.html" target="_blank" '
+              'rel="noopener">documentação do Python, “Argparse tutorial” (“O básico”, argumentos posicionais e '
+              'opcionais)</a>.</i></p>',
+              rot='Teoria · documentação oficial e Pense em Python'),
         ver("como o professor divide o projeto em funções e arquivos"),
         passos("O plano do projeto", [
             ("Defina os dados: uma lista de dicionários <code>{\"titulo\": ..., \"feita\": False}</code>.", "A estrutura de dados é a primeira decisão."),
