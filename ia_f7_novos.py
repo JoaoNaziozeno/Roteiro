@@ -274,7 +274,26 @@ AULAS["Tipagem, dataclasses e Pydantic"] = aula(
         chute("O LLM devolveu <code>{\"confianca\": \"alta\"}</code>, mas o seu código espera um número entre 0 e 1. Quando é melhor descobrir o problema?", ["Quando o relatório sair com um gráfico estranho.", "Logo na entrada, ao receber a resposta.", "Nunca: o modelo sempre acerta."], 1,
               ["Aí o erro já se espalhou e fica difícil achar a origem.", "Isso! Validar na fronteira (onde o dado entra) é a regra de ouro.", "Modelos erram formato com frequência."],
               "Dado de fora (usuário, API, LLM) é sempre suspeito até ser validado."),
-        concreto("A conferência no recebimento", "<p>Num depósito de materiais de obra, o conferente confere a nota na entrada: 50 sacos de cimento, marca certa, sem saco rasgado. Se faltar algo, ele recusa ali, na porta. Ninguém descobre o problema três semanas depois, no meio da laje. O Pydantic é o conferente do seu código.</p>"),
+        texto('Quem confere o tipo, e quando',
+              '<p>O Python <b>não força</b> as anotações de tipo durante a execução: quem as usa são ferramentas '
+              'como verificadores de tipo, IDEs e linters. <code>@dataclass</code> gera <code>__init__</code>, '
+              '<code>__repr__</code> e <code>__eq__</code>; um padrão mutável como <code>x: list = []</code> dá '
+              '<code>ValueError</code>, e o certo é <code>field(default_factory=list)</code>, chamado sempre que um '
+              'padrão é necessário, para cada objeto ter a sua lista.</p>'
+              + '<p>O Pydantic, ao contrário, <b>valida na hora de criar o objeto</b>: um modelo herda de '
+              '<code>BaseModel</code> e declara os campos com anotações; dado inválido gera um único '
+              '<code>ValidationError</code> com todos os problemas. Por padrão ele converte quando dá '
+              "(<code>'123'</code> vira <code>123</code>); o modo estrito não converte. <code>Field(gt=0)</code> "
+              'acrescenta restrições ao campo.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/typing.html" target="_blank" '
+              'rel="noopener">documentação de typing (nota de abertura)</a>, <a '
+              'href="https://docs.python.org/pt-br/3/library/dataclasses.html#mutable-default-values" '
+              'target="_blank" rel="noopener">dataclasses, “Valores padrão mutáveis” e “Funções padrão de '
+              'fábrica”</a>, <a href="https://pydantic.dev/docs/validation/latest/concepts/models/" target="_blank" '
+              'rel="noopener">Pydantic, “Models”</a> e <a '
+              'href="https://pydantic.dev/docs/validation/latest/concepts/fields/" target="_blank" '
+              'rel="noopener">“Fields”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação oficial e do Pydantic'),
         ver("como os tipos viram validação de verdade no Pydantic"),
         texto("Tipos, dataclass e Pydantic", py('''
 from dataclasses import dataclass, field
