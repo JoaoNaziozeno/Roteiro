@@ -172,7 +172,27 @@ AULAS["datetime"] = aula(
               ["Isso! Subtrair duas datas dá um <code>timedelta</code>; <code>.days</code> é o número de dias. Janeiro tem 31.", "Janeiro tem 31 dias.", "Subtrair datas é permitido e muito útil."],
               "Datas se subtraem; o resultado é uma <b>duração</b>.",
               cod='from datetime import date\nprint((date(2025, 2, 1) - date(2025, 1, 1)).days)'),
-        concreto("Calendário e régua", "<p>Uma <b>data</b> é um ponto no calendário. Um <b>timedelta</b> é uma régua de tempo: “7 dias”, “3 horas”. Ponto mais régua dá outro ponto; ponto menos ponto dá uma régua.</p>"),
+        texto('Ponto no tempo e duração',
+              '<p>O módulo separa <code>date</code> (ano, mês, dia), <code>time</code>, <code>datetime</code> (os '
+              'dois juntos) e <code>timedelta</code>, que é uma <b>duração</b>. Pela tabela de operações, '
+              '<code>datetime1 - datetime2</code> dá um <code>timedelta</code>, e <code>datetime1 + '
+              'timedelta</code> dá outro <code>datetime</code>. Para contar dias inteiros, use <code>.days</code>; '
+              'a documentação avisa que <code>.seconds</code> não é o total da duração (vai só de 0 a 86399): para '
+              'isso existe <code>total_seconds()</code>.</p>'
+              + '<p><code>strftime</code> transforma data em texto; <code>strptime</code> faz o caminho inverso, a '
+              'partir de um formato. <code>%d</code> é o dia (com zero à esquerda), <code>%m</code> o mês e '
+              '<code>%Y</code> o ano com século: <code>"%d/%m/%Y"</code>. Se o texto não bater com o formato, '
+              '<code>strptime</code> lança <code>ValueError</code>.</p>'
+              + '<p>Objetos <i>ingênuos</i> (sem fuso horário) deixam para o programa decidir o que significam; os '
+              '<i>conscientes</i> marcam um momento exato.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.python.org/pt-br/3/library/datetime.html#aware-and-naive-objects" target="_blank" '
+              'rel="noopener">documentação de datetime, “Aware and naive objects” e “Available types”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/library/datetime.html#timedelta-objects" target="_blank" '
+              'rel="noopener">“timedelta objects”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/datetime.html#strftime-and-strptime-format-codes" '
+              'target="_blank" rel="noopener">“strftime() and strptime() format codes”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
         nota("As quatro peças", [
             ("<code>date(2025, 3, 15)</code>", "data", "Ano, mês, dia. <code>date.today()</code> é hoje."),
             ("<code>datetime(2025, 3, 15, 14, 30)</code>", "data e hora", "<code>datetime.now()</code> é agora."),
@@ -232,7 +252,22 @@ AULAS["os e pathlib"] = aula(
               ["Isso é o <code>.stem</code>: o nome sem a extensão.", "Isso! <code>.suffix</code> é a extensão, com o ponto.", "Isso é o <code>.name</code>."],
               "<code>.name</code>, <code>.stem</code>, <code>.suffix</code> e <code>.parent</code> desmontam um caminho.",
               cod='from pathlib import Path\np = Path("dados") / "relatorio.csv"\nprint(p.suffix)'),
-        concreto("O endereço", "<p>Um caminho é um endereço: país, cidade, rua, número. O <code>Path</code> entende as partes do endereço e monta o texto com a barra certa para cada sistema.</p>"),
+        texto('Caminhos como objetos',
+              '<p>O <code>pathlib</code> representa caminhos como objetos; se você não sabe qual classe usar, a '
+              'documentação recomenda <code>Path</code>, que cria o caminho certo para o sistema atual. O operador '
+              "<code>/</code> junta partes: <code>Path('dados') / 'treino.csv'</code>. Em "
+              "<code>'/srv/holy/grail.tar.gz'</code>: <code>parent</code> é <code>'/srv/holy'</code>, "
+              "<code>name</code> é <code>'grail.tar.gz'</code>, <code>stem</code> é <code>'grail.tar'</code> e "
+              "<code>suffix</code> é <code>'.gz'</code> (só a última extensão).</p>"
+              + '<p><code>os.environ</code> guarda as variáveis de ambiente como um dicionário de strings, lido na '
+              'primeira vez em que <code>os</code> é importado; mudanças feitas fora do programa depois disso não '
+              "aparecem. <code>os.getenv('CHAVE', padrão)</code> devolve o padrão quando a variável não existe.</p>"
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/pathlib.html#basic-use" '
+              'target="_blank" rel="noopener">documentação de pathlib, “Uso básico”, “Operadores” e “Acessando '
+              'partes individuais”</a> e <a href="https://docs.python.org/pt-br/3/library/os.html#os.environ" '
+              'target="_blank" rel="noopener">documentação de os, “Parâmetros de processo” (environ, '
+              'getenv)</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
         nota("Path no dia a dia", [
             ("<code>Path(\"dados\") / \"a.csv\"</code>", "juntar", "A barra <code>/</code> une partes do caminho em qualquer sistema."),
             ("<code>p.exists()</code>", "existe?", "Também <code>p.is_file()</code> e <code>p.is_dir()</code>."),
@@ -296,7 +331,21 @@ AULAS["json e csv"] = aula(
               ["Isso! <code>json.loads</code> lê o texto e devolve o objeto Python correspondente: aqui, um dicionário.", "O texto de entrada é <code>str</code>, mas a saída já é o objeto.", "Seria lista se o JSON começasse com colchete."],
               "<code>loads</code> = <i>load string</i>: texto → objeto. <code>dumps</code> faz o caminho de volta.",
               cod='import json\nd = json.loads(\'{"nome": "Ana", "idade": 30}\')\nprint(type(d))'),
-        concreto("Planilha e ficha", "<p><b>CSV</b> é uma planilha: linhas e colunas, todas as linhas com os mesmos campos. <b>JSON</b> é uma ficha com gavetas dentro de gavetas: um cliente tem endereço, que tem cidade; e tem uma lista de pedidos.</p>"),
+        texto('O que cada módulo devolve',
+              '<p>No <code>csv</code>, cada linha lida é uma <b>lista de strings</b>: o módulo não converte tipos '
+              'sozinho (daí o <code>int()</code> e o <code>float()</code>). O <code>DictReader</code> usa a '
+              'primeira linha como nomes dos campos e devolve cada linha como dicionário. Ao abrir um arquivo CSV, '
+              "a documentação recomenda <code>newline=''</code>: sem isso, quebras de linha dentro de campos entre "
+              'aspas podem ser lidas errado.</p>'
+              + '<p>No <code>json</code>, <code>dumps(..., sort_keys=True)</code> ordena as chaves e '
+              '<code>indent</code> deixa a saída legível. Atenção: <b>chaves de JSON são sempre strings</b>. Ao '
+              'converter um dicionário com chaves numéricas, elas viram texto, e <code>loads(dumps(x))</code> deixa '
+              'de ser igual a <code>x</code>.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/csv.html#csv.reader" target="_blank" '
+              'rel="noopener">documentação de csv, reader, DictReader e a nota sobre newline=\'\'</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/json.html#json.dump" target="_blank" '
+              'rel="noopener">documentação de json, dump()/dumps() e a nota sobre chaves</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
         nota("Os comandos", [
             ("<code>json.loads(texto)</code> / <code>json.dumps(obj)</code>", "texto ↔ objeto", "<code>dumps(obj, ensure_ascii=False, indent=2)</code> mantém acentos e deixa legível."),
             ("<code>json.load(f)</code> / <code>json.dump(obj, f)</code>", "arquivo ↔ objeto", "Sem o <b>s</b>: trabalham direto com o arquivo aberto."),
@@ -384,8 +433,34 @@ AULAS["Expressões regulares (re)"] = aula(
               ["Seria assim com <code>\\d</code> sem o <code>+</code>.", "Isso! <code>\\d+</code> pega <b>sequências</b> de um ou mais dígitos.", "Há dois grupos de dígitos no texto."],
               "<code>\\d</code> é “um dígito”; <code>+</code> é “um ou mais do anterior”.",
               cod='import re\nprint(re.findall(r"\\d+", "Em 2025 foram 10 aulas"))'),
-        concreto("O molde vazado", "<p>Uma regex é um <b>molde vazado</b> que você desliza sobre o texto: onde o texto encaixa no molde, é um resultado. O molde <code>\\d\\d/\\d\\d</code> encaixa em “25/12” e não em “ab/cd”.</p>"),
-        crianca("<p>É o jogo de <b>“ache tudo que tem este formato”</b>: três números, um traço, quatro números. Você descreve o <b>formato</b>, não o conteúdo.</p>"),
+        texto('As funções e o vocabulário',
+              '<p><code>re.search</code> acha a <b>primeira</b> ocorrência e devolve <code>None</code> se não '
+              'houver. <code>re.findall</code> devolve <b>todas</b>, numa lista; se o padrão tiver um grupo de '
+              'captura <code>(...)</code>, a lista traz só o conteúdo do grupo. É por isso que se usa '
+              '<code>(?:...)</code>, um grupo que não captura. <code>re.sub</code> troca as ocorrências pelo texto '
+              'que você passar; se nada bater, devolve a string sem mudança.</p>'
+              + '<p>No vocabulário: <code>\\d</code> é um dígito, <code>\\w</code> é letra, dígito ou <code>_</code>, e '
+              '<code>\\s</code> é um espaço em branco.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/re.html#special-sequences" '
+              'target="_blank" rel="noopener">documentação de re, “Special sequences”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/re.html#module-contents" target="_blank" '
+              'rel="noopener">“Conteúdo do módulo” (search, findall, sub)</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Repetição, gulodice e a “praga da barra invertida”',
+              '<p><code>*</code> é zero ou mais, <code>+</code> um ou mais, <code>?</code> zero ou um, e '
+              '<code>{m,n}</code> entre m e n (<code>\\d{3}</code> é exatamente 3 dígitos). Por padrão a repetição é '
+              "<b>gulosa</b>: <code>&lt;.*&gt;</code> em <code>'&lt;a&gt; b &lt;c&gt;'</code> pega tudo, e "
+              "<code>&lt;.*?&gt;</code> pega só <code>'&lt;a&gt;'</code>.</p>"
+              + '<p>Escreva padrões como <b>string raw</b>, <code>r"..."</code>: numa string comum, as barras do '
+              'regex brigam com as do Python, e para achar <code>\\section</code> seria preciso escrever '
+              '<code>"\\\\\\\\section"</code>. O guia também lembra que algumas tarefas ficam mais claras em Python '
+              'comum do que em regex.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/howto/regex.html#repeating-things" '
+              'target="_blank" rel="noopener">guia de expressões regulares, “Repeating things”, “The backslash '
+              'plague” e “Introdução”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/re.html#re-syntax-non-greedy-quantifiers" '
+              'target="_blank" rel="noopener">documentação de re, quantificadores não gulosos</a>.</i></p>',
+              rot='Teoria · Guia de expressões regulares'),
         nota("O vocabulário mínimo", [
             ("<code>\\d</code> · <code>\\w</code> · <code>\\s</code>", "dígito · letra/dígito/_ · espaço", "As versões maiúsculas negam: <code>\\D</code> é “não dígito”."),
             ("<code>.</code>", "ponto", "Qualquer caractere."),
@@ -463,7 +538,23 @@ AULAS["Web scraping com BeautifulSoup"] = aula(
         chute("Para coletar os preços de uma página de produtos, qual é o primeiro passo?", ["Escrever uma regex que procure o símbolo de reais.", "Inspecionar o HTML e descobrir em que tag e classe os preços estão.", "Baixar todas as imagens."], 1,
               ["Regex em HTML quebra na primeira mudança de layout.", "Isso! Botão direito → Inspecionar mostra a estrutura. Com a tag e a classe em mãos, o código fica simples.", "Imagens não trazem o preço."],
               "Scraping é 80% inspecionar a página e 20% escrever código."),
-        concreto("A estante etiquetada", "<p>Uma página HTML é uma estante cheia de caixas dentro de caixas, cada uma com uma <b>etiqueta</b> (a tag) e, às vezes, um <b>apelido</b> (a classe). Você pede ao BeautifulSoup: “me traga todas as caixas <code>span</code> com o apelido <code>preco</code>”.</p>"),
+        texto('Buscar na árvore, e com que permissão',
+              '<p>O BeautifulSoup tira dados de HTML com a ajuda de um analisador, como o <code>html.parser</code> '
+              'que vem no Python. Uma <code>Tag</code> é um elemento; o texto dentro dela é uma '
+              '<code>NavigableString</code>. <code>find_all()</code> traz todas as tags que batem e '
+              '<code>find()</code>, a primeira. Para filtrar por classe, use <code>class_</code>, porque '
+              '<code>class</code> é palavra reservada do Python: <code>soup.find_all("a", class_="sister")</code>. '
+              '<code>select()</code> aceita seletores CSS, <code>get_text()</code> devolve todo o texto, e '
+              "<code>tag['href']</code> dá <code>KeyError</code> se o atributo não existir "
+              "(<code>tag.get('href')</code> devolve <code>None</code>).</p>"
+              + '<p>Responsabilidade: o <code>/robots.txt</code> é onde o dono do site diz que partes os robôs podem '
+              'acessar, e o RFC 9309 pede que eles respeitem essas regras. O próprio RFC avisa que elas <b>não são '
+              'uma forma de autorização de acesso</b>: não impedem nada nem substituem segurança de verdade.</p>'
+              + '<p><i>Fontes: <a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" target="_blank" '
+              'rel="noopener">Beautiful Soup Documentation (versão 4.15.0), “Making the soup”, “Kinds of objects” e '
+              '“Searching the tree”</a> (em inglês, MIT) e <a href="https://www.rfc-editor.org/rfc/rfc9309.html" '
+              'target="_blank" rel="noopener">RFC 9309 “Robots Exclusion Protocol”, seções 1 e 2</a>.</i></p>',
+              rot='Teoria · documentação do BeautifulSoup e RFC 9309'),
         nota("HTML e BeautifulSoup", [
             ("<code>&lt;h2 class=\"titulo\"&gt;Oi&lt;/h2&gt;</code>", "uma tag", "Nome <code>h2</code>, atributo <code>class</code>, conteúdo “Oi”."),
             ("<code>BeautifulSoup(html, \"html.parser\")</code>", "analisar", "Transforma o texto HTML numa árvore navegável."),
