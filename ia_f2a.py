@@ -14,8 +14,39 @@ AULAS["NumPy: arrays e operações vetorizadas"] = aula(
               ["Isso aconteceria com uma <b>lista</b> Python: <code>lista * 2</code> repete a lista.", "Isso! Num array, a operação vale para <b>cada elemento</b>: é a vetorização.", "Multiplicar array por número é a operação mais comum do NumPy."],
               "Array não é lista: as operações agem elemento a elemento.",
               cod='import numpy as np\nv = np.array([1, 2, 3])\nprint(v * 2)'),
-        concreto("A planilha que calcula a coluna inteira", "<p>No Excel você escreve a fórmula uma vez e arrasta para a coluna toda. Você não faz célula por célula. O NumPy é isso para Python: <code>precos * 1.1</code> reajusta um milhão de preços de uma vez.</p>"),
-        crianca("<p>Uma lista é uma <b>fila de pessoas</b>, cada uma diferente. Um array é um <b>pelotão</b>: todos do mesmo tipo, em formação, obedecendo à mesma ordem ao mesmo tempo. Por isso ele é tão rápido.</p>"),
+        texto('Por que o array é rápido',
+              '<p>Um <code>ndarray</code> tem <b>tamanho fixo</b> na criação (mudar o tamanho cria um array novo) e '
+              '<b>todos os elementos do mesmo tipo</b>, com o mesmo tamanho na memória. <b>Vetorização</b> é '
+              'escrever o código sem laços explícitos: eles continuam existindo, mas rodam em C pré-compilado. '
+              '<code>c = a * b</code> substitui o laço inteiro.</p>'
+              + '<p><b>Broadcasting</b> é o comportamento elemento a elemento de todas as operações: dá para combinar '
+              'um número com um array, ou arrays de formatos diferentes, quando o menor pode ser expandido sem '
+              'ambiguidade (se não puder, dá <code>ValueError</code>). Os atributos básicos: <code>ndim</code> '
+              '(número de dimensões), <code>shape</code> (uma tupla com o tamanho de cada dimensão), '
+              '<code>size</code> (total de elementos) e <code>dtype</code> (o tipo).</p>'
+              + '<p><i>Fontes: <a href="https://numpy.org/doc/stable/user/whatisnumpy.html" target="_blank" '
+              'rel="noopener">documentação do NumPy, “What is NumPy?”</a> e <a '
+              'href="https://numpy.org/doc/stable/user/absolute_beginners.html" target="_blank" '
+              'rel="noopener">“NumPy: the absolute basics for beginners”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do NumPy'),
+        texto('Onde o laço perde tempo, e o que o axis faz',
+              '<p>O livro mostra que, num laço Python, o gargalo não é a conta: é a <b>checagem de tipo e o '
+              'despacho de função</b> que o Python faz a cada volta. As funções universais do NumPy empurram o laço '
+              'para a camada compilada; no exemplo do livro, calcular um milhão de inversos leva segundos com laço '
+              'e milissegundos com <code>1.0 / array</code>.</p>'
+              + '<p>As agregações do NumPy (<code>np.sum</code>, <code>np.min</code>, <code>np.max</code>, '
+              '<code>np.mean</code>…) são mais rápidas que as do Python e entendem várias dimensões. O '
+              '<code>axis</code> é <b>a dimensão que será colapsada</b>: <code>axis=0</code> agrega dentro de cada '
+              'coluna, <code>axis=1</code> dentro de cada linha. <code>np.argmax</code> devolve o <b>índice</b> do '
+              'maior valor.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/02.03-computation-on-arrays-ufuncs.html" '
+              'target="_blank" rel="noopener">Python Data Science Handbook, “Computation on NumPy Arrays: Universal '
+              'Functions”</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/02.04-computation-on-arrays-aggregates.html" '
+              'target="_blank" rel="noopener">“Aggregations: Min, Max, and Everything In Between”</a> (em inglês, '
+              'texto CC BY-NC-ND).</i></p>',
+              rot='Teoria · Python Data Science Handbook'),
         ver("as diferenças que o professor mostra entre lista e array"),
         nota("O essencial do NumPy", [
             ("<code>np.array([1, 2, 3])</code>", "criar", "Também <code>np.zeros(5)</code>, <code>np.ones((2, 3))</code>, <code>np.arange(0, 10, 2)</code>, <code>np.linspace(0, 1, 5)</code>."),
@@ -107,7 +138,22 @@ AULAS["Pandas: DataFrames e Series"] = aula(
         chute("Num DataFrame <code>df</code>, o que <code>df[\"idade\"]</code> devolve?", ["Uma linha.", "Uma coluna (uma Series).", "O número de colunas."], 1,
               ["Linhas são selecionadas com <code>loc</code> ou <code>iloc</code>.", "Isso! Colchetes com o nome pegam a coluna, que é uma <b>Series</b>.", "Isso seria <code>df.shape[1]</code>."],
               "DataFrame = várias Series lado a lado, compartilhando o mesmo índice."),
-        concreto("A planilha com superpoderes", "<p>Um DataFrame é uma planilha: colunas com nome, uma linha por registro. A diferença é que, em vez de clicar, você <b>escreve</b> o que quer: “filtre quem tem mais de 30, agrupe por cidade, tire a média”. E pode repetir isso amanhã com dados novos.</p>"),
+        texto('Series, DataFrame, loc e iloc',
+              '<p>Um <b>DataFrame</b> é uma estrutura de duas dimensões cujas colunas podem ter tipos diferentes '
+              '(texto, inteiros, decimais), como uma planilha ou uma tabela SQL; <b>cada coluna é uma Series</b>. '
+              'Uma Series é uma sequência de valores com um conjunto de rótulos, o <b>índice</b> (por padrão, '
+              'inteiros começando em 0). O livro descreve o DataFrame como uma tabela retangular com índice de '
+              'linhas e de colunas, parecida com um dicionário de Series que compartilham o mesmo índice.</p>'
+              + '<p><code>loc</code> seleciona por <b>rótulo</b>; <code>iloc</code>, por <b>posição inteira</b>. Uma '
+              'fatia por rótulo <b>inclui o fim</b>, ao contrário das fatias do Python. E <code>describe()</code> '
+              'resume só as colunas numéricas, por padrão.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://pandas.pydata.org/docs/getting_started/intro_tutorials/01_table_oriented.html" '
+              'target="_blank" rel="noopener">documentação do pandas, “What kind of data does pandas handle?”</a> e '
+              '<a href="https://wesmckinney.com/book/pandas-basics" target="_blank" rel="noopener">Python for Data '
+              'Analysis, 5.1 “Introduction to pandas Data Structures” e 5.2 “Essential Functionality”</a> (em '
+              'inglês).</i></p>',
+              rot='Teoria · documentação do pandas e Python for Data Analysis'),
         nota("Peças do Pandas", [
             ("<code>pd.DataFrame({\"col\": [...]})</code>", "criar", "A partir de um dicionário de listas. Ou <code>pd.read_csv(\"arquivo.csv\")</code>."),
             ("<code>df.head()</code>, <code>df.info()</code>, <code>df.describe()</code>", "inspecionar", "Primeiras linhas; tipos e nulos; estatísticas das colunas numéricas."),
@@ -193,7 +239,22 @@ AULAS["Pandas: filtrar, agrupar e juntar (merge)"] = aula(
         chute("O que <code>df[df[\"idade\"] &gt; 30]</code> devolve?", ["Uma coluna de True e False.", "Só as linhas em que a idade é maior que 30.", "O número de pessoas com mais de 30."], 1,
               ["Isso é só a parte de dentro: <code>df[\"idade\"] &gt; 30</code>, a máscara.", "Isso! A máscara de True/False, colocada dentro de <code>df[...]</code>, filtra as linhas.", "Para contar, some a máscara: <code>(df[\"idade\"] &gt; 30).sum()</code>."],
               "Filtrar = criar uma máscara booleana e usá-la como índice."),
-        concreto("O relatório do gerente", "<p>O gerente pede: “só as vendas de março” (<b>filtrar</b>), “total por vendedor” (<b>agrupar</b>), “com o nome da loja de cada um” (<b>juntar</b> com a tabela de lojas). É o mesmo que um SQL com <code>WHERE</code>, <code>GROUP BY</code> e <code>JOIN</code>.</p>"),
+        texto('Separar, aplicar, combinar, e os tipos de junção',
+              '<p>O livro descreve o agrupamento como <b>separar-aplicar-combinar</b> (termo de Hadley Wickham): '
+              'separar os dados em grupos por uma ou mais chaves, aplicar uma função a cada grupo e combinar os '
+              'resultados. A chave pode ser o nome de uma coluna, um array, um dicionário ou uma função.</p>'
+              + '<p>No <code>merge</code>, <code>how="left"</code> mantém só as chaves da tabela da esquerda (LEFT '
+              'OUTER JOIN), <code>"right"</code> as da direita, <code>"outer"</code> a união, <code>"inner"</code> '
+              'a interseção, e <code>"cross"</code> todas as combinações. Uma chave que existe só de um lado fica '
+              'com <b>valores ausentes</b> nas colunas do outro. <code>indicator=True</code> acrescenta a coluna '
+              '<code>_merge</code>, que diz se cada linha veio de <code>left_only</code>, <code>right_only</code> '
+              'ou <code>both</code>.</p>'
+              + '<p><i>Fontes: <a href="https://wesmckinney.com/book/data-aggregation" target="_blank" '
+              'rel="noopener">Python for Data Analysis, 10.1 “How to Think About Group Operations”</a> e <a '
+              'href="https://pandas.pydata.org/docs/user_guide/merging.html#merge-types" target="_blank" '
+              'rel="noopener">documentação do pandas, “Merge, join, concatenate and compare”, “Merge types” e '
+              '“Merge result indicator”</a> (em inglês).</i></p>',
+              rot='Teoria · Python for Data Analysis e documentação do pandas'),
         nota("As três operações", [
             ("<code>df[(df.a &gt; 1) &amp; (df.b == \"x\")]</code>", "filtrar", "Combine condições com <code>&amp;</code> (e) e <code>|</code> (ou), cada uma entre parênteses."),
             ("<code>df.query(\"a &gt; 1 and b == 'x'\")</code>", "filtrar em texto", "Mais legível para filtros longos."),
@@ -278,7 +339,26 @@ AULAS["Limpeza de dados e valores ausentes"] = aula(
         chute("Uma coluna <code>salario</code> tem 3% de valores ausentes. Qual a escolha mais segura para começar?", ["Preencher com zero.", "Preencher com a mediana e registrar quais eram ausentes.", "Apagar a coluna."], 1,
               ["Zero é um salário falso: puxa a média para baixo e engana o modelo.", "Isso! A mediana resiste a valores extremos, e a coluna indicadora preserva a informação de que o dado faltava.", "Com só 3% de ausentes, a coluna ainda é valiosa."],
               "Ausência também é informação: às vezes, “não informou” diz muito."),
-        concreto("A ficha de cadastro", "<p>Num cadastro em papel, há campos em branco, letra ilegível e gente que escreveu a cidade de três jeitos. Antes de tirar qualquer conclusão, alguém precisa <b>conferir e padronizar</b> as fichas. Limpeza de dados é esse trabalho, feito em código para ser repetível.</p>"),
+        texto('O que conta como ausente, e o que fazer com ele',
+              '<p>O livro chama o <code>NaN</code> de <b>valor sentinela</b>: o marcador de “falta dado”. A '
+              'documentação detalha: <code>NaN</code> nos tipos numéricos do NumPy, <code>NaT</code> em datas, '
+              '<code>NA</code> nos tipos anuláveis, e <code>None</code> também conta. <code>isna()</code> e '
+              '<code>notna()</code> os encontram; <code>dropna()</code> remove linhas com ausentes (ou colunas, com '
+              '<code>axis=1</code>); <code>fillna()</code> troca por um valor, um dicionário por coluna ou uma '
+              'estatística, como <code>fillna(data.mean())</code>. Nas contas, os ausentes são pulados por '
+              'padrão.</p>'
+              + '<p><code>pd.to_numeric(..., errors="coerce")</code> transforma em <code>NaN</code> o que não '
+              'consegue converter (o padrão, <code>"raise"</code>, lança erro). E o atributo <code>.str</code> '
+              'aplica a cada valor os mesmos métodos de string do Python, como <code>strip</code> e '
+              '<code>lower</code>, pulando os ausentes automaticamente.</p>'
+              + '<p><i>Fontes: <a href="https://pandas.pydata.org/docs/user_guide/missing_data.html" target="_blank" '
+              'rel="noopener">documentação do pandas, “Working with missing data”</a>, <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html" target="_blank" '
+              'rel="noopener">pandas.to_numeric</a>, <a href="https://pandas.pydata.org/docs/user_guide/text.html" '
+              'target="_blank" rel="noopener">“Working with text data”, “String methods”</a> e <a '
+              'href="https://wesmckinney.com/book/data-cleaning" target="_blank" rel="noopener">Python for Data '
+              'Analysis, 7.1 “Handling Missing Data”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do pandas e Python for Data Analysis'),
         nota("Ferramentas de limpeza", [
             ("<code>df.isna().sum()</code>", "ausentes por coluna", "Primeira coisa a olhar."),
             ("<code>df.dropna(subset=[\"col\"])</code>", "remover", "Tira as linhas com ausente naquela coluna."),
