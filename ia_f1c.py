@@ -14,8 +14,30 @@ AULAS["Geradores e iteradores"] = aula(
               ["Cada <code>next</code> entrega só <b>um</b> valor; aqui há um <code>next</code> só.", "Isso! O gerador roda até o primeiro <code>yield</code>, entrega o 1 e <b>pausa</b>.", "O <code>next</code> faz a função rodar até o primeiro <code>yield</code>."],
               "<code>yield</code> entrega um valor e congela a função até o próximo pedido.",
               cod='def contar():\n    yield 1\n    yield 2\n    yield 3\n\ng = contar()\nprint(next(g))'),
-        concreto("O bebedouro e o galão", "<p>Uma <b>lista</b> é o galão cheio: toda a água já está ali, ocupando espaço. Um <b>gerador</b> é o bebedouro: a água só sai quando você aperta, um copo por vez.</p>"),
-        crianca("<p><code>return</code> é entregar a pizza inteira e ir embora. <code>yield</code> é o garçom do rodízio: entrega <b>uma fatia</b>, espera você pedir a próxima e lembra exatamente onde parou.</p>"),
+        texto('O que o for faz por baixo, e o yield',
+              '<p>O <code>for</code> chama <code>iter()</code> no contêiner e pede um item por vez com '
+              '<code>__next__()</code>, até receber <code>StopIteration</code>. Um <b>gerador</b> é uma função com '
+              '<code>yield</code>: a cada pedido, ela continua de onde parou, com as variáveis locais preservadas, '
+              'e o Python cria <code>__iter__</code>, <code>__next__</code> e o <code>StopIteration</code> '
+              'sozinho.</p>'
+              + '<p>Expressões geradoras usam a sintaxe da compreensão de lista, mas com parênteses, e tendem a usar '
+              'menos memória que a lista equivalente.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/classes.html#iterators" '
+              'target="_blank" rel="noopener">Tutorial 9.8 “Iteradores”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/classes.html#generators" target="_blank" '
+              'rel="noopener">9.9 “Geradores”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/classes.html#generator-expressions" target="_blank" '
+              'rel="noopener">9.10 “Expressões geradoras”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Sob demanda, até o infinito',
+              '<p>Um iterador entrega um valor por vez e pode até ser infinito; <code>iter()</code> num objeto que '
+              'não é iterável dá <code>TypeError</code>. A vantagem da expressão geradora é <b>não precisar '
+              'materializar todos os valores de uma vez</b>: por isso o HOWTO a recomenda para fluxos muito grandes '
+              'ou infinitos.</p>'
+              + '<p><i>Fonte: <a href="https://docs.python.org/pt-br/3/howto/functional.html#iterators" '
+              'target="_blank" rel="noopener">HOWTO de programação funcional, “Iteradores”, “Expressões do gerador '
+              'e compreensões de lista” e “Geradores”</a>.</i></p>',
+              rot='Teoria · HOWTO de programação funcional'),
         nota("Produzir sob demanda", [
             ("<code>yield valor</code>", "entregar e pausar", "Transforma a função num gerador."),
             ("<code>next(g)</code>", "próximo", "Pede o próximo valor. Quando acaba, dispara <code>StopIteration</code>."),
@@ -72,7 +94,14 @@ AULAS["Decoradores (noção)"] = aula(
               ["O decorador acrescenta coisas em volta.", "Isso! <code>@avisar</code> troca <code>ola</code> por uma versão embrulhada que imprime antes e depois.", "A função original também roda, no meio."],
               "<code>@avisar</code> em cima de <code>def ola</code> é o mesmo que <code>ola = avisar(ola)</code>.",
               cod='def avisar(f):\n    def nova():\n        print("antes")\n        f()\n        print("depois")\n    return nova\n\n@avisar\ndef ola():\n    print("oi")\n\nola()'),
-        concreto("Papel de presente", "<p>O presente continua o mesmo, mas agora vem <b>embrulhado</b>: tem laço, tem cartão. Um decorador embrulha a função: o que ela faz não muda, mas algo acontece antes e depois.</p>"),
+        texto('O @ é só um atalho',
+              '<p>O glossário oficial define <b>decorador</b> como uma função que devolve outra função, normalmente '
+              'aplicada com a sintaxe <code>@</code>. É só um atalho de escrita: pôr <code>@staticmethod</code> em '
+              'cima de <code>def f(...)</code> equivale a escrever <code>f = staticmethod(f)</code> depois da '
+              'definição.</p>'
+              + '<p><i>Fonte: <a href="https://docs.python.org/pt-br/3/glossary.html#term-decorator" target="_blank" '
+              'rel="noopener">Glossário, “decorador”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
         nota("Lendo um decorador", [
             ("<code>@nome</code>", "arroba nome", "Aplica o decorador à função definida logo abaixo."),
             ("<code>def decorador(f):</code>", "recebe uma função", "<code>f</code> é a função original."),

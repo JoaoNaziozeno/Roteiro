@@ -603,7 +603,25 @@ AULAS["Estilo de código PEP 8"] = aula(
         chute("Qual destes nomes segue a PEP 8 para uma <b>função</b>?", ["<code>CalcularMedia</code>", "<code>calcular_media</code>", "<code>calcularMedia</code>"], 1,
               ["Inicial maiúscula em cada palavra é para <b>classes</b>.", "Isso! Funções e variáveis usam minúsculas com sublinhado (<i>snake_case</i>).", "Esse é o estilo do JavaScript e do Java (<i>camelCase</i>)."],
               "Só de olhar o nome você sabe o que é: <code>snake_case</code> função, <code>PascalCase</code> classe, <code>MAIUSCULAS</code> constante."),
-        concreto("Regras de trânsito", "<p>Dirigir do lado direito não é “melhor”: é <b>combinado</b>. Como todos seguem, ninguém bate. Estilo de código é igual: quando todos escrevem parecido, qualquer pessoa lê qualquer projeto.</p>"),
+        texto('O que a PEP 8 pede, e por quê',
+              '<p>Código é lido muito mais vezes do que é escrito, e a PEP 8 mira a legibilidade. Ela também tem '
+              'uma hierarquia: seguir o guia importa, ser consistente dentro do projeto importa mais e, dentro do '
+              'mesmo módulo ou função, mais ainda. E diz quando vale quebrar uma regra: quando segui-la pioraria a '
+              'leitura.</p>'
+              + '<p><b>Nomes:</b> funções e variáveis em <code>minusculas_com_sublinhado</code>; classes em '
+              '<code>CapWords</code>; constantes em <code>MAIUSCULAS_COM_SUBLINHADO</code>, no topo do módulo; '
+              'nunca <code>l</code>, <code>O</code> ou <code>I</code> como nome de uma letra.</p>'
+              + '<p><b>Forma:</b> 4 espaços de indentação; até 79 caracteres por linha; duas linhas em branco em '
+              'volta de funções e classes, uma entre métodos; imports no topo, um por linha, em grupos (biblioteca '
+              'padrão, terceiros, do próprio projeto), sem <code>import *</code>; um espaço em volta de '
+              '<code>=</code> e das comparações, nenhum dentro de parênteses, e nenhum no <code>=</code> de '
+              'argumento nomeado ou valor padrão: <code>def f(x, y=0)</code>.</p>'
+              + '<p><i>Fontes: <a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener">PEP 8, “A '
+              'Foolish Consistency is the Hobgoblin of Little Minds”, “Code Lay-out”, “Whitespace in Expressions '
+              'and Statements” e “Naming Conventions”</a> (domínio público) e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#intermezzo-coding-style" '
+              'target="_blank" rel="noopener">Tutorial 4.10 “Intermezzo: estilo de codificação”</a>.</i></p>',
+              rot='Teoria · PEP 8 e documentação oficial'),
         nota("As convenções que mais importam", [
             ("<code>total_vendas</code>", "variáveis e funções", "<i>snake_case</i>: minúsculas e sublinhado."),
             ("<code>ClienteVip</code>", "classes", "<i>PascalCase</i>: inicial maiúscula em cada palavra."),
@@ -649,7 +667,7 @@ print(calcular_media([7, 8, 9]) >= NOTA_MINIMA)
     ],
     ["<i>snake_case</i> para funções e variáveis, <i>PascalCase</i> para classes, MAIÚSCULAS para constantes.", "Quatro espaços de recuo e espaços em volta de operadores.", "Use um formatador automático."],
     "Docstrings e comentários: explicar o porquê.",
-    livro=("PYDOC:controlflow", "Seção 4.9.9, “Intermezzo: estilo de codificação”", "Quais pontos da PEP 8 o tutorial destaca?"))
+    livro=("PYDOC:controlflow", "Seção 4.10, “Intermezzo: estilo de codificação”", "Quais pontos da PEP 8 o tutorial destaca?"))
 
 AULAS["Docstrings e comentários"] = aula(
     25,
@@ -660,7 +678,23 @@ AULAS["Docstrings e comentários"] = aula(
         chute("Qual comentário é mais útil?", ["<code>x = x + 1  # soma 1 a x</code>", "<code>x = x + 1  # compensa o índice que começa em 0</code>", "<code># código abaixo</code>"], 1,
               ["Só repete o que o código já diz.", "Isso! Explica a <b>razão</b>, que não está escrita em lugar nenhum.", "Não informa nada."],
               "Comente o <b>porquê</b>. O <b>o quê</b> o próprio código mostra."),
-        concreto("O manual e o post-it", "<p>A <b>docstring</b> é o manual da função: o que faz, o que recebe, o que devolve. O <b>comentário</b> é um post-it colado numa linha estranha: “não mexa, isso evita divisão por zero”.</p>"),
+        texto('Docstring diz o quê; comentário diz por quê',
+              '<p>A docstring é a string que abre a função e vira o atributo <code>__doc__</code>. Use aspas '
+              'triplas duplas. Em uma linha, é uma frase que termina com ponto, escrita como <b>comando</b> '
+              '(“Devolva…”, não “Devolve…”), sem repetir a assinatura. Em várias linhas: resumo, linha em branco e '
+              'os detalhes (argumentos, retorno, efeitos colaterais, exceções).</p>'
+              + '<p>Na PEP 8: <b>um comentário que contradiz o código é pior que nenhum</b>, então mantenha os '
+              'comentários atualizados. Comentário na mesma linha deve ser raro e não deve dizer o óbvio: o exemplo '
+              'do que não fazer é <code>x = x + 1  # Increment x</code>.</p>'
+              + '<p>As anotações de tipo (<code>-&gt; float</code>) são metadados opcionais: ficam em '
+              '<code>__annotations__</code> e não mudam nada no funcionamento da função.</p>'
+              + '<p><i>Fontes: <a href="https://peps.python.org/pep-0257/" target="_blank" rel="noopener">PEP 257, '
+              '“What is a Docstring?”, “One-line Docstrings” e “Multi-line Docstrings”</a>, <a '
+              'href="https://peps.python.org/pep-0008/#comments" target="_blank" rel="noopener">PEP 8, '
+              '“Comments”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#function-annotations" '
+              'target="_blank" rel="noopener">Tutorial 4.9.8 “Anotações de função”</a>.</i></p>',
+              rot='Teoria · PEP 257, PEP 8 e documentação oficial'),
         nota("As ferramentas", [
             ("<code>\"\"\"Texto.\"\"\"</code>", "docstring", "Primeira coisa dentro da função, entre três aspas. Uma linha de resumo e, se preciso, detalhes."),
             ("<code># texto</code>", "comentário", "Explica uma decisão. Vai na linha de cima do trecho."),
@@ -715,8 +749,33 @@ AULAS["Depuração (debug) e leitura de erros"] = aula(
         chute("Num traceback do Python, onde está a informação mais importante?", ["Na primeira linha.", "Na última linha.", "No meio."], 1,
               ["A primeira linha só avisa que há um traceback.", "Isso! A última linha traz o <b>tipo do erro</b> e a <b>mensagem</b>. Logo acima, o arquivo e a linha.", "O meio mostra o caminho das chamadas, útil depois."],
               "Leia <b>de baixo para cima</b>: primeiro o quê, depois onde."),
-        concreto("O detetive", "<p>Um detetive não prende o primeiro suspeito. Ele <b>observa</b> a cena (a mensagem de erro), <b>formula uma hipótese</b>, <b>testa</b> e, se errar, descarta e testa outra. Depurar é isso, e não “mudar coisas até funcionar”.</p>"),
-        crianca("<p>Quando a luz não acende, você não troca a casa inteira: testa a lâmpada, depois o interruptor, depois o disjuntor. <b>Um passo de cada vez</b>, até achar onde o caminho quebra.</p>"),
+        texto('Ler o traceback e usar o pdb',
+              '<p>A documentação diz: <b>a última linha da mensagem de erro indica o que aconteceu</b>, com o tipo '
+              'da exceção e um detalhe. O que vem antes é o contexto, o traceback, com as linhas do código por onde '
+              'a execução passou.</p>'
+              + '<p>Para investigar, ponha <code>breakpoint()</code> onde quer parar e rode o programa. No prompt '
+              '<code>(Pdb)</code>: <code>n</code> executa a próxima linha sem entrar nas funções chamadas, '
+              '<code>s</code> entra nelas, <code>c</code> continua até o próximo ponto de parada, <code>p '
+              'expressão</code> mostra um valor, <code>l</code> lista o código em volta, <code>w</code> mostra a '
+              'pilha e <code>q</code> sai. Uma linha vazia repete o último comando.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/errors.html#exceptions" '
+              'target="_blank" rel="noopener">Tutorial 8.2 “Exceções”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/pdb.html#debugger-commands" target="_blank" '
+              'rel="noopener">documentação do pdb, “Comandos de depuração”</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Print, log, depurador e análise estática',
+              '<p>A aula cita Brian Kernighan: o depurador mais eficaz continua sendo pensar com cuidado e pôr '
+              'prints bem posicionados. Logs vão além do print: podem ir para arquivo ou servidor, têm níveis '
+              '(<code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>) que permitem filtrar '
+              'e costumam trazer informação suficiente para diagnosticar um problema novo.</p>'
+              + '<p>Um <b>depurador</b> como o <code>pdb</code> para numa linha, avança passo a passo, inspeciona '
+              'variáveis depois de uma falha e para quando uma condição é atendida. E alguns erros aparecem <b>sem '
+              'rodar o código</b>: o <code>pyflakes</code> acusa nomes não definidos, e o <code>mypy</code>, erros '
+              'de tipo.</p>'
+              + '<p><i>Fonte: <a href="https://missing.csail.mit.edu/2020/debugging-profiling/" target="_blank" '
+              'rel="noopener">Missing Semester (MIT, 2020), “Debugging and Profiling”, seções “Printf debugging and '
+              'Logging”, “Debuggers” e “Static Analysis”</a> (CC BY-NC-SA).</i></p>',
+              rot='Teoria · MIT Missing Semester'),
         nota("Erros que você vai ver toda semana", [
             ("<code>SyntaxError</code>", "erro de sintaxe", "Faltou dois-pontos, parêntese ou aspas. O Python nem começa a rodar."),
             ("<code>NameError</code>", "nome não existe", "Variável não criada ou digitada errado."),
@@ -795,8 +854,28 @@ AULAS["Testes simples com pytest"] = aula(
         chute("O que acontece quando o Python executa <code>assert 2 + 2 == 5</code>?", ["Nada.", "Dispara <code>AssertionError</code>.", "Imprime False."], 1,
               ["Nada acontece só quando a condição é verdadeira.", "Isso! <code>assert</code> exige que a condição seja verdadeira; se não for, dispara um erro.", "Ele não imprime: interrompe com erro."],
               "<code>assert</code> = “garanto que isto é verdade; se não for, pare tudo”."),
-        concreto("A lista de conferência do piloto", "<p>Antes de cada voo, o piloto percorre a mesma lista: combustível, flaps, instrumentos. Não é desconfiança, é método. Testes são a lista de conferência do seu código, rodada a cada mudança.</p>"),
-        crianca("<p>Você fez uma máquina de somar. Em vez de confiar, você pergunta: “2 + 2?” e confere se ela diz 4. “0 + 0?” “Um número negativo?” Cada pergunta com resposta conhecida é um <b>teste</b>.</p>"),
+        texto('Como o pytest acha e confere testes',
+              '<p>O pytest roda os arquivos <code>test_*.py</code> (ou <code>*_test.py</code>) e, neles, as funções '
+              'que começam com <code>test</code>. Basta o <code>assert</code> comum: quando falha, o pytest mostra '
+              'os valores intermediários (<code>assert 4 == 5</code>, <code>where 4 = func(3)</code>), e uma '
+              'mensagem depois da vírgula aparece junto.</p>'
+              + '<p>Para exigir que um erro aconteça: <code>with pytest.raises(ZeroDivisionError):</code>, e o '
+              'parâmetro <code>match</code> confere a mensagem com uma expressão regular. Para agrupar testes, use '
+              'uma classe com prefixo <code>Test</code>, sem herdar de nada.</p>'
+              + '<p><i>Fontes: <a href="https://docs.pytest.org/en/stable/getting-started.html" target="_blank" '
+              'rel="noopener">pytest, “Get Started”</a> e <a '
+              'href="https://docs.pytest.org/en/stable/how-to/assert.html" target="_blank" rel="noopener">“How to '
+              'write and report assertions in tests”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do pytest'),
+        texto('A anatomia de um teste',
+              '<p>A documentação divide todo teste em quatro passos: <b>Arrange</b> (preparar tudo o que o teste '
+              'precisa), <b>Act</b> (a ação única que muda o estado, em geral uma chamada de função), <b>Assert</b> '
+              '(conferir o resultado) e <b>Cleanup</b> (arrumar a bagunça, para não interferir nos outros testes). '
+              'Nas palavras da página, o comportamento que você testa está entre o <i>act</i> e o '
+              '<i>assert</i>.</p>'
+              + '<p><i>Fonte: <a href="https://docs.pytest.org/en/stable/explanation/anatomy.html" target="_blank" '
+              'rel="noopener">pytest, “Anatomy of a test”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do pytest'),
         ver("como o professor escreve e roda um teste simples"),
         nota("Como o pytest funciona", [
             ("<code>assert f(2) == 4</code>", "afirmação", "O coração do teste: compara o resultado com o esperado."),
@@ -889,8 +968,34 @@ AULAS["Lambda, map e filter"] = aula(
               ["Isso! A <code>key</code> manda ordenar pelo <b>tamanho</b>. “ana” e “bia” têm 3 letras e mantêm a ordem original; “caio” tem 4.", "Empates mantêm a ordem em que estavam: “ana” vem antes de “bia”.", "Isso seria ordem decrescente de tamanho."],
               "<code>key</code> recebe uma função que diz <b>o que comparar</b> em cada item.",
               cod='nomes = ["caio", "ana", "bia"]\nprint(sorted(nomes, key=lambda n: len(n)))'),
-        concreto("O bilhete com a instrução", "<p>Você entrega uma pilha de provas ao assistente com um bilhete: “ordene <b>pela nota</b>”. A pilha são os dados; o bilhete é uma função pequena que diz o critério. <code>lambda</code> é esse bilhete.</p>"),
-        crianca("<p><code>map</code> é “faça <b>isto</b> com <b>cada um</b>”. <code>filter</code> é “fique só com <b>os que passam</b> neste teste”. E a <code>lambda</code> é a regrinha curta que você escreve na hora, sem dar nome.</p>"),
+        texto('Funções pequenas passadas como valor',
+              '<p>Uma <code>lambda</code> é uma função pequena e anônima, limitada a <b>uma única expressão</b>: só '
+              'uma forma curta de escrever um <code>def</code>. Pode ser passada como argumento: '
+              '<code>pares.sort(key=lambda par: par[1])</code>.</p>'
+              + '<p><code>map(f, itens)</code> aplica <code>f</code> a cada item; <code>filter(f, itens)</code> fica '
+              'só com os que dão verdadeiro, o mesmo que <code>(x for x in itens if f(x))</code>. Os dois devolvem '
+              'um <b>iterador</b>, não uma lista. <code>min</code> e <code>max</code> aceitam <code>key</code>; num '
+              'iterável vazio dão <code>ValueError</code>, a menos que você passe <code>default</code>, e no empate '
+              'devolvem o primeiro encontrado.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/tutorial/controlflow.html#lambda-expressions" '
+              'target="_blank" rel="noopener">Tutorial 4.9.6 “Expressões lambda”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/library/functions.html#map" target="_blank" '
+              'rel="noopener">Funções embutidas, map(), filter(), min() e max()</a>.</i></p>',
+              rot='Teoria · documentação oficial'),
+        texto('Como a key funciona',
+              '<p>A função <code>key</code> é chamada <b>exatamente uma vez para cada elemento</b>, antes das '
+              'comparações: <code>sorted(alunos, key=lambda a: a[2])</code> ordena pela idade. A ordenação é '
+              'estável: itens com a mesma chave mantêm a ordem original.</p>'
+              + '<p>O HOWTO de programação funcional compara as formas: uma compreensão de lista monta a lista '
+              'inteira; uma expressão geradora (como as que <code>map</code> e <code>filter</code> equivalem) '
+              'calcula sob demanda.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/howto/sorting.html#key-functions" '
+              'target="_blank" rel="noopener">HOWTO “Técnicas de ordenação”, “Funções chave” e “Estabilidade de '
+              'ordenação”</a> e <a '
+              'href="https://docs.python.org/pt-br/3/howto/functional.html#generator-expressions-and-list-comprehensions" '
+              'target="_blank" rel="noopener">HOWTO de programação funcional, “Expressões do gerador e compreensões '
+              'de lista”</a>.</i></p>',
+              rot='Teoria · HOWTOs da documentação'),
         nota("Funções que recebem funções", [
             ("<code>lambda x: x * 2</code>", "função anônima", "Recebe <code>x</code>, devolve <code>x * 2</code>. Uma expressão só, sem <code>return</code>."),
             ("<code>map(f, lista)</code>", "aplicar em todos", "Aplica <code>f</code> a cada item. Envolva em <code>list(...)</code> para ver o resultado."),
