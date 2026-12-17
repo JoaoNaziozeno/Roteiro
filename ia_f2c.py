@@ -13,7 +13,48 @@ AULAS["Web scraping e APIs"] = aula(
         chute("Uma API devolve 100 resultados por página e você precisa de 2.000. O que fazer?", ["Pedir 2.000 de uma vez e torcer.", "Percorrer as páginas num laço, com uma pequena pausa entre os pedidos.", "Raspar a página do site em vez da API."], 1,
               ["A API vai ignorar ou recusar o pedido acima do limite.", "Isso! Paginação em laço, respeitando o limite de pedidos por minuto, é o padrão.", "Se há API, ela é sempre a melhor opção: mais estável e permitida."],
               "API &gt; scraping. E sempre devagar."),
-        concreto("A colheita", "<p>Coletar dados é colher: você passa pelo pomar (as páginas), enche cestos pequenos (cada pedido) e junta tudo no galpão (o DataFrame). Colher rápido demais derruba a árvore, e o dono do pomar fecha a porteira.</p>"),
+        texto('Pedir dados com educação',
+              '<p><b>O pedido.</b> <code>requests.get</code> devolve um objeto de resposta; <code>params=</code> '
+              'recebe um dicionário e monta a parte <code>?chave=valor</code> da URL; <code>r.json()</code> '
+              'decodifica o corpo. A documentação do Requests avisa que um <code>r.json()</code> bem-sucedido '
+              '<b>não garante</b> que o pedido deu certo: confira com <code>r.raise_for_status()</code>, que '
+              'levanta <code>HTTPError</code> para respostas 4xx e 5xx. Al Sweigart, em <i>Automate the Boring '
+              'Stuff</i>, recomenda chamar <code>raise_for_status()</code> sempre depois de '
+              '<code>requests.get()</code>. E defina <code>timeout</code>: sem ele, o Requests espera para sempre, '
+              'e a documentação diz que quase todo código de produção deveria usá-lo em quase todo pedido.</p>'
+              + py('import requests\nr = requests.get(url, params={"per_page": 100, "page": 2}, timeout=10)\nr.raise_for_status()   # para aqui se veio 4xx ou 5xx\ndados = r.json()')
+              + '<p><b>Paginação.</b> APIs devolvem listas grandes em pedaços. No exemplo da documentação do GitHub, '
+              'um pedido de issues devolve 30 resultados, embora o repositório tenha mais de 1600 abertos. O '
+              'cabeçalho <code>link</code> da resposta traz as URLs <code>next</code>, <code>prev</code>, '
+              '<code>first</code> e <code>last</code>. <code>per_page</code> vai até 100 na maioria dos endpoints, '
+              'e um valor maior é reduzido em silêncio, sem erro. A recomendação é seguir o <code>next</code> até '
+              'ele sumir, em vez de montar as URLs à mão.</p>'
+              + '<p><b>Limites de taxa.</b> Sem autenticação, a API do GitHub aceita 60 pedidos por hora por IP; com '
+              'token, 5.000. Os cabeçalhos <code>x-ratelimit-limit</code>, <code>x-ratelimit-remaining</code> e '
+              '<code>x-ratelimit-reset</code> (quando a janela recomeça, em segundos de época UTC) dizem onde você '
+              'está. Se estourar, a resposta é 403 ou 429: espere o tempo de <code>retry-after</code>, se vier, ou '
+              'até o <code>x-ratelimit-reset</code>. Continuar insistindo durante o bloqueio pode fazer a '
+              'integração ser banida. As boas práticas do GitHub incluem fazer os pedidos em série, e não '
+              'simultâneos, e esperar pelo menos 1 segundo entre pedidos que alteram dados.</p>'
+              + '<p><b>Quando não há API.</b> Raspar a página: <code>bs4.BeautifulSoup(res.text, '
+              '"html.parser")</code> interpreta o HTML, e <code>select()</code> recebe um seletor CSS '
+              "(<code>'div'</code>, <code>'#autor'</code>, <code>'.aviso'</code>, <code>'div &gt; span'</code>) e "
+              'devolve a lista de elementos. O livro tem um aviso em destaque: não use expressões regulares para '
+              'analisar HTML. Por fim, <code>pd.json_normalize</code> achata JSON aninhado numa tabela: chaves '
+              'internas viram colunas unidas por ponto, como <code>info.linguagem</code>.</p>'
+              + '<p><i>Fontes: <a href="https://requests.readthedocs.io/en/latest/user/quickstart/" target="_blank" '
+              'rel="noopener">Requests, “Quickstart”</a>, <a '
+              'href="https://automatetheboringstuff.com/2e/chapter12/" target="_blank" rel="noopener">Al Sweigart, '
+              '<i>Automate the Boring Stuff with Python</i>, 2ª ed., capítulo 12, “Web Scraping”</a>, <a '
+              'href="https://docs.github.com/pt/rest/using-the-rest-api/using-pagination-in-the-rest-api" '
+              'target="_blank" rel="noopener">GitHub Docs, “Como usar paginação na API REST”</a>, <a '
+              'href="https://docs.github.com/pt/rest/using-the-rest-api/rate-limits-for-the-rest-api" '
+              'target="_blank" rel="noopener">“Limites de taxa para a API REST”</a>, <a '
+              'href="https://docs.github.com/pt/rest/using-the-rest-api/best-practices-for-using-the-rest-api" '
+              'target="_blank" rel="noopener">“Práticas recomendadas”</a> e <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.json_normalize.html" target="_blank" '
+              'rel="noopener">Pandas, <code>json_normalize</code></a>.</i></p>',
+              rot='Teoria · documentação do GitHub e do Requests'),
         nota("O roteiro de coleta", [
             ("Procure a API oficial", "primeiro", "Documentada, estável e dentro das regras."),
             ("<code>params={\"page\": n, \"per_page\": 100}</code>", "paginação", "Peça pedaço por pedaço até acabar."),
@@ -102,7 +143,44 @@ AULAS["SQLite e SQLAlchemy"] = aula(
         chute("Você inseriu linhas com <code>con.execute(\"INSERT ...\")</code> e fechou o programa. Ao abrir de novo, as linhas sumiram. Por quê?", ["O SQLite apaga tudo ao fechar.", "Faltou <code>con.commit()</code>.", "O arquivo era muito grande."], 1,
               ["O SQLite guarda tudo em disco, desde que a transação seja confirmada.", "Isso! Mudanças ficam pendentes numa transação até o <code>commit</code>.", "O tamanho não tem relação."],
               "Escreveu? Confirme com <code>commit</code> (ou use <code>with con:</code>, que confirma sozinho)."),
-        concreto("O caderno com cadeado", "<p>O SQLite é um caderno organizado em tabelas, guardado num arquivo só. A <b>transação</b> é escrever a lápis: só quando você passa a caneta (<code>commit</code>) aquilo fica valendo. Se algo dá errado no meio, apaga-se o lápis (<code>rollback</code>).</p>"),
+        texto('Transações, parâmetros e o Engine',
+              '<p><b>Transação com with.</b> Usar a conexão do <code>sqlite3</code> num <code>with con:</code> faz '
+              'o seguinte, segundo a documentação: se o bloco termina sem exceção, ela faz <b>commit</b>; se ocorre '
+              'uma exceção (ou se o próprio commit falha), faz <b>rollback</b>, e a exceção continua subindo. Dois '
+              'detalhes que surpreendem: o <code>with</code> não abre uma transação ao entrar e <b>não fecha a '
+              'conexão</b> ao sair. Para fechar, use <code>con.close()</code> ou '
+              '<code>contextlib.closing()</code>.</p>'
+              + '<p><b>Parâmetros, nunca formatação de texto.</b> A documentação mostra por que não montar SQL com '
+              "f-string ou <code>%</code>: se o valor vem do usuário, um texto como <code>' OR TRUE; --</code> muda "
+              'o sentido da consulta (injeção de SQL). O certo é deixar marcadores e passar os valores à parte: '
+              '<code>?</code> com uma sequência, ou <code>:nome</code> com um dicionário. <code>executemany</code> '
+              'repete o comando para cada item de uma lista.</p>'
+              + py('import sqlite3\ncon = sqlite3.connect(":memory:")\nwith con:   # commit no fim, rollback se der erro\n    con.execute("CREATE TABLE lang (name TEXT)")\n    con.execute("INSERT INTO lang(name) VALUES(?)", ("Python",))\ncon.close()  # o with não fecha a conexão')
+              + '<p><b>Pandas e banco.</b> <code>df.to_sql(nome, con)</code> grava a tabela. <code>if_exists</code> '
+              'decide o que fazer se ela já existe: <code>"fail"</code> (padrão, dá erro), <code>"replace"</code> '
+              'ou <code>"append"</code>. Com <code>index=True</code> (padrão), o índice do DataFrame vira uma '
+              'coluna, e é por isso que o exercício usa <code>index=False</code>. <code>pd.read_sql(sql, con, '
+              'params=...)</code> lê o resultado de uma consulta, e a documentação recomenda <code>params</code> em '
+              'vez de interpolar texto: o Pandas não higieniza o SQL que recebe.</p>'
+              + '<p><b>SQLAlchemy.</b> É um kit de ferramentas SQL com duas partes: o <b>Core</b>, uma linguagem de '
+              'expressões SQL que pode ser usada sozinha, e o <b>ORM</b>, construído sobre o Core, que mapeia '
+              'classes Python para tabelas. Toda aplicação começa por um <b>Engine</b>, a fonte central de conexões '
+              '(uma fábrica com um <i>pool</i> de conexões), criado uma vez e configurado por uma URL. Em '
+              '<code>create_engine("sqlite+pysqlite:///:memory:")</code>, a URL diz o banco (<code>sqlite</code>, '
+              'que define o <i>dialeto</i>), o driver (<code>pysqlite</code>, o <code>sqlite3</code> da biblioteca '
+              'padrão) e o local (<code>:memory:</code>). O Engine só conecta de verdade na primeira operação. '
+              'Trocar de banco é, em boa parte, trocar essa URL.</p>'
+              + '<p><i>Fontes: <a href="https://docs.python.org/pt-br/3/library/sqlite3.html" target="_blank" '
+              'rel="noopener">Python, módulo <code>sqlite3</code> (seções “How to use placeholders to bind values '
+              'in SQL queries”, “How to use the connection context manager” e “Controle de transações”)</a>, <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_sql.html" target="_blank" '
+              'rel="noopener">Pandas, <code>DataFrame.to_sql</code></a>, <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.read_sql.html" target="_blank" '
+              'rel="noopener"><code>pandas.read_sql</code></a>, <a '
+              'href="https://docs.sqlalchemy.org/en/20/intro.html" target="_blank" rel="noopener">SQLAlchemy 2.0, '
+              '“Overview”</a> e <a href="https://docs.sqlalchemy.org/en/20/tutorial/engine.html" target="_blank" '
+              'rel="noopener">“Establishing Connectivity - the Engine”</a>.</i></p>',
+              rot='Teoria · documentação do Python, do Pandas e do SQLAlchemy'),
         nota("Python ↔ banco", [
             ("<code>con = sqlite3.connect(\"dados.db\")</code>", "conectar", "Cria o arquivo se não existir. <code>\":memory:\"</code> fica só na memória."),
             ("<code>con.execute(sql, (valor,))</code>", "executar com parâmetros", "Os <code>?</code> no SQL são preenchidos com segurança."),
@@ -184,7 +262,38 @@ AULAS["SQL avançado: subconsultas e window functions"] = aula(
         chute("Qual a diferença entre <code>GROUP BY</code> e uma window function com <code>OVER (PARTITION BY ...)</code>?", ["Nenhuma.", "<code>GROUP BY</code> reduz a uma linha por grupo; a window function mantém todas as linhas e acrescenta o cálculo do grupo.", "Window functions só funcionam com datas."], 1,
               ["A diferença é grande: uma resume, a outra anota.", "Isso! Com a window function, cada venda continua lá, com o total da loja ao lado.", "Funcionam com qualquer coluna."],
               "Window = “olhar para o grupo sem perder a linha”."),
-        concreto("O boletim com a média da turma", "<p>No boletim, cada aluno vê a <b>própria</b> nota e, ao lado, a <b>média da turma</b> e a sua <b>posição</b>. Ninguém sumiu da lista: ganhou informação do grupo. É o que uma window function faz.</p>"),
+        texto('CTEs e funções de janela',
+              '<p><b>CTE (WITH).</b> A documentação do SQLite descreve as <i>common table expressions</i> como '
+              'views temporárias que existem só durante uma instrução. Elas servem para tirar subconsultas do meio '
+              'da consulta principal e dar nome a cada etapa. Há dois tipos: as comuns e as recursivas (<code>WITH '
+              'RECURSIVE</code>), que geram sequências ou percorrem hierarquias, como o organograma chefe → '
+              'subordinado do exemplo oficial.</p>'
+              + '<p><b>Função de janela.</b> Recebe como entrada uma “janela” de linhas do resultado e é reconhecida '
+              'pela cláusula <code>OVER</code>. A diferença para a agregação com <code>GROUP BY</code> é o ponto '
+              'central: uma agregada usada como janela <b>não muda o número de linhas</b>. Cada linha continua lá e '
+              'ganha a informação do grupo. <code>PARTITION BY</code> divide as linhas em partições (sem ele, o '
+              'resultado inteiro é uma só); o <code>ORDER BY</code> dentro do <code>OVER</code> define a ordem '
+              'dentro da janela, enquanto o <code>ORDER BY</code> de fora define a ordem final. As funções de '
+              'janela só podem aparecer na lista do <code>SELECT</code> e no <code>ORDER BY</code>. Por isso, para '
+              'filtrar “só o primeiro de cada loja”, você calcula o número numa CTE e filtra na consulta de '
+              'fora.</p>'
+              + py('consulta = """\nWITH ranking AS (\n    SELECT loja, vendedor,\n           ROW_NUMBER() OVER (PARTITION BY loja ORDER BY valor DESC) AS pos\n    FROM vendas\n)\nSELECT loja, vendedor FROM ranking WHERE pos = 1\n"""')
+              + '<p><b>As funções de ranking e de vizinhança.</b> <code>row_number()</code> numera as linhas da '
+              'partição a partir de 1, sem empates. <code>rank()</code> dá o mesmo número a linhas empatadas e '
+              'deixa lacunas depois (1, 1, 3). <code>dense_rank()</code> numera os grupos de empate sem lacunas (1, '
+              '1, 2). <code>lag(expr, deslocamento, padrao)</code> devolve o valor da linha anterior na partição, '
+              'ou <code>NULL</code> se ela não existe (ou o <code>padrao</code>, se informado); <code>lead</code> '
+              'faz o mesmo com a linha seguinte.</p>'
+              + '<p><b>Agregadas como janela.</b> <code>SUM(valor) OVER (PARTITION BY loja)</code> repete o total da '
+              'loja em cada linha. Quando há <code>ORDER BY</code> no <code>OVER</code>, o quadro padrão vai do '
+              'começo da partição até a linha atual (<code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT '
+              'ROW</code>), e a mesma soma vira um <b>acumulado</b>. O SQLite suporta funções de janela desde a '
+              'versão 3.25.0, de 2018, tomando o PostgreSQL como referência.</p>'
+              + '<p><i>Fontes: <a href="https://www.sqlite.org/windowfunctions.html" target="_blank" '
+              'rel="noopener">SQLite, “Window Functions” (seções 1, 2, 2.1 e 3)</a> e <a '
+              'href="https://www.sqlite.org/lang_with.html" target="_blank" rel="noopener">SQLite, “The WITH '
+              'Clause”</a>.</i></p>',
+              rot='Teoria · documentação do SQLite'),
         nota("Ferramentas avançadas", [
             ("<code>WITH t AS (SELECT ...) SELECT ... FROM t</code>", "CTE", "Dá nome a uma consulta intermediária. Legível como passos."),
             ("<code>WHERE valor &gt; (SELECT AVG(valor) FROM v)</code>", "subconsulta", "Uma consulta dentro da outra."),
@@ -289,7 +398,36 @@ AULAS["Formato Parquet"] = aula(
         chute("Você só precisa de 2 das 80 colunas de um arquivo enorme. Em qual formato a leitura é muito mais rápida?", ["CSV.", "Parquet.", "Os dois iguais."], 1,
               ["No CSV, cada linha tem todas as colunas misturadas: é preciso ler tudo.", "Isso! O Parquet guarda cada coluna separada: dá para ler só as 2 que importam.", "A diferença pode passar de 10 vezes."],
               "Formato colunar combina com análise, que quase sempre usa poucas colunas."),
-        concreto("O armário por tipo de roupa", "<p>Guardar <b>por linha</b> é ter uma gaveta por dia da semana, com camisa, calça e meia misturadas. Guardar <b>por coluna</b> é uma gaveta só de camisas, outra só de calças. Se você quer todas as camisas, o segundo jeito é imediato, e roupas parecidas juntas ocupam menos espaço.</p>"),
+        texto('Como o Parquet organiza os dados',
+              '<p>A documentação do Apache Parquet o apresenta como um formato de arquivo <b>aberto e orientado a '
+              'colunas</b>, pensado para guardar e ler dados com eficiência, com esquemas de compressão e '
+              'codificação para grandes volumes.</p>'
+              + '<p><b>A hierarquia do arquivo.</b> Um arquivo Parquet tem um ou mais <b>row groups</b>, que são '
+              'fatias horizontais das linhas. Dentro de cada row group há um <b>column chunk</b> por coluna, com os '
+              'dados daquela coluna guardados de forma contígua no arquivo. Cada column chunk se divide em '
+              '<b>páginas</b>, a menor unidade de compressão e codificação. Como os valores de uma coluna ficam '
+              'juntos, a leitura de algumas colunas pode pular os chunks das demais.</p>'
+              + '<p><b>No Pandas.</b> <code>df.to_parquet(caminho)</code> grava, e '
+              '<code>pd.read_parquet(caminho)</code> lê. O parâmetro <code>columns=["a", "b"]</code> faz com que só '
+              'essas colunas sejam lidas do arquivo, e <code>filters</code> filtra linhas na leitura. A leitura '
+              'exige o pacote <code>pyarrow</code>. Desde o Pandas 3.1, as opções de motor '
+              '<code>"fastparquet"</code> e <code>"auto"</code> estão obsoletas: use <code>"pyarrow"</code> ou não '
+              'passe o argumento.</p>'
+              + '<p><b>O tipo category.</b> Na memória, o Pandas guarda uma coluna <code>category</code> como uma '
+              'lista de categorias mais um array de códigos inteiros. Por isso, a memória fica proporcional ao '
+              'número e ao tamanho das categorias mais o comprimento dos dados, enquanto uma coluna de texto comum '
+              'gasta o tamanho de cada texto vezes o comprimento. No exemplo da documentação, 2.000 valores com só '
+              '2 categorias ocupam 104.132 bytes como texto e 2.155 bytes como <code>category</code>. O aviso que '
+              'acompanha o exemplo: quando o número de categorias se aproxima do número de linhas, o '
+              '<code>category</code> gasta quase o mesmo ou até mais.</p>'
+              + '<p><i>Fontes: <a href="https://parquet.apache.org/docs/overview/" target="_blank" '
+              'rel="noopener">Apache Parquet, “Overview”</a>, <a href="https://parquet.apache.org/docs/concepts/" '
+              'target="_blank" rel="noopener">Apache Parquet, “Concepts”</a>, <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html" target="_blank" '
+              'rel="noopener">Pandas, <code>read_parquet</code></a> e <a '
+              'href="https://pandas.pydata.org/docs/user_guide/categorical.html" target="_blank" '
+              'rel="noopener">Pandas, “Categorical data”, seção “Memory usage”</a>.</i></p>',
+              rot='Teoria · documentação do Apache Parquet e do Pandas'),
         tabela("CSV × Parquet", ["", "CSV", "Parquet"], [
             ["Organização", "por linha, texto", "por coluna, binário"],
             ["Tipos das colunas", "perdidos (tudo vira texto)", "preservados (datas, inteiros, categorias)"],
@@ -363,7 +501,39 @@ AULAS["Plotly e gráficos interativos"] = aula(
         chute("Qual a principal vantagem de um gráfico interativo num relatório?", ["Fica mais colorido.", "O leitor explora detalhes (valores exatos, zoom, filtros) sem você precisar fazer dez gráficos.", "Ocupa menos espaço no disco."], 1,
               ["Cor não é a questão.", "Isso! Passar o mouse mostra o valor exato; clicar na legenda isola uma série.", "Geralmente ocupa mais."],
               "Estático para documento impresso e artigo; interativo para exploração e dashboard."),
-        concreto("O mapa de papel e o mapa do celular", "<p>O mapa de papel mostra uma escala fixa. O do celular dá zoom na sua rua e mostra o nome do restaurante quando você toca. Plotly é o mapa do celular dos gráficos.</p>"),
+        texto('Plotly Express: dimensões, formatos e exportação',
+              '<p>O <code>plotly.express</code> é, nas palavras da referência, a API de alto nível do Plotly para '
+              'gerar figuras rapidamente: uma chamada como <code>px.scatter(df, x=..., y=...)</code> monta o '
+              'gráfico inteiro e devolve um objeto <code>plotly.graph_objects.Figure</code>, que ainda pode ser '
+              'ajustado.</p>'
+              + '<p><b>Colunas viram dimensões.</b> Além de <code>x</code> e <code>y</code>, cada argumento liga uma '
+              'coluna a um canal visual: <code>color</code> (cor das marcas), <code>size</code> (tamanho), '
+              '<code>hover_name</code> (aparece em negrito no balão do mouse), <code>facet_col</code> (divide em '
+              'subgráficos lado a lado), <code>animation_frame</code> (um quadro da animação por valor, como um '
+              'ano) e <code>animation_group</code> (diz quais linhas são o mesmo objeto de um quadro para o outro, '
+              'como o mesmo país). <code>log_x=True</code> põe o eixo x em escala logarítmica, útil para renda e '
+              'população.</p>'
+              + '<p><b>Formato longo e largo.</b> A documentação distingue dados <b>longos</b> (uma linha por '
+              'observação, uma coluna por variável, também chamados de <i>tidy</i>) de dados <b>largos</b> (uma '
+              'linha por valor de uma variável e uma coluna por valor de outra). Todas as funções do Plotly Express '
+              'aceitam o formato longo. O largo só passou a ser aceito na versão 4.8, e apenas nas funções '
+              'cartesianas 2D (<code>scatter</code>, <code>line</code>, <code>area</code>, <code>bar</code>, '
+              '<code>histogram</code>, <code>box</code>...), passando uma lista de colunas em <code>y</code>. Por '
+              'dentro, o Plotly Express converte o largo em longo com um <code>melt</code>, e por isso os rótulos '
+              'padrão aparecem como “variable” e “value”.</p>'
+              + '<p><b>Exportar.</b> <code>fig.write_html("grafico.html")</code> gera um arquivo HTML autocontido, '
+              'que abre em qualquer navegador e mantém a interatividade. Por padrão ele é grande (5 MB ou mais), '
+              'porque embute uma cópia do Plotly.js; o argumento <code>include_plotlyjs</code> controla isso. Para '
+              'inserir o gráfico numa página sua, <code>fig.to_html(full_html=False)</code> devolve só o trecho da '
+              'figura.</p>'
+              + '<p><i>Fontes: <a href="https://plotly.com/python-api-reference/plotly.express.html" target="_blank" '
+              'rel="noopener">Plotly, referência de <code>plotly.express</code></a>, <a '
+              'href="https://plotly.com/python-api-reference/generated/plotly.express.scatter.html" target="_blank" '
+              'rel="noopener"><code>plotly.express.scatter</code></a>, <a '
+              'href="https://plotly.com/python/wide-form/" target="_blank" rel="noopener">“Plotly Express Wide-Form '
+              'Support in Python”</a> e <a href="https://plotly.com/python/interactive-html-export/" '
+              'target="_blank" rel="noopener">“Interactive HTML Export in Python”</a>.</i></p>',
+              rot='Teoria · documentação do Plotly'),
         nota("Plotly Express", [
             ("<code>px.scatter(df, x=\"a\", y=\"b\", color=\"c\", size=\"d\")</code>", "dispersão", "Cor e tamanho viram dimensões extras."),
             ("<code>px.line(df, x=\"data\", y=\"valor\", color=\"loja\")</code>", "linha", "Uma linha por loja."),
@@ -423,7 +593,37 @@ AULAS["Notebooks reprodutíveis"] = aula(
         chute("Você treinou o mesmo modelo duas vezes, sem mudar nada, e obteve 0,91 e 0,87. A causa mais provável?", ["Bug no Python.", "Aleatoriedade sem semente fixa (separação dos dados, inicialização).", "O computador esquentou."], 1,
               ["O Python é determinístico quando você controla a aleatoriedade.", "Isso! Separação treino/teste, embaralhamento e pesos iniciais são sorteados. Sem semente, cada execução é diferente.", "Temperatura não muda resultados."],
               "Fixe a semente em <b>todas</b> as fontes de aleatoriedade."),
-        concreto("A receita de bolo", "<p>“Um pouco de farinha, forno quente” não é receita. Receita boa tem quantidades, marcas, temperatura e tempo. Um notebook reproduzível é uma receita completa: versões, sementes, dados e a ordem dos passos.</p>"),
+        texto('Dez regras para resultados reprodutíveis',
+              '<p>Em “Ten Simple Rules for Reproducible Computational Research” (2013), Sandve, Nekrutenko, Taylor '
+              'e Hovig reúnem dez regras práticas:</p><ol><li><b>Para cada resultado, registre como ele foi '
+              'produzido</b>: passos, programas, versões e parâmetros, de preferência num fluxo '
+              'executável.</li><li><b>Evite passos manuais</b> de manipulação dos dados, como editar à mão ou '
+              'copiar e colar. Se forem inevitáveis, anote o que mudou.</li><li><b>Arquive as versões exatas</b> '
+              'dos programas externos usados, ou ao menos registre nome e versão.</li><li><b>Ponha todos os scripts '
+              'sob controle de versão</b>, como o Git.</li><li><b>Guarde os resultados intermediários</b>, de '
+              'preferência em formatos padronizados.</li><li><b>Em análises com aleatoriedade, anote as '
+              'sementes.</b></li><li><b>Guarde os dados brutos por trás de cada gráfico</b>, para redesenhá-lo sem '
+              'rodar tudo de novo.</li><li><b>Gere saídas em camadas</b>, do resumo ao detalhe.</li><li><b>Ligue '
+              'cada afirmação do texto</b> ao resultado que a sustenta.</li><li><b>Dê acesso público</b> a scripts, '
+              'execuções e resultados.</li></ol>'
+              + '<p><b>Sementes no NumPy.</b> A documentação explica que geradores aleatórios são sequências '
+              'determinísticas: com a mesma semente, produzem os mesmos números. Sem semente, '
+              '<code>default_rng()</code> pega entropia do sistema operacional, e o resultado muda a cada execução. '
+              'A recomendação atual é usar o <code>Generator</code> criado por '
+              '<code>np.random.default_rng(semente)</code>. A API antiga (<code>np.random.seed</code> e '
+              '<code>RandomState</code>) continua mantida, e sementes antigas continuam reproduzindo os mesmos '
+              'resultados.</p>'
+              + py('import numpy as np\nrng = np.random.default_rng(42)   # mesma semente → mesmos números\nprint(rng.integers(low=0, high=10, size=5))')
+              + '<p>Repare que o exercício faz o mesmo com o módulo <code>random</code>: um '
+              '<code>random.Random(semente)</code> próprio, em vez de mexer no gerador global, deixa a função '
+              'reproduzível sem afetar o resto do programa.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003285" '
+              'target="_blank" rel="noopener">Sandve, Nekrutenko, Taylor e Hovig, “Ten Simple Rules for '
+              'Reproducible Computational Research”, <i>PLOS Computational Biology</i> 9(10), 2013</a> e <a '
+              'href="https://numpy.org/doc/stable/reference/random/index.html" target="_blank" '
+              'rel="noopener">NumPy, “Random sampling” (seção “Quick start”)</a>.</i></p>',
+              rot='Teoria · PLOS Computational Biology e documentação do NumPy'),
         passos("O checklist da reprodutibilidade", [
             ("Fixe sementes: <code>random.seed(42)</code>, <code>np.random.seed(42)</code>, <code>random_state=42</code>.", "Todo sorteio passa a ser repetível."),
             ("Registre as versões: <code>requirements.txt</code> com versões fixas.", "Outra versão de uma biblioteca pode mudar o resultado."),
@@ -481,7 +681,33 @@ AULAS["Storytelling com dados"] = aula(
         chute("Qual título de gráfico é melhor para uma reunião?", ["“Vendas por mês (2025)”", "“As vendas caíram 18% desde que o frete subiu em março”", "“Gráfico 3”"], 1,
               ["Descreve o gráfico, mas obriga o leitor a descobrir a conclusão sozinho.", "Isso! O título já diz a mensagem. O gráfico vira a prova.", "Não diz nada."],
               "Título descritivo diz <b>o que é</b>; título de conclusão diz <b>o que importa</b>."),
-        concreto("O advogado no tribunal", "<p>O advogado não despeja todas as provas na mesa. Ele conta uma história (o que aconteceu), mostra as provas certas, na ordem certa, e termina com um pedido claro. Apresentar dados é igual: contexto, evidência e <b>pedido</b>.</p>"),
+        texto('Mensagem, título e limpeza',
+              '<p>O guia de gráficos do Government Analysis Function, a rede de analistas do governo britânico, '
+              'começa pela <b>mensagem</b>. Antes de escolher o gráfico, imagine que você descreve o que ele mostra '
+              'por telefone: o que diria? Se você não consegue escrever a mensagem do gráfico em poucas frases, '
+              'repense a escolha. Pergunte-se se dá para simplificar, se dá para dividir de outro jeito, e se você '
+              'não está tentando passar mensagens demais num gráfico só.</p>'
+              + '<p><b>Dois títulos.</b> Todo gráfico precisa de título, e a boa prática são dois. O primeiro é um '
+              '<b>título-manchete</b>, que diz a mensagem principal (o exemplo do guia é “Aumento no número de '
+              'pessoas morando sozinhas”). O segundo é um <b>subtítulo formal</b>, que diz qual é o dado, onde e '
+              'quando (“Número de pessoas em domicílios de uma pessoa, Inglaterra, 1991 a 2021”). É a mesma ideia '
+              'do exercício: o título afirma a conclusão, e o leitor não precisa descobri-la.</p>'
+              + '<p><b>Tirar o que não ajuda.</b> O guia lista o que evitar: fundos sombreados, bordas '
+              'desnecessárias, caixas em volta da legenda, padrões e texturas, sombras, formas 3D, marcadores '
+              'desnecessários em gráficos de linha e linhas de grade grossas ou escuras. Para as linhas de grade, o '
+              'conselho é usar no máximo umas dez, em cinza-claro.</p>'
+              + '<p><b>Escolher o gráfico certo.</b> Barras servem para comparar categorias e rankings, e, para nomes '
+              'longos, barras horizontais. Em barras, <b>não quebre o eixo</b> (não comece fora do zero): isso '
+              'distorce a proporção entre elas. Se o zero esconde a história, troque de gráfico; o guia sugere o '
+              'gráfico de pontos de Cleveland. Com mais de uma série temporal, use linhas, não barras. Pizza, no '
+              'máximo com cinco categorias; barras empilhadas, idealmente com até quatro. E todo gráfico precisa de '
+              'um texto alternativo ou de uma tabela com os dados, para quem não consegue vê-lo.</p>'
+              + '<p><i>Fonte: <a '
+              'href="https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/" '
+              'target="_blank" rel="noopener">Government Analysis Function (Reino Unido), “Data visualisation: '
+              'charts”, 2022 (seções “Choosing the right chart”, “What to supply with charts”, “Formatting charts” '
+              'e “Bar charts”)</a>.</i></p>',
+              rot='Teoria · guia de visualização do Government Analysis Function'),
         passos("A estrutura em três atos", [
             ("<b>Contexto</b>: qual era a pergunta e por que ela importa.", "Uma ou duas frases. Sem jargão."),
             ("<b>Descoberta</b>: a resposta, com um ou dois gráficos.", "Só o que sustenta a mensagem. O resto vai para o anexo."),
@@ -535,7 +761,39 @@ AULAS["Dashboards com Streamlit"] = aula(
         chute("Num app Streamlit, o usuário mexe num slider. O que acontece?", ["Só o gráfico ligado ao slider é atualizado.", "O script inteiro roda de novo, de cima a baixo, com o novo valor.", "Nada, até apertar um botão."], 1,
               ["Essa é a intuição natural, mas não é o modelo do Streamlit.", "Isso! A cada interação o script roda de novo. Por isso o cache (<code>@st.cache_data</code>) é essencial para não recarregar os dados toda vez.", "Widgets disparam a reexecução imediatamente."],
               "Modelo mental: o script é a página; cada interação redesenha tudo."),
-        concreto("O painel do carro", "<p>Você não abre o motor para saber a velocidade: olha o painel. O dashboard é o painel da análise: mostra os números que importam e deixa a pessoa ajustar o que quer ver, sem tocar no motor (o código).</p>"),
+        texto('O script que roda de novo a cada clique',
+              '<p><b>O fluxo de dados.</b> Um app Streamlit é um script Python comum, iniciado com <code>streamlit '
+              'run seu_app.py</code>. A regra que explica todo o resto: sempre que o código-fonte muda ou o usuário '
+              'mexe num widget, o Streamlit <b>roda o script inteiro de novo, de cima a baixo</b>. Por isso a '
+              "documentação diz para tratar widgets como variáveis: em <code>x = st.slider('x')</code>, a cada "
+              'execução <code>x</code> recebe o valor atual do controle. Widgets com <code>key</code> também ficam '
+              'guardados em <code>st.session_state</code>. Para organizar a tela, <code>st.sidebar</code> põe '
+              'elementos na barra lateral, e <code>st.columns</code> e <code>st.expander</code> dividem o '
+              'espaço.</p>'
+              + '<p><b>Por que o cache existe.</b> Sem cache, cada reexecução traz dois problemas: funções demoradas '
+              'rodam de novo, e objetos são recriados toda vez. O Streamlit tem dois decoradores. '
+              '<code>@st.cache_data</code> é para funções que <b>devolvem dados</b> (DataFrames, arrays, textos, '
+              'números): o valor é serializado, e cada sessão recebe uma cópia. <code>@st.cache_resource</code> é '
+              'para <b>recursos globais</b>, como modelos de ML e conexões de banco: o objeto não é copiado, é '
+              'compartilhado por todos, e por isso precisa ser seguro para uso simultâneo. Um aviso da '
+              'documentação: <code>st.cache_data</code> usa pickle, que pode executar código se os dados forem '
+              'maliciosos, então só carregue dados em que você confia.</p>'
+              + py('import pandas as pd\nimport streamlit as st\n\n@st.cache_data(ttl=3600)   # guarda o resultado por 1 hora\ndef carregar():\n    return pd.read_csv("dados.csv")')
+              + '<p><b>Publicar.</b> O Streamlit Community Cloud é gratuito e se conecta a um repositório do GitHub. '
+              'Ele copia o repositório e roda <code>streamlit run</code> a partir da raiz. O arquivo de entrada '
+              'pode ficar em qualquer pasta, e as dependências vão num <code>requirements.txt</code> na raiz ou ao '
+              'lado desse arquivo. A documentação pede três cuidados: não liste módulos embutidos como '
+              '<code>math</code> ou <code>json</code> (o próprio Streamlit já vem instalado); use um único arquivo '
+              'de dependências; e escreva os caminhos com barra normal, porque a invertida não funciona lá.</p>'
+              + '<p><i>Fontes: <a href="https://docs.streamlit.io/get-started/fundamentals/main-concepts" '
+              'target="_blank" rel="noopener">Streamlit, “Basic concepts of Streamlit”</a>, <a '
+              'href="https://docs.streamlit.io/develop/concepts/architecture/caching" target="_blank" '
+              'rel="noopener">“Caching overview”</a>, <a '
+              'href="https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization" '
+              'target="_blank" rel="noopener">“File organization for your Community Cloud app”</a> e <a '
+              'href="https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies" '
+              'target="_blank" rel="noopener">“App dependencies for your Community Cloud app”</a>.</i></p>',
+              rot='Teoria · documentação do Streamlit'),
         nota("Peças do Streamlit", [
             ("<code>st.title</code>, <code>st.write</code>, <code>st.metric</code>", "conteúdo", "Título, texto/tabelas e cartões de indicador."),
             ("<code>st.selectbox</code>, <code>st.slider</code>, <code>st.multiselect</code>", "filtros", "Cada um devolve o valor escolhido."),
