@@ -430,7 +430,22 @@ AULAS["Matplotlib"] = aula(
         chute("Você quer ver a <b>distribuição</b> das idades dos clientes. Qual gráfico?", ["Linha.", "Histograma.", "Pizza."], 1,
               ["Linha mostra evolução no tempo.", "Isso! O histograma conta quantos valores caem em cada faixa.", "Pizza compara partes de um todo, e mal."],
               "Primeiro decida a <b>pergunta</b>; o tipo de gráfico vem dela."),
-        concreto("A pergunta escolhe o gráfico", "<p>Evolução no tempo: <b>linha</b>. Comparar categorias: <b>barras</b>. Relação entre duas variáveis: <b>dispersão</b>. Como os valores se espalham: <b>histograma</b>. Errar o tipo é como responder a outra pergunta.</p>"),
+        texto('Figura, eixos e os dois estilos',
+              '<p>A <b>figura</b> é o quadro inteiro: guarda os eixos e elementos como títulos e legendas. O '
+              '<b>Axes</b> é a região onde os dados são desenhados (a documentação avisa para não confundir com '
+              '<b>Axis</b>, que cuida da escala, dos limites e das marcações). Título e rótulos vêm de '
+              '<code>set_title</code>, <code>set_xlabel</code> e <code>set_ylabel</code>, e <code>fig, ax = '
+              'plt.subplots()</code> cria uma figura com um Axes.</p>'
+              + '<p>Há dois estilos: o <b>explícito</b>, orientado a objetos (você cria figura e eixos e chama '
+              'métodos neles), e o <b>implícito</b>, com <code>pyplot</code> (o próprio <code>pyplot</code> '
+              'gerencia figura e eixos). O guia recomenda o explícito para gráficos complicados e para funções e '
+              'scripts reaproveitados; o <code>pyplot</code> serve para uso rápido e interativo. As funções de '
+              'desenho esperam arrays do NumPy: objetos do pandas podem não funcionar como esperado, e a '
+              'documentação sugere converter para array ou passar <code>data=</code> com os nomes das colunas.</p>'
+              + '<p><i>Fonte: <a href="https://matplotlib.org/stable/users/explain/quick_start.html" target="_blank" '
+              'rel="noopener">Matplotlib, “Quick start guide”: “Parts of a Figure”, “Types of inputs to plotting '
+              'functions” e “Coding styles”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do Matplotlib'),
         tabela("Qual gráfico para qual pergunta", ["Pergunta", "Gráfico", "Matplotlib"], [
             ["Como mudou ao longo do tempo?", "Linha", "<code>ax.plot(x, y)</code>"],
             ["Qual categoria é maior?", "Barras", "<code>ax.bar(categorias, valores)</code>"],
@@ -504,7 +519,22 @@ AULAS["Seaborn"] = aula(
         chute("Num gráfico do Seaborn, para que serve o parâmetro <code>hue=\"sexo\"</code>?", ["Mudar o título.", "Colorir os pontos de acordo com a coluna sexo.", "Ordenar os dados."], 1,
               ["O título é definido à parte.", "Isso! <code>hue</code> separa os grupos por cor e cria a legenda sozinho.", "Ordenar não muda cores."],
               "Uma terceira variável, de graça, só com uma cor."),
-        concreto("O fotógrafo com filtro pronto", "<p>Com o Matplotlib você ajusta cada detalhe da câmera. O Seaborn é a câmera com <b>modos prontos</b> para o que estatísticos fazem todo dia: comparar grupos, mostrar distribuição, ver correlação.</p>"),
+        texto('Dizer o que cada coisa significa',
+              '<p>O Seaborn é uma biblioteca de gráficos estatísticos construída sobre o Matplotlib e integrada ao '
+              'pandas. A API é declarativa e orientada ao conjunto de dados: você diz o que cada elemento '
+              '<b>significa</b> (qual coluna vai em <code>x</code>, em <code>y</code>, em <code>hue</code>), e ele '
+              'faz o mapeamento visual e a agregação estatística. Com uma variável numérica em <code>hue</code>, a '
+              'cor vira um gradiente contínuo. Quando há várias observações por ponto, ele estima a média e desenha '
+              'um intervalo de confiança calculado por <i>bootstrap</i>. Rótulos e legendas são postos '
+              'automaticamente, e a personalização vai em camadas, do tema até o próprio Matplotlib.</p>'
+              + '<p>No pandas, <code>Series.corr</code> usa por padrão a correlação de <b>Pearson</b> (aceita também '
+              '<code>kendall</code> e <code>spearman</code>) e devolve um número: valores ausentes ficam de fora, '
+              'as séries são alinhadas pelo índice e uma série constante dá <code>NaN</code>.</p>'
+              + '<p><i>Fontes: <a href="https://seaborn.pydata.org/tutorial/introduction.html" target="_blank" '
+              'rel="noopener">Seaborn, “An introduction to seaborn”</a> (em inglês) e <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.Series.corr.html" target="_blank" '
+              'rel="noopener">documentação do pandas, Series.corr</a>.</i></p>',
+              rot='Teoria · documentação do Seaborn e do pandas'),
         nota("Os gráficos mais usados", [
             ("<code>sns.histplot(df, x=\"idade\", hue=\"grupo\")</code>", "distribuição", "Histograma por grupo."),
             ("<code>sns.boxplot(df, x=\"cidade\", y=\"preco\")</code>", "caixa", "Mediana, quartis e valores extremos por categoria."),
@@ -568,7 +598,21 @@ AULAS["Análise exploratória de dados (EDA)"] = aula(
         chute("Num dataset de fraudes, 99,5% das transações são legítimas. Um modelo que diz sempre “legítima” tem 99,5% de acerto. Isso é bom?", ["Sim, quase perfeito.", "Não: ele nunca pega uma fraude.", "Depende da GPU."], 1,
               ["A acurácia alta esconde que o modelo é inútil para o objetivo.", "Isso! A EDA mostra o <b>desequilíbrio</b> das classes logo no início, e muda a métrica que você vai usar.", "O hardware não muda a conclusão."],
               "A EDA evita que você comemore um modelo inútil."),
-        concreto("O médico na primeira consulta", "<p>Antes de qualquer remédio, o médico pergunta, mede a pressão, olha os exames. Ele quer entender o paciente. A EDA é a primeira consulta: medir, olhar e anotar antes de tratar.</p>"),
+        texto('Primeiro olhar, depois modelar',
+              '<p>O manual de estatística do NIST define a análise exploratória como uma <b>abordagem</b>, uma '
+              'filosofia de análise que vem do trabalho de John Tukey (1977), e não só um conjunto de técnicas, '
+              'majoritariamente gráficas. Seus objetivos: entender ao máximo os dados, revelar a estrutura por trás '
+              'deles, extrair as variáveis importantes, <b>detectar valores atípicos e anomalias</b>, testar as '
+              'suposições, chegar a modelos simples e achar os melhores ajustes dos fatores.</p>'
+              + '<p>O manual compara a ordem do trabalho. Na abordagem clássica: problema → dados → <b>modelo</b> → '
+              'análise → conclusões. Na exploratória: problema → dados → <b>análise</b> → modelo → conclusões. O '
+              'modelo sai dos dados, em vez de ser imposto antes; na prática, os analistas misturam as duas.</p>'
+              + '<p><i>Fontes: <a href="https://www.itl.nist.gov/div898/handbook/eda/section1/eda11.htm" '
+              'target="_blank" rel="noopener">NIST/SEMATECH e-Handbook of Statistical Methods, 1.1.1 “What is '
+              'EDA?”</a> e <a href="https://www.itl.nist.gov/div898/handbook/eda/section1/eda12.htm" '
+              'target="_blank" rel="noopener">1.1.2 “How Does Exploratory Data Analysis differ from Classical Data '
+              'Analysis?”</a> (em inglês).</i></p>',
+              rot='Teoria · NIST e-Handbook of Statistical Methods'),
         passos("Roteiro de EDA", [
             ("<b>Contexto</b>: o que é cada linha? Qual é o alvo? De onde vieram os dados?", "Sem isso, nenhum número faz sentido."),
             ("<b>Estrutura</b>: <code>shape</code>, <code>info()</code>, ausentes, duplicados.", "O tamanho do problema."),
