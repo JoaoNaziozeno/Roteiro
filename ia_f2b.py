@@ -14,7 +14,27 @@ AULAS["SQL: SELECT, WHERE, JOIN, GROUP BY"] = aula(
               ["O <code>WHERE</code> filtra.", "Isso! <code>SELECT</code> escolhe as colunas, <code>FROM</code> a tabela e <code>WHERE</code> as linhas.", "Para contar seria <code>SELECT COUNT(*)</code>."],
               "SQL se lê quase como uma frase em inglês: selecione isto, da tabela tal, onde tal condição.",
               cod="SELECT nome FROM clientes WHERE cidade = 'Recife';", rot="Chute antes de ver"),
-        concreto("O bibliotecário", "<p>Você não procura entre as estantes: pede ao bibliotecário “os livros de ficção publicados depois de 2010, do mais recente para o mais antigo”. O SQL é esse pedido escrito, e o banco de dados é o bibliotecário que sabe onde tudo está.</p>"),
+        texto('A ordem que a consulta segue',
+              '<p>Um <code>SELECT</code> devolve linhas e não altera o banco. A documentação do SQLite descreve o '
+              'cálculo em passos (como ilustração): os dados de entrada vêm do <b>FROM</b> (tabelas, subconsultas, '
+              'junções); o <b>WHERE</b> avalia cada linha e mantém só as que dão verdadeiro (falso ou '
+              '<code>NULL</code> saem); e as linhas de resultado são calculadas pelas expressões do '
+              '<code>SELECT</code>, linha a linha ou, numa consulta de agregação, <b>por grupo de linhas</b> '
+              '(<code>GROUP BY</code>). O comum é toda coluna estar numa função de agregação ou no <code>GROUP '
+              'BY</code>; uma que não está em nenhum dos dois é chamada de coluna “nua”. Sem <code>ORDER BY</code>, '
+              '<b>a ordem das linhas é indefinida</b>.</p>'
+              + '<p>No <code>LEFT JOIN</code>, uma condição posta no <code>WHERE</code> descarta as linhas com '
+              '<code>NULL</code> que a junção acrescentou; a mesma condição no <code>ON</code> as mantém. No '
+              'Python, <code>sqlite3.connect(":memory:")</code> cria um banco só na memória, e a documentação '
+              'avisa: <b>nunca monte consultas com operações de string</b>, porque isso abre espaço para injeção de '
+              'SQL (um atacante fecha a aspa e injeta <code>OR TRUE</code>). Use <code>?</code> e passe os valores '
+              'numa tupla para <code>execute()</code>, tantos quantos <code>?</code> houver.</p>'
+              + '<p><i>Fontes: <a href="https://www.sqlite.org/lang_select.html" target="_blank" '
+              'rel="noopener">SQLite, “SELECT”, seções 2.1, 2.3, 2.4, 2.5 e 4</a> (domínio público) e <a '
+              'href="https://docs.python.org/pt-br/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" '
+              'target="_blank" rel="noopener">documentação do Python, sqlite3, “How to use placeholders to bind '
+              'values in SQL queries”</a>.</i></p>',
+              rot='Teoria · documentação do SQLite e do Python'),
         nota("A anatomia de uma consulta", [
             ("<code>SELECT col1, col2</code>", "selecione", "Quais colunas. <code>*</code> traz todas."),
             ("<code>FROM tabela</code>", "de", "De qual tabela."),
@@ -124,7 +144,25 @@ AULAS["Ler CSV, Excel e JSON"] = aula(
         chute("Um CSV brasileiro usa <code>;</code> como separador e vírgula como decimal. O que acontece com <code>pd.read_csv(\"vendas.csv\")</code> sem ajustes?", ["Funciona perfeitamente.", "Tudo vira uma coluna só, com o texto inteiro.", "Dá erro de codificação sempre."], 1,
               ["O padrão do Pandas é vírgula como separador.", "Isso! Sem <code>sep=\";\"</code>, o Pandas não acha separadores e põe cada linha numa coluna só.", "Codificação é outro problema possível, mas não é o principal aqui."],
               "<code>pd.read_csv(\"vendas.csv\", sep=\";\", decimal=\",\")</code> resolve."),
-        concreto("O tradutor de formatos", "<p>Cada formato fala uma língua: CSV é texto com separadores, Excel é planilha com abas, JSON é árvore. O Pandas é o tradutor que transforma todos eles na mesma coisa: um DataFrame.</p>"),
+        texto('Os parâmetros que salvam um CSV brasileiro',
+              '<p>No <code>read_csv</code>: <code>sep</code> é o separador (padrão: vírgula); <code>decimal</code> '
+              'é o caractere decimal (a documentação sugere <code>","</code> para dados europeus, e o mesmo vale '
+              'para os brasileiros); <code>encoding</code> é a codificação; <code>parse_dates</code> diz quais '
+              'colunas viram data, e, se alguma data não puder ser convertida, <b>a coluna inteira volta como '
+              'texto</b>; <code>dayfirst=True</code> lê datas no formato DD/MM.</p>'
+              + '<p><code>read_json(..., lines=True)</code> lê <b>um objeto JSON por linha</b> (o formato JSONL). '
+              '<code>read_excel</code> depende de uma biblioteca externa conforme o formato (para '
+              '<code>.xlsx</code>, o <code>openpyxl</code>). E <code>to_csv</code> grava o índice por padrão; '
+              '<code>index=False</code> evita isso.</p>'
+              + '<p><i>Fontes: <a href="https://pandas.pydata.org/docs/user_guide/io.html#parsing-options" '
+              'target="_blank" rel="noopener">documentação do pandas, “IO tools”, “Parsing options”</a>, <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.read_json.html" target="_blank" '
+              'rel="noopener">read_json</a>, <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html" target="_blank" '
+              'rel="noopener">read_excel</a> e <a '
+              'href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_csv.html" target="_blank" '
+              'rel="noopener">DataFrame.to_csv</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do pandas'),
         nota("Os leitores", [
             ("<code>pd.read_csv(caminho, sep=\";\", decimal=\",\", encoding=\"latin-1\")</code>", "CSV", "Também lê direto de URL."),
             ("<code>parse_dates=[\"data\"]</code>", "datas", "Converte a coluna em datas na leitura."),

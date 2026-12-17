@@ -695,7 +695,25 @@ AULAS["Jupyter Notebook e Google Colab"] = aula(
         chute("Você rodou a célula 5 (que define <code>x = 10</code>), depois apagou essa célula. A célula 6 usa <code>x</code>. O que acontece ao rodá-la?", ["Dá erro: x não existe.", "Funciona: x ainda vale 10 na memória.", "x vale 0."], 1,
               ["O código sumiu da tela, mas a variável ainda vive no kernel.", "Isso! O kernel guarda o estado das células já executadas, mesmo apagadas. Por isso notebooks enganam.", "Variáveis não têm valor padrão."],
               "O teste de fogo: <b>Reiniciar e executar tudo</b>. Se quebrar, o notebook dependia de algo invisível."),
-        concreto("O caderno de laboratório", "<p>Um cientista anota o procedimento, o resultado e a interpretação, na ordem em que fez. O notebook faz o mesmo: célula de texto explicando, célula de código executando, saída logo abaixo.</p>"),
+        texto('Documento, células e kernel',
+              '<p>Um <b>notebook</b> guarda as entradas e as saídas de uma sessão, junto com texto explicativo: '
+              'mistura código, texto, fórmulas e resultados como gráficos. Por dentro, o arquivo '
+              '<code>.ipynb</code> é JSON, então dá para versionar e compartilhar. Há três tipos de célula: código, '
+              'Markdown e <i>raw</i>; <code>Shift-Enter</code> roda a célula e passa para a próxima. O código vai '
+              'para o <b>kernel</b>, um processo separado que executa tudo (o IPython, no caso do Python), e que '
+              'continua rodando mesmo se você fechar o navegador. <i>Kernel → Restart</i> reinicia o processo de '
+              'cálculo inteiro.</p>'
+              + '<p>O Colab é um serviço de Jupyter hospedado: não exige instalação e dá acesso gratuito a GPUs e '
+              'TPUs. Mas a própria página de perguntas frequentes avisa que os recursos <b>não são garantidos nem '
+              'ilimitados</b>, que os limites variam e que as máquinas virtuais são apagadas depois de um tempo '
+              'ociosas e têm duração máxima (até 12 horas no plano gratuito). Ao compartilhar o notebook, a máquina '
+              'com seus arquivos e bibliotecas não vai junto: inclua células que instalam e carregam o que ele '
+              'precisa.</p>'
+              + '<p><i>Fontes: <a href="https://jupyter-notebook.readthedocs.io/en/stable/notebook.html" '
+              'target="_blank" rel="noopener">Jupyter Notebook, “The Jupyter Notebook” (introdução, estrutura do '
+              'documento, fluxo básico)</a> e <a href="https://research.google.com/colaboratory/faq.html" '
+              'target="_blank" rel="noopener">Google Colab, “Frequently Asked Questions”</a> (em inglês).</i></p>',
+              rot='Teoria · documentação do Jupyter e do Colab'),
         nota("O que saber", [
             ("Célula de código / de texto (Markdown)", "tipos de célula", "Texto explica; código roda. Use as duas."),
             ("<code>Shift + Enter</code>", "executar", "Roda a célula e passa para a próxima."),
