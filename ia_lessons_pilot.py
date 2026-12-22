@@ -285,15 +285,64 @@ PILOT_LOGISTICA = {
             "explicacao": "A saída precisa ser uma probabilidade, e probabilidade mora entre 0 e 1.",
         },
         {
-            "tipo": "concreto",
-            "titulo": "Horas de estudo e aprovação",
-            "corpo": r"""<p>Anotamos 16 alunos: quantas horas cada um estudou e se passou na prova (1) ou não (0). Quem estudou pouco quase sempre reprovou; quem estudou muito quase sempre passou; no meio, há de tudo.</p>
-<p>Não queremos uma resposta seca para quem estudou 4 horas. Queremos algo como “<b>50% de chance</b>”. E para 8 horas, “<b>quase certo</b>”.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Curso Intensivo do Google',
+            "titulo": 'Da soma ponderada à probabilidade',
+            "corpo": ('<p>Muitos problemas pedem uma probabilidade como resposta, e a regressão logística é um modo muito '
+                'eficiente de calculá-la. Se um modelo de spam devolve 0,932, isso significa 93,2% de probabilidade '
+                'de o e-mail ser spam. Apesar do nome, ela é um modelo de <b>classificação</b>, como lembra a '
+                'documentação do scikit-learn.</p>'
+                + '<p><b>Etapa 1: a parte linear.</b> Igual à regressão linear, o modelo calcula z = b + w₁x₁ + w₂x₂ + '
+                '… O resultado pode ser qualquer número, de muito negativo a muito positivo, então ainda não serve '
+                'como probabilidade.</p>'
+                + '<p><b>Etapa 2: a sigmoide.</b> A função 1 / (1 + e<sup>−z</sup>) transforma z em um valor entre 0 e '
+                '1. “Sigmoide” quer dizer “em forma de S”. Alguns valores:</p><ul><li>z = −3 → 0,047</li><li>z = −1 → '
+                '0,269</li><li>z = 0 → 0,5</li><li>z = 1 → 0,731</li><li>z = 3 → 0,953</li><li>z = 5 → '
+                '0,993</li></ul><p>A saída se aproxima de 0 e de 1, mas nunca chega a eles. Perto de z = 0, uma '
+                'pequena mudança em z altera bastante a probabilidade; nas pontas, quase nada.</p>'
+                + '<p><b>O que z significa.</b> Invertendo a sigmoide, z = ln(p / (1 − p)), em que p é a probabilidade '
+                'prevista. Essa razão compara a chance de acontecer com a de não acontecer, e por isso z é chamado de '
+                '<b>log-odds</b> (logaritmo das chances). Aumentar um atributo em 1 soma o peso dele ao log-odds, e '
+                'não diretamente à probabilidade.</p>'
+                + '<p><i>Fontes: <a '
+                'href="https://developers.google.com/machine-learning/crash-course/logistic-regression/sigmoid-function?hl=pt-br" '
+                'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Regressão logística: '
+                'calcular uma probabilidade com a função sigmoide”</a> e <a '
+                'href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression" target="_blank" '
+                'rel="noopener">scikit-learn, “Logistic regression”</a>.</i></p>'),
         },
         {
-            "tipo": "crianca",
-            "corpo": r"""<p>Pense num <b>termômetro de certeza</b> que vai de 0 (“com certeza não”) a 1 (“com certeza sim”).</p>
-<p>Por mais que você estude, o termômetro nunca passa do 1. Por menos que estude, nunca fica abaixo de 0. No meio ele sobe rápido, e nas pontas vai ficando quase parado. O desenho desse termômetro é uma <b>curva em S</b>.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Curso Intensivo do Google',
+            "titulo": 'Como ela aprende e como decide',
+            "corpo": ('<p><b>O treino</b> segue o mesmo processo da regressão linear, com duas diferenças: a função de '
+                'perda é outra, e a regularização passa a ser fundamental.</p>'
+                + '<p><b>A perda logística</b> (<i>log loss</i>). O erro quadrático combina com um modelo em que a '
+                'saída muda a uma taxa constante, e a sigmoide não é assim. A perda logística usa o logaritmo da '
+                'probabilidade que o modelo deu à resposta certa. Se o rótulo é 1 e o modelo previu 0,9, a perda é '
+                '−ln(0,9) ≈ 0,11. Se previu 0,1, é −ln(0,1) ≈ 2,30. Errar com muita certeza custa caro.</p>'
+                + '<p><b>A regularização.</b> Como a sigmoide nunca chega a 0 nem a 1, o treino poderia continuar '
+                'empurrando a perda em direção a zero, principalmente com muitos atributos, e acabar em overfitting. '
+                'As saídas mais usadas são a regularização <b>L2</b> e a <b>parada antecipada</b>, que limita os '
+                'passos de treino. No scikit-learn, o <code>LogisticRegression</code> já regulariza por padrão.</p>'
+                + '<p><b>Da probabilidade à decisão.</b> Para separar spam de não spam, é preciso escolher um '
+                '<b>limiar</b>. Com limiar 0,5, um e-mail com 0,99 e outro com 0,51 são marcados como spam. Com 0,95, '
+                'só o primeiro é. O modelo não mudou: mudou a decisão.</p>'
+                + '<p><b>Por que 0,5 nem sempre serve.</b> Ele é uma má escolha quando um tipo de erro custa mais que o '
+                'outro ou quando uma classe é rara. Mandar um e-mail legítimo para o spam, por exemplo, pode ser pior '
+                'que deixar um spam passar. E quando a probabilidade é <i>igual</i> ao limiar? Cada biblioteca decide '
+                'de um jeito, então leia no enunciado do exercício o que o código deve fazer.</p>'
+                + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+                'href="https://www.youtube.com/watch?v=het9HFqo1TQ&t=2778s" target="_blank" rel="noopener">Stanford '
+                'CS229 (2018), aula 3, com Andrew Ng</a>, no canal Stanford Online, <b>de 46:18 a 1:05:57</b>: a '
+                'regressão logística.</p>'
+                + '<p><i>Fontes: <a '
+                'href="https://developers.google.com/machine-learning/crash-course/logistic-regression/loss-regularization?hl=pt-br" '
+                'target="_blank" rel="noopener">Google, “Regressão logística: perda e regularização”</a>, <a '
+                'href="https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=pt-br" '
+                'target="_blank" rel="noopener">“Limiares e a matriz de confusão”</a> e <a '
+                'href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression" target="_blank" '
+                'rel="noopener">scikit-learn, “Logistic regression”</a>.</i></p>'),
         },
         {
             "tipo": "video",

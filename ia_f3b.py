@@ -13,7 +13,39 @@ AULAS["Métricas: acurácia, precisão, recall, F1"] = aula(
         chute("Um detector de fraudes marcou 10 transações; 8 eram fraudes de verdade. Havia 40 fraudes no total. Qual o recall?", ["80%", "20%", "8%"], 1,
               ["80% é a <b>precisão</b>: dos alarmes, quantos eram reais.", "Isso! Das 40 fraudes reais, ele pegou 8: recall de 20%.", "8 é a contagem de acertos, não uma taxa."],
               "Precisão olha para os alarmes; recall olha para os casos reais."),
-        concreto("A rede de pesca", "<p>Uma rede fina pega quase todos os peixes (recall alto), mas também muito lixo (precisão baixa). Uma rede seletiva traz só peixe bom (precisão alta), mas deixa muitos escaparem (recall baixo). Você escolhe a rede conforme o que custa mais caro.</p>"),
+        texto('Quatro contagens, quatro perguntas',
+              '<p>Todo classificador de sim ou não tem quatro resultados possíveis. No filtro de spam, em que '
+              '“positivo” quer dizer spam:</p><ul><li><b>Verdadeiro positivo (VP):</b> era spam e foi marcado como '
+              'spam.</li><li><b>Falso positivo (FP):</b> era legítimo e foi parar no spam.</li><li><b>Falso '
+              'negativo (FN):</b> era spam e chegou à caixa de entrada.</li><li><b>Verdadeiro negativo (VN):</b> '
+              'era legítimo e chegou à caixa de entrada.</li></ul>'
+              + '<p><b>Cada métrica responde a uma pergunta:</b></p><ul><li><b>Acurácia:</b> de todos os e-mails, '
+              'quantos foram classificados corretamente? (VP + VN) / total</li><li><b>Precisão:</b> dos marcados '
+              'como spam, quantos eram spam mesmo? VP / (VP + FP)</li><li><b>Recall:</b> de todos os spams que '
+              'existiam, quantos foram encontrados? VP / (VP + FN)</li></ul><p>A diferença entre as duas últimas '
+              'está no denominador. A precisão olha para o que o modelo <i>marcou</i>; o recall, para o que '
+              '<i>existia</i>.</p>'
+              + '<p><b>Com números.</b> Um modelo teve 5 VP, 6 VN, 3 FP e 2 FN. A acurácia é 11/16 ≈ 0,69, a precisão '
+              'é 5/8 = 0,625 e o recall é 5/7 ≈ 0,714.</p>'
+              + '<p><b>Quando a acurácia engana.</b> Se a classe positiva aparece em 1% dos casos, um modelo que '
+              'sempre responde “negativo” tem 99% de acurácia e é inútil. O curso recomenda evitá-la com classes '
+              'desequilibradas. Priorize o <b>recall</b> quando deixar passar um caso custa mais, como na detecção '
+              'de doenças, e a <b>precisão</b> quando é muito importante que os alertas estejam certos.</p>'
+              + '<p><b>As duas costumam competir.</b> Aumentar o limiar tende a reduzir os falsos positivos e a '
+              'aumentar os falsos negativos. A precisão melhora e o recall piora; baixar o limiar faz o '
+              'contrário.</p>'
+              + '<p><b>F1: um número para as duas.</b> É a <b>média harmônica</b> de precisão e recall: 2 × precisão '
+              '× recall / (precisão + recall). Quando as duas estão distantes, ela fica perto da <i>pior</i>. Com '
+              'precisão 1,0 e recall 0,1, a média comum daria 0,55; o F1 dá 0,18.</p>'
+              + '<p><b>Divisão por zero.</b> Um modelo que nunca prevê positivo tem VP = 0 e FP = 0, e a precisão '
+              'vira 0/0, sem valor definido. É preciso decidir o que devolver nesse caso. O exercício pede 0.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Acurácia, recall, '
+              'precisão e métricas relacionadas”</a> e <a '
+              'href="https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=pt-br" '
+              'target="_blank" rel="noopener">“Limiares e a matriz de confusão”</a>.</i></p>',
+              rot='Teoria · Curso Intensivo do Google'),
         nota("As quatro contagens e as métricas", [
             ("VP, FP, VN, FN", "verdadeiros/falsos positivos e negativos", "VP: alarme certo. FP: alarme falso. FN: caso real que escapou."),
             (r"$\text{precisão} = \frac{VP}{VP + FP}$", "precisão", "Dos que eu marquei, quantos eram mesmo."),
@@ -68,7 +100,38 @@ AULAS["Matriz de confusão e curva ROC"] = aula(
         chute("Um modelo tem AUC de 0,5. O que isso significa?", ["É ótimo.", "É tão bom quanto jogar uma moeda.", "Acerta metade das fraudes."], 1,
               ["0,5 é o piso.", "Isso! AUC 0,5 é a diagonal: o modelo não separa as classes.", "AUC não é taxa de acerto."],
               "AUC 1 = separação perfeita; 0,5 = acaso."),
-        concreto("O detector de metais", "<p>Aumentando a sensibilidade, o detector apita para toda moeda (pega todos os metais, mas com muito alarme falso). Diminuindo, só apita para objetos grandes. A curva ROC desenha o detector em <b>todas</b> as sensibilidades.</p>"),
+        texto('De um limiar para todos os limiares',
+              '<p>A <b>matriz de confusão</b> organiza as quatro contagens numa tabela, para <i>um</i> limiar. '
+              'Antes de ler uma, confira a orientação. No scikit-learn, as linhas são a classe real e as colunas, a '
+              'prevista. O curso do Google faz o contrário, e a própria documentação avisa que outras referências '
+              'usam outra convenção.</p>'
+              + py('from sklearn.metrics import confusion_matrix\nreal     = [0, 0, 0, 1, 1, 1, 1, 1]\nprevisto = [0, 1, 0, 1, 0, 1, 0, 1]\nvn, fp, fn, vp = confusion_matrix(real, previsto).ravel().tolist()\nprint(vn, fp, fn, vp)   # 2 1 2 3')
+              + '<p><b>As duas taxas da curva:</b></p><ul><li><b>Taxa de verdadeiros positivos (TPR):</b> VP / (VP + '
+              'FN). É o recall.</li><li><b>Taxa de falsos positivos (FPR):</b> FP / (FP + VN). De todos os '
+              'negativos, quantos geraram alarme falso.</li></ul>'
+              + '<p><b>A curva ROC.</b> Para cada limiar, calcule as duas taxas e marque um ponto: FPR no eixo x, TPR '
+              'no eixo y. O canto (0, 1) é o ideal: encontra todos os positivos sem nenhum alarme falso. A diagonal '
+              'de (0, 0) a (1, 1) equivale a decidir no cara ou coroa. O nome “característica de operação do '
+              'receptor” vem dos radares da Segunda Guerra Mundial.</p>'
+              + '<p><b>A AUC</b> é a área sob essa curva e tem uma leitura simples: a probabilidade de o modelo dar '
+              'nota maior a um positivo sorteado do que a um negativo sorteado. Vale 1,0 no modelo perfeito e 0,5 '
+              'no palpite aleatório. Abaixo de 0,5, o modelo ordena ao contrário, e inverter as respostas já '
+              'melhora o resultado.</p>'
+              + '<p><b>Um exemplo com quatro notas.</b> Os negativos receberam 0,1 e 0,4; os positivos, 0,35 e 0,8. '
+              'São quatro pares possíveis. O positivo vence em três e perde em um (0,35 contra 0,4), então a AUC é '
+              '3/4 = 0,75. Repare que só a <b>ordem</b> das notas importa, não o valor delas.</p>'
+              + '<p><b>Dois cuidados:</b></p><ul><li>Com classes muito desequilibradas, a curva '
+              '<b>precisão-recall</b> pode comparar melhor os modelos.</li><li>A AUC ajuda a escolher o '
+              '<i>modelo</i>, não o limiar. Se alarmes falsos custam caro, escolha um ponto com FPR menor; se '
+              'deixar passar é pior, um ponto com TPR maior.</li></ul>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “ROC e AUC”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/model_evaluation.html#confusion-matrix" '
+              'target="_blank" rel="noopener">scikit-learn, “Confusion matrix”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/model_evaluation.html#roc-metrics" target="_blank" '
+              'rel="noopener">“Receiver operating characteristic (ROC)”</a>.</i></p>',
+              rot='Teoria · Curso Intensivo do Google e scikit-learn'),
         nota("Ler a matriz e a curva", [
             ("Linhas = real, colunas = previsto", "matriz", "A diagonal são os acertos; fora dela, os erros."),
             (r"$TPR = \frac{VP}{VP+FN}$", "taxa de verdadeiros positivos", "É o recall: eixo y da ROC."),
@@ -138,7 +201,44 @@ AULAS["Scikit-learn e pipelines"] = aula(
         chute("Você padronizou o conjunto inteiro antes de separar treino e teste. Qual o problema?", ["Nenhum.", "A média e o desvio usaram o teste: houve vazamento.", "O modelo fica lento."], 1,
               ["É um problema sutil e comum.", "Isso! Parâmetros do pré-processamento devem vir só do treino. Num pipeline isso acontece sozinho.", "Velocidade não muda."],
               "<code>fit</code> só no treino; <code>transform</code> no treino e no teste."),
-        concreto("A linha de montagem", "<p>Numa fábrica, cada peça passa pelas mesmas estações na mesma ordem. Ninguém pula uma estação, nem muda a ordem amanhã. O pipeline é a linha de montagem dos dados até a previsão.</p>"),
+        texto('Uma interface para tudo, e por que encadear',
+              '<p>VanderPlas destaca a <b>consistência</b> do scikit-learn: todos os objetos compartilham poucos '
+              'métodos. Quem aprende a usar um modelo sabe usar os outros. O roteiro tem cinco '
+              'passos:</p><ol><li>escolher a classe do modelo e importá-la;</li><li>definir os hiperparâmetros ao '
+              'criar o objeto;</li><li>organizar os dados em X (uma linha por exemplo, uma coluna por atributo) e '
+              'y;</li><li>chamar <code>fit()</code> para treinar;</li><li>aplicar a dados novos com '
+              '<code>predict()</code> ou <code>transform()</code>.</li></ol>'
+              + '<p><b>Dois papéis.</b> Um <b>preditor</b> devolve previsões com <code>predict</code>. Um '
+              '<b>transformador</b> devolve uma nova versão de X com <code>transform</code>. Nos dois, o '
+              '<code>fit</code> é a etapa que aprende com os dados, e o que foi aprendido fica guardado em '
+              'atributos terminados em “_”.</p>'
+              + '<p><b>A regra de ouro: nunca chame <code>fit</code> no teste.</b> A média usada para normalizar deve '
+              'ser a do treino, e a mesma transformação vale para o teste. A documentação mostra os dois jeitos de '
+              'errar:</p><ul><li><b>Esquecer de transformar o teste.</b> Num exemplo de regressão, o erro foi de '
+              '62,80. Com a transformação aplicada, caiu para 0,90.</li><li><b>Usar o teste no ajuste.</b> Com '
+              'dados totalmente aleatórios, o acerto esperado é 50%. Selecionando os atributos com <i>todos</i> os '
+              'dados antes de dividir, ele saiu 76%: um vazamento que parece um bom resultado.</li></ul>'
+              + '<p><b>O pipeline evita os dois.</b> Ele encadeia transformadores e um modelo final num objeto só. Ao '
+              'chamar <code>fit</code>, cada etapa aprende e passa o resultado adiante; ao chamar '
+              '<code>predict</code>, as mesmas etapas são apenas aplicadas.</p>'
+              + py('from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\npipe = make_pipeline(StandardScaler(), LogisticRegression())\npipe.fit(X_train, y_train)        # aprende média, desvio e pesos só no treino\nprint(pipe.score(X_test, y_test)) # aplica as mesmas etapas ao teste')
+              + '<p><b>Colunas de tipos diferentes.</b> O <code>ColumnTransformer</code> aplica uma transformação a '
+              'cada grupo de colunas, por exemplo padronizar as numéricas e usar one-hot nas categóricas. Atenção '
+              'ao padrão: colunas não citadas são <b>descartadas</b>. Para mantê-las, use '
+              '<code>remainder="passthrough"</code>.</p>'
+              + '<p><b>Salvar o modelo.</b> <code>joblib</code> e <code>pickle</code> guardam o pipeline inteiro, com '
+              'duas ressalvas: o ambiente que carrega precisa ser igual ao do treino, e carregar um arquivo desses '
+              'pode executar código arbitrário. Só abra arquivos de quem você confia.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.2, '
+              '“Introducing Scikit-Learn”</a>, <a href="https://scikit-learn.org/stable/common_pitfalls.html" '
+              'target="_blank" rel="noopener">scikit-learn, “Common pitfalls and recommended practices”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/compose.html" target="_blank" '
+              'rel="noopener">“Pipelines and composite estimators”</a> e <a '
+              'href="https://scikit-learn.org/stable/model_persistence.html" target="_blank" rel="noopener">“Model '
+              'persistence”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         nota("A interface do scikit-learn", [
             ("<code>fit(X, y)</code>", "aprender", "Transformadores aprendem parâmetros (média, categorias); modelos aprendem pesos."),
             ("<code>transform(X)</code>", "aplicar", "Usa o que foi aprendido no <code>fit</code>."),
@@ -217,7 +317,40 @@ AULAS["Ajuste de hiperparâmetros"] = aula(
         chute("Você quer testar 5 valores de 4 hiperparâmetros. Quantas combinações tem a busca em grade?", ["20", "625", "9"], 1,
               ["20 seria se você testasse cada um isoladamente.", "Isso! 5⁴ = 625, e com validação de 5 dobras são 3.125 treinos.", "Não."],
               "A grade explode rápido: daí a busca aleatória."),
-        concreto("Afinar o violão", "<p>As cordas (pesos) se ajustam tocando; mas a escolha do tipo de corda e da afinação base (hiperparâmetros) você faz antes, testando e ouvindo. Testar de forma organizada é melhor do que mexer em tudo ao mesmo tempo.</p>"),
+        texto('Procurar com método',
+              '<p><b>Hiperparâmetros</b> são os valores que o modelo não aprende no treino. No scikit-learn, você '
+              'os passa ao criar o objeto: <code>max_depth</code> numa árvore, <code>alpha</code> no Lasso. Para '
+              'ver todos os de um modelo, use <code>modelo.get_params()</code>. Em geral, poucos deles têm grande '
+              'impacto, e os outros podem ficar no padrão.</p>'
+              + '<p><b>Uma busca tem cinco peças:</b> um modelo, um espaço de valores possíveis, um método para '
+              'escolher candidatos, um esquema de validação cruzada e uma métrica.</p>'
+              + '<p><b>Busca em grade</b> (<code>GridSearchCV</code>). Testa <i>todas</i> as combinações. O custo se '
+              'multiplica: 3 valores de um hiperparâmetro × 3 de outro são 9 combinações, e com 5 partes na '
+              'validação cruzada são 45 treinos.</p>'
+              + py("from sklearn.model_selection import GridSearchCV\nfrom sklearn.tree import DecisionTreeClassifier\ngrade = {'max_depth': [2, 4, 6], 'min_samples_leaf': [1, 5, 10]}\nbusca = GridSearchCV(DecisionTreeClassifier(random_state=0), grade, cv=5)\nbusca.fit(X_train, y_train)\nprint(busca.best_params_, busca.best_score_)")
+              + '<p><b>Busca aleatória</b> (<code>RandomizedSearchCV</code>). Sorteia um número fixo de combinações, '
+              'definido em <code>n_iter</code>. A documentação aponta duas vantagens: você decide o orçamento sem '
+              'depender de quantos hiperparâmetros existem, e incluir um que não influencia o resultado não '
+              'desperdiça a busca. Para valores contínuos, informe uma distribuição, e não uma lista. A '
+              '<code>loguniform(1, 100)</code>, por exemplo, substitui [1, 10, 100].</p>'
+              + '<p><b>Busca por eliminação</b> (<i>successive halving</i>). Funciona como um torneio: todos os '
+              'candidatos começam com poucos dados, e só os melhores avançam para rodadas com mais. No '
+              'scikit-learn, ainda é experimental.</p>'
+              + '<p><b>Dentro de um pipeline</b>, o nome do hiperparâmetro leva o da etapa e dois sublinhados: '
+              '<code>clf__C</code> é o <code>C</code> da etapa <code>clf</code>. Assim, o pré-processamento é '
+              'refeito em cada rodada, sem vazamento.</p>'
+              + '<p><b>A nota da busca não é a nota final.</b> Escolher a melhor combinação é um jeito de “treinar” '
+              'os hiperparâmetros com aqueles dados. Por isso a documentação recomenda separar antes um conjunto '
+              'que a busca nunca veja e medir nele o desempenho. No exercício, vale o mesmo: compare os graus só '
+              'pelo erro de validação.</p>'
+              + '<p><i>Fontes: <a href="https://scikit-learn.org/stable/modules/grid_search.html" target="_blank" '
+              'rel="noopener">scikit-learn, “Tuning the hyper-parameters of an estimator”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/compose.html" target="_blank" '
+              'rel="noopener">“Pipelines and composite estimators”</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.03-hyperparameters-and-model-validation.html" '
+              'target="_blank" rel="noopener"><i>Python Data Science Handbook</i>, seção 5.3, “Validation in '
+              'Practice: Grid Search”</a>.</i></p>',
+              rot='Teoria · documentação do scikit-learn'),
         nota("Formas de buscar", [
             ("<code>GridSearchCV(modelo, grade, cv=5)</code>", "grade", "Testa todas as combinações."),
             ("<code>RandomizedSearchCV(modelo, distribuicoes, n_iter=50)</code>", "aleatória", "Sorteia combinações; acha bons valores com muito menos treinos."),
@@ -278,7 +411,32 @@ AULAS["KNN"] = aula(
         chute("Com k = 1, o KNN acerta 100% no treino. Por quê?", ["Porque é o melhor modelo.", "Porque o vizinho mais próximo de cada ponto de treino é ele mesmo.", "Por sorte."], 1,
               ["100% no treino é um alerta, não uma vitória.", "Isso! k = 1 decora os dados: é overfitting puro.", "Não há sorte nisso."],
               "k pequeno = fronteira nervosa (overfitting); k grande = fronteira lisa demais (underfitting)."),
-        concreto("O bairro novo", "<p>Para saber se um bairro é tranquilo, você pergunta aos 5 vizinhos mais próximos da casa. A maioria diz “tranquilo”? Provavelmente é. Isso é KNN com k = 5.</p>"),
+        texto('Prever consultando a memória',
+              '<p>O princípio dos métodos de vizinhos é encontrar os exemplos de treino mais próximos do ponto novo '
+              'e prever a partir deles. A documentação chama isso de aprendizado <b>baseado em instâncias</b>: o '
+              'KNN não constrói um modelo geral, apenas guarda os exemplos. Por não supor um formato para os dados, '
+              'costuma ir bem quando a fronteira entre as classes é muito irregular.</p>'
+              + '<p><b>A previsão tem três passos:</b></p><ol><li>medir a distância do ponto novo a cada exemplo, em '
+              'geral a euclidiana;</li><li>separar os k mais próximos;</li><li>na classificação, devolver a classe '
+              'mais frequente entre eles; na regressão, a média dos valores.</li></ol>'
+              + '<p><b>O papel de k.</b> Um k maior reduz o efeito do ruído, mas deixa as fronteiras menos nítidas. '
+              'Com k = 1, um único exemplo errado já decide a resposta. O melhor valor depende dos dados, então '
+              'teste com validação cruzada. Outra opção é dar mais peso aos vizinhos mais próximos, com '
+              '<code>weights="distance"</code>.</p>'
+              + '<p><b>A escala decide quem é vizinho.</b> Compare a pessoa A (30 anos, salário 5.000) com B (60 '
+              'anos, 5.010) e C (31 anos, 5.200). A distância de A até B é de cerca de 32, e até C, de 200. Para o '
+              'KNN, B é a mais parecida, embora tenha o dobro da idade, porque o salário domina a conta. Padronize '
+              'as colunas antes.</p>'
+              + py('from sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nknn = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))\nknn.fit(X_train, y_train)')
+              + '<p><b>O custo fica na previsão.</b> O jeito direto, chamado de <i>força bruta</i>, compara o ponto '
+              'com todos os exemplos. Funciona bem com poucos dados e fica inviável com muitos. Estruturas como a '
+              '<b>KD-tree</b> evitam parte das contas, mas perdem eficiência quando há muitas colunas (a '
+              'documentação cita cerca de 20). É um dos efeitos da <b>maldição da dimensionalidade</b>. No '
+              'exercício, você implementa a força bruta.</p>'
+              + '<p><i>Fonte: <a href="https://scikit-learn.org/stable/modules/neighbors.html" target="_blank" '
+              'rel="noopener">scikit-learn, “Nearest Neighbors” (introdução, “Nearest Neighbors Classification” e '
+              '“Nearest Neighbor Algorithms”)</a>.</i></p>',
+              rot='Teoria · documentação do scikit-learn'),
         nota("O algoritmo", [
             ("Distância euclidiana", "quem é vizinho", "Raiz da soma dos quadrados das diferenças."),
             ("k", "quantos vizinhos", "Ímpar evita empates na classificação binária."),
@@ -331,7 +489,39 @@ AULAS["Naive Bayes"] = aula(
         chute("A palavra “grátis” aparece em 30% dos spams e em 2% dos e-mails normais. Um e-mail tem “grátis”. Isso prova que é spam?", ["Sim.", "Não, mas aumenta muito a chance; depende também de quão comum é spam.", "Não muda nada."], 1,
               ["Uma pista não é prova.", "Isso! Bayes combina a pista com a frequência base (a priori) de spam.", "Muda bastante: a pista é 15 vezes mais comum no spam."],
               "Posterior ∝ verossimilhança × priori."),
-        concreto("O detetive com pistas", "<p>Pegada de bota: suspeita aumenta. Fio de cabelo ruivo: aumenta mais. O detetive multiplica as pistas como se fossem independentes, mesmo sabendo que não são inteiramente. Por isso o “ingênuo” no nome: a simplificação funciona surpreendentemente bem.</p>"),
+        texto('Inverter a pergunta com Bayes',
+              '<p>Queremos a probabilidade de uma classe dadas as características observadas: P(spam | palavras). '
+              'VanderPlas mostra que o teorema de Bayes a expressa em termos mais fáceis de medir: a frequência da '
+              'classe, <b>P(spam)</b>, e a probabilidade das palavras <i>dentro</i> da classe, <b>P(palavras | '
+              'spam)</b>. As duas saem de contagens no treino.</p>'
+              + '<p><b>Onde entra o “ingênuo”.</b> Calcular a probabilidade de uma combinação inteira de palavras '
+              'seria muito difícil. O modelo então supõe que, conhecida a classe, as palavras são '
+              '<b>independentes</b> entre si. Com isso, basta multiplicar: P(classe) × P(palavra 1 | classe) × '
+              'P(palavra 2 | classe) × … Vence a classe com o maior resultado. O denominador do teorema é igual '
+              'para todas as classes e pode ser ignorado.</p>'
+              + '<p><b>O problema do zero.</b> Se uma palavra nunca apareceu numa classe, sua probabilidade é 0, e o '
+              'produto inteiro vira 0, por mais fortes que sejam as outras pistas. A <b>suavização de Laplace</b> '
+              'soma 1 a cada contagem e o tamanho do vocabulário ao total. Numa classe com 8 palavras e vocabulário '
+              'de 12, uma palavra nunca vista fica com (0 + 1) / (8 + 12) = 0,05, e uma vista 3 vezes, com 4/20 = '
+              '0,20.</p>'
+              + '<p><b>Por que somar logaritmos.</b> Multiplicar muitos números pequenos ultrapassa o que o '
+              'computador consegue representar, e o resultado vira zero. O logaritmo transforma o produto em soma e '
+              'mantém a ordem: a classe com a maior soma é a mesma que teria o maior produto.</p>'
+              + py('import math\nprint(0.001 ** 120)            # 0.0: pequeno demais para o computador\nprint(120 * math.log(0.001))   # cerca de -828.9: sem problema')
+              + '<p><b>Quando usar.</b> Ele treina e prevê muito rápido, precisa de poucos dados e quase não tem '
+              'ajustes. Por isso VanderPlas o recomenda como <b>ponto de partida</b>: se for bem, ótimo; se não, '
+              'você tem uma referência para os modelos mais complexos. Uma ressalva do scikit-learn: ele classifica '
+              'bem, mas estima mal, então não leve a sério as probabilidades do <code>predict_proba</code>.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=lDwow4aOrtg&t=281s" target="_blank" rel="noopener">Stanford '
+              'CS229 (2018), aula 6, com Andrew Ng</a>, no canal Stanford Online, <b>de 4:41 a 17:31</b>: o '
+              'problema da probabilidade zero e a suavização de Laplace.</p>'
+              + '<p><i>Fontes: <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.05-naive-bayes.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.5, “In '
+              'Depth: Naive Bayes Classification”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/naive_bayes.html" target="_blank" '
+              'rel="noopener">scikit-learn, “Naive Bayes” (introdução e “Multinomial Naive Bayes”)</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         nota("A fórmula", [
             (r"$P(c \mid x) \propto P(c) \prod_i P(x_i \mid c)$", "Bayes ingênuo", "A classe mais provável dado o texto."),
             (r"$P(c)$", "priori", "Quão comum é a classe."),
@@ -408,7 +598,41 @@ AULAS["SVM"] = aula(
         chute("Na SVM, quais pontos definem a fronteira?", ["Todos os pontos.", "Só os mais próximos da fronteira (os vetores de suporte).", "Os mais distantes."], 1,
               ["Pontos longe da fronteira não mudam nada.", "Isso! Só os “encostados” na margem sustentam a fronteira, daí o nome.", "Os distantes são irrelevantes."],
               "Mover um ponto longe da margem não altera o modelo."),
-        concreto("A estrada mais larga", "<p>Entre duas cidades (as classes), você constrói a estrada mais larga possível sem derrubar nenhuma casa. As casas que encostam no acostamento são os vetores de suporte. Uma estrada larga tolera melhor imprevistos: generaliza melhor.</p>"),
+        texto('Margem, C e o truque do kernel',
+              '<p>Várias retas podem separar as mesmas duas classes. VanderPlas propõe desenhar em volta de cada '
+              'uma uma <b>margem</b>, que vai até o ponto mais próximo. A SVM escolhe a reta com a <b>maior '
+              'margem</b>.</p>'
+              + '<p><b>Vetores de suporte.</b> São os pontos que tocam a margem, e só eles definem a fronteira. Mover '
+              'ou acrescentar pontos longe dela, do lado certo, não muda nada. Por isso o modelo treinado é '
+              'compacto e lida bem com muitas colunas, até com mais colunas do que exemplos.</p>'
+              + '<p><b>Quando as classes se misturam.</b> Nenhuma reta separa tudo, e a margem precisa ser flexível. '
+              'O parâmetro <b>C</b> controla isso:</p><ul><li><b>C grande:</b> margem rígida; o modelo tenta '
+              'acertar todos os exemplos do treino.</li><li><b>C pequeno:</b> margem flexível; alguns pontos podem '
+              'ficar dentro dela, e a fronteira é mais simples.</li></ul><p>O padrão do scikit-learn é 1. Com muito '
+              'ruído, a recomendação é diminuir.</p>'
+              + '<p><b>Quando nenhuma reta serve.</b> No exemplo do livro, uma classe está no centro e a outra forma '
+              'um anel em volta. Cria-se uma terceira coluna, que é alta perto do centro e baixa longe dele. Nesse '
+              'espaço novo, um plano separa as classes. O exercício usa a mesma ideia com uma coluna só: criar um '
+              'atributo em que um corte simples resolva.</p>'
+              + '<p><b>O truque do kernel.</b> Escolher a coluna certa à mão é difícil. O kernel compara cada par de '
+              'pontos por uma medida de semelhança e obtém o efeito de muitas colunas novas <b>sem calculá-las</b>. '
+              'O mais usado é o <b>RBF</b>. Nele, o <code>gamma</code> define o alcance de cada exemplo: quanto '
+              'maior, mais perto os outros precisam estar para sofrer influência.</p>'
+              + py('from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nclf = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=1.0))\nclf.fit(X_train, y_train)')
+              + '<p><b>Cuidados.</b> A SVM é sensível à escala, por isso a padronização acima. C e gamma pedem '
+              'validação cruzada. O treino fica caro com muitos exemplos, porque o custo cresce pelo menos com o '
+              'quadrado da quantidade. E ela não produz probabilidades diretamente.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=lDwow4aOrtg&t=2607s" target="_blank" rel="noopener">Stanford '
+              'CS229 (2018), aula 6, com Andrew Ng</a>, no canal Stanford Online, <b>de 43:27 a 54:15</b>: '
+              'introdução às SVMs e à ideia de margem.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.07-support-vector-machines.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.7, '
+              '“In-Depth: Support Vector Machines”</a> e <a href="https://scikit-learn.org/stable/modules/svm.html" '
+              'target="_blank" rel="noopener">scikit-learn, “Support Vector Machines” (introdução, “Tips on '
+              'Practical Use” e “Parameters of the RBF Kernel”)</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         nota("As ideias", [
             ("Margem", "distância da fronteira aos pontos mais próximos", "A SVM maximiza essa distância."),
             ("C", "rigidez", "C alto: quase nenhum erro no treino, margem estreita. C baixo: margem larga, tolera erros."),
@@ -460,7 +684,38 @@ AULAS["DBSCAN e clusterização hierárquica"] = aula(
         chute("No DBSCAN, o que acontece com um ponto isolado, longe de todos?", ["Vira um grupo próprio.", "É marcado como ruído.", "Vai para o grupo mais próximo."], 1,
               ["Grupos precisam de densidade mínima.", "Isso! O DBSCAN rotula como −1 quem não está numa região densa.", "Esse é o comportamento do K-Means."],
               "Ruído também é resposta: às vezes, é a anomalia que você procura."),
-        concreto("Ilhas no mapa", "<p>Olhando um mapa noturno de luzes, você vê cidades (regiões densas de luz), estradas ligando bairros e casas isoladas no campo. O DBSCAN encontra as cidades pela densidade, seja qual for o formato, e deixa as casas isoladas de fora.</p>"),
+        texto('Grupos por densidade e grupos dentro de grupos',
+              '<p><b>DBSCAN.</b> Ele vê os grupos como áreas de <b>alta densidade</b> separadas por áreas de baixa '
+              'densidade. Por isso encontra grupos de qualquer formato, enquanto o K-Means supõe grupos convexos. '
+              'Dois parâmetros definem o que é “denso”: o raio da vizinhança, <code>eps</code>, e o número mínimo '
+              'de pontos dentro dele, <code>min_samples</code>.</p>'
+              + '<p><b>Cada ponto recebe um de três papéis:</b></p><ul><li><b>Núcleo:</b> tem pelo menos '
+              '<code>min_samples</code> pontos a até <code>eps</code> de distância. O próprio ponto entra na '
+              'contagem.</li><li><b>Borda:</b> não é núcleo, mas está perto de um. Fica na margem do '
+              'grupo.</li><li><b>Ruído:</b> não é núcleo nem está perto de um. Recebe o rótulo −1.</li></ul><p>Um '
+              'grupo se forma a partir de um núcleo: juntam-se os núcleos vizinhos dele, depois os vizinhos desses, '
+              'e assim por diante. O número de grupos é um resultado, não uma escolha sua.</p>'
+              + '<p><b>Como ajustar.</b> O <code>eps</code> é o mais delicado, e o valor padrão raramente serve. '
+              'Pequeno demais, quase tudo vira ruído; grande demais, os grupos se fundem até sobrar um só. O '
+              '<code>min_samples</code> controla a tolerância ao ruído: aumente-o em dados grandes e ruidosos.</p>'
+              + py('from sklearn.cluster import DBSCAN\nrotulos = DBSCAN(eps=0.3, min_samples=5).fit_predict(X)\nprint(set(rotulos))              # -1 é ruído\nprint((rotulos == -1).sum())     # quantos pontos ficaram de fora')
+              + '<p><b>Clusterização hierárquica.</b> Na versão aglomerativa, cada ponto começa como um grupo, e os '
+              'mais próximos vão sendo fundidos até restar um só. O resultado é uma árvore, o <b>dendrograma</b>: '
+              'as folhas são os pontos, e a raiz reúne todos. Cortar a árvore em alturas diferentes dá mais ou '
+              'menos grupos.</p>'
+              + '<p><b>O que é “próximo” entre dois grupos?</b> Depende da ligação '
+              '(<i>linkage</i>):</p><ul><li><b>ward:</b> funde o par que menos aumenta a variância interna; gera '
+              'grupos de tamanho mais regular;</li><li><b>complete:</b> usa a maior distância entre pontos dos dois '
+              'grupos;</li><li><b>average:</b> usa a distância média;</li><li><b>single:</b> usa a menor distância; '
+              'acompanha formatos irregulares, mas sofre com ruído.</li></ul><p>O dendrograma ajuda mais com poucos '
+              'dados, e o método fica caro com muitos.</p>'
+              + '<p><i>Fontes: <a href="https://scikit-learn.org/stable/modules/clustering.html#dbscan" '
+              'target="_blank" rel="noopener">scikit-learn, “DBSCAN”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/clustering.html#hierarchical-clustering" '
+              'target="_blank" rel="noopener">“Hierarchical clustering”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html" target="_blank" '
+              'rel="noopener">referência da classe DBSCAN</a>.</i></p>',
+              rot='Teoria · documentação do scikit-learn'),
         nota("Os parâmetros", [
             ("<code>eps</code>", "raio da vizinhança", "Distância para considerar dois pontos vizinhos."),
             ("<code>min_samples</code>", "densidade mínima", "Quantos vizinhos um ponto precisa para ser “núcleo”."),
@@ -520,7 +775,42 @@ AULAS["Regularização Lasso e Ridge"] = aula(
         chute("Aumentando muito o alpha do Lasso, o que acontece com os pesos?", ["Crescem.", "Vão a zero, um por um.", "Não mudam."], 1,
               ["A multa empurra os pesos para baixo.", "Isso! A penalidade L1 zera os pesos menos úteis primeiro, até zerar todos.", "Mudam bastante."],
               "Lasso faz seleção de atributos automaticamente."),
-        concreto("O orçamento apertado", "<p>Sem limite de gastos, você compra tudo que parece útil. Com um orçamento, precisa escolher: o Ridge dá um pouco para todos, o Lasso corta itens inteiros e fica com os essenciais. A multa por peso é o orçamento do modelo.</p>"),
+        texto('Pagar pela complexidade',
+              '<p>VanderPlas mostra o problema com um modelo flexível demais: uma regressão com 30 atributos '
+              'derivados de uma única coluna. Os pesos vizinhos ficam enormes e se cancelam, e a curva vai a '
+              'valores extremos entre os pontos de treino. A saída é <b>penalizar</b> pesos grandes, o que se chama '
+              '<b>regularização</b>.</p>'
+              + '<p><b>Duas penalidades, somadas ao erro do modelo:</b></p><ul><li><b>Ridge (L2):</b> alpha × a soma '
+              'dos <i>quadrados</i> dos pesos.</li><li><b>Lasso (L1):</b> alpha × a soma dos <i>valores '
+              'absolutos</i> dos pesos.</li></ul><p>Com pesos 3, −2 e 0,1, a soma da L2 é 9 + 4 + 0,01 = 13,01, e a '
+              'da L1 é 3 + 2 + 0,1 = 5,1.</p>'
+              + '<p><b>Por que só o Lasso zera.</b> Olhe o peso 0,1 do exemplo. Zerá-lo economiza apenas 0,01 na L2, '
+              'quase nada, mas 0,1 na L1. Para a L2, compensa reduzir os pesos grandes; para a L1, também vale a '
+              'pena eliminar os pequenos. Por isso o Ridge <b>encolhe</b> todos, e o Lasso leva alguns a '
+              '<b>exatamente zero</b>, o que funciona como uma seleção de atributos.</p>'
+              + '<p><b>O papel do alpha</b> (o λ das fórmulas):</p><ul><li><b>zero:</b> volta a regressão linear '
+              'comum, com o maior risco de overfitting;</li><li><b>muito grande:</b> os pesos são empurrados para '
+              'zero, e o modelo deixa de aprender.</li></ul><p>O valor ideal depende dos dados e deve ser escolhido '
+              'com validação cruzada. E não compare o alpha do <code>Ridge</code> com o do <code>Lasso</code>: no '
+              'scikit-learn, as duas fórmulas usam escalas diferentes.</p>'
+              + py('from sklearn.linear_model import Lasso, Ridge\nprint(Ridge(alpha=1.0).fit(X, y).coef_)   # todos menores\nprint(Lasso(alpha=0.1).fit(X, y).coef_)   # alguns podem ser exatamente 0')
+              + '<p><b>Padronize antes.</b> A penalidade olha para o tamanho do peso, e o tamanho depende da unidade. '
+              'Uma distância em metros precisa de um peso bem menor que a mesma distância em quilômetros, então '
+              'seria menos penalizada.</p><p><b>O ganho.</b> O Ridge aceita um pouco de viés e, em troca, fica mais '
+              'estável quando há atributos correlacionados. Com um alpha bem escolhido, o erro em dados novos '
+              'diminui. No exercício, você verá os pesos encolherem conforme λ cresce.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.06-linear-regression.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.6, '
+              '“Regularization”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression-and-classification" '
+              'target="_blank" rel="noopener">scikit-learn, “Ridge regression”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/linear_model.html#lasso" target="_blank" '
+              'rel="noopener">“Lasso”</a> e <a '
+              'href="https://developers.google.com/machine-learning/crash-course/overfitting/regularization?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Regularização '
+              'L2”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         nota("As penalidades", [
             (r"$\text{MSE} + \lambda \sum w_j^2$", "Ridge (L2)", "Encolhe todos os pesos, raramente a zero."),
             (r"$\text{MSE} + \lambda \sum |w_j|$", "Lasso (L1)", "Zera pesos: seleciona atributos."),
@@ -576,7 +866,36 @@ AULAS["Detecção de anomalias"] = aula(
         chute("Por que o Isolation Forest acha anomalias com cortes aleatórios?", ["Porque anomalias são isoladas com poucos cortes.", "Porque ele sabe quais são as anomalias.", "Por sorte."], 0,
               ["Isso! Pontos diferentes ficam sozinhos depressa; pontos normais, no meio da multidão, exigem muitos cortes.", "Ele não usa rótulos.", "Os cortes são aleatórios, mas a conclusão não é."],
               "Pontuação de anomalia = quão rápido o ponto foi isolado."),
-        concreto("Achar a pessoa de casaco no verão", "<p>Numa praia lotada, você acha a única pessoa de casaco com uma ou duas perguntas (“de casaco?”). Para separar uma pessoa comum das outras, precisaria de muitas. O Isolation Forest mede isso: quanto menos perguntas para isolar, mais estranho.</p>"),
+        texto('Aprender o normal para achar o estranho',
+              '<p>O scikit-learn separa dois problemas parecidos:</p><ul><li><b>Detecção de outliers:</b> os dados '
+              'de treino já contêm anomalias. O método procura onde os dados se concentram e ignora os '
+              'desvios.</li><li><b>Detecção de novidades:</b> o treino é limpo, e a pergunta é se um dado '
+              '<i>novo</i> foge do padrão.</li></ul>'
+              + '<p><b>O z-score comum.</b> Ele mede a quantos desvios padrão um valor está da média. O manual de '
+              'estatística do NIST avisa que isso engana em amostras pequenas: o maior z possível é (n − 1) / √n. '
+              'Com 6 valores, o limite é 2,04, então a regra “z maior que 3” nunca dispararia, por mais absurdo que '
+              'fosse o valor. A causa é que o próprio outlier puxa a média e aumenta o desvio padrão.</p>'
+              + '<p><b>O z-score robusto</b> troca as duas peças. No lugar da média, a <b>mediana</b>; no lugar do '
+              'desvio padrão, o <b>MAD</b>, a mediana das distâncias até a mediana. Nenhuma das duas se abala com '
+              'um valor extremo. O NIST cita a recomendação de marcar como possível outlier o que passar de '
+              '<b>3,5</b> em valor absoluto.</p>'
+              + '<p><b>Um exemplo.</b> Em 9, 10, 10, 11, 12 e 100, a mediana é 10,5 e o MAD é 1. O z comum do 100 é '
+              '2,04; o robusto passa de 60. O manual escreve a fórmula com 0,6745 multiplicando, e o exercício, com '
+              '1,4826 dividindo. É a mesma conta, porque 1 / 1,4826 ≈ 0,6745.</p>'
+              + '<p><b>Isolation Forest, para muitas colunas.</b> O método sorteia um atributo e um ponto de corte, '
+              'várias vezes, até isolar cada exemplo. Os anômalos ficam sozinhos em <b>poucos cortes</b>. Uma '
+              'floresta dessas árvores aleatórias tira a média do número de cortes, e caminhos curtos indicam '
+              'anomalia.</p>'
+              + py('from sklearn.ensemble import IsolationForest\nX = [[-1, -1], [-2, -1], [-3, -2], [0, 0], [-20, 50], [3, 5]]\nmodelo = IsolationForest(random_state=0).fit(X)\nprint(modelo.predict(X))         # 1 = normal, -1 = anomalia\nprint(modelo.score_samples(X))   # quanto menor, mais anômalo')
+              + '<p><b>O limiar é uma decisão.</b> O modelo dá uma pontuação, e o <code>contamination</code> define a '
+              'partir de onde ela vira alerta. Um limiar sensível gera mais alarmes falsos; um rígido deixa passar '
+              'mais casos. Use também um gráfico, como o NIST sugere: vários outliers juntos podem <b>mascarar</b> '
+              'uns aos outros.</p>'
+              + '<p><i>Fontes: <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm" '
+              'target="_blank" rel="noopener">NIST/SEMATECH, <i>e-Handbook of Statistical Methods</i>, “Detection '
+              'of Outliers”</a> e <a href="https://scikit-learn.org/stable/modules/outlier_detection.html" '
+              'target="_blank" rel="noopener">scikit-learn, “Novelty and Outlier Detection”</a>.</i></p>',
+              rot='Teoria · NIST e scikit-learn'),
         nota("Abordagens", [
             ("z-score robusto", "mediana e MAD", "Desvio em relação à mediana; resiste aos próprios extremos."),
             ("Isolation Forest", "isolamento", "Árvores com cortes aleatórios; profundidade média baixa = anomalia."),
