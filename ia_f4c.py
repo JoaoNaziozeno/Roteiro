@@ -13,7 +13,43 @@ AULAS["Batch normalization"] = aula(
         chute("Na avaliação, o BatchNorm usa a média de qual conjunto?", ["Do lote atual.", "Uma média acumulada durante o treino.", "Do conjunto de teste inteiro."], 1,
               ["Com um exemplo só, a média do lote não faz sentido.", "Isso! No treino ele guarda médias móveis, usadas no <code>eval()</code>.", "Isso vazaria informação do teste."],
               "Mais um motivo para nunca esquecer o <code>model.eval()</code>."),
-        concreto("A régua de cada turma", "<p>Cada professor corrige com um rigor diferente. Para comparar alunos de turmas diferentes, você padroniza as notas dentro de cada turma. O BatchNorm faz isso com as ativações de cada lote, e depois deixa a rede reajustar a escala se quiser (γ e β).</p>"),
+        texto('O que se padroniza, onde e quando',
+              '<p><b>O que some.</b> O livro dá um exemplo: num lote com os valores 2, 4, 6 e 8, a média é 5, e a '
+              'versão padronizada é −1,34, −0,45, 0,45 e 1,34. Os lotes 20, 40, 60, 80 e 102, 104, 106, 108 dão '
+              '<b>os mesmos quatro números</b>. A escala e o deslocamento desaparecem, e fica só a posição de cada '
+              'valor em relação aos outros.</p>'
+              + '<p><b>Por que ajuda.</b> Se um valor quase não varia dentro do lote, dividir pelo desvio pequeno o '
+              'amplia, e o gradiente cresce junto. Sinais que estavam sumindo voltam a ter tamanho útil.</p>'
+              + '<p>A explicação completa ainda é debatida. O artigo original falava em estabilizar as entradas de '
+              'cada camada. Um estudo de 2018 concluiu que isso tem pouco a ver com o ganho. Para os autores, o '
+              'efeito principal é deixar a superfície da perda mais suave, com gradientes mais previsíveis.</p>'
+              + '<p><b>Para que γ e β.</b> Média 0 e desvio 1 nem sempre são o melhor para a camada seguinte. Eles '
+              'começam em 1 e 0, sem mudar nada, e o treino os ajusta. A rede pode até desfazer a normalização, se '
+              'isso for bom.</p>'
+              + '<p><b>Onde colocar.</b> Na versão original, entre a conta da camada e a ativação: linear ou '
+              'convolução, depois BatchNorm, depois ReLU. Numa convolução, a estatística é <b>por canal</b>. Com '
+              '128 imagens e mapas de 28 × 28, cada média usa 100.352 valores e fica bem estável. Numa camada densa '
+              'seriam só 128.</p>'
+              + '<p><b>Treino e avaliação.</b> Na previsão, o resultado de uma foto não pode depender das outras do '
+              'lote. Por isso a camada guarda uma média móvel durante o treino. Aqui, a média verdadeira é 10, e a '
+              'atualização usa 10% do lote novo, o padrão do PyTorch:</p>'
+              + py('media = 0.0\nfor lote in range(1, 51):\n    media = 0.9 * media + 0.1 * 10\n    if lote in (1, 10, 50):\n        print(lote, round(media, 2))\n# 1 1.0 | 10 6.51 | 50 9.95')
+              + '<p>Depois de poucos lotes, a média guardada ainda está errada. É um motivo para a validação sair '
+              'ruim no começo, mesmo com a perda de treino caindo.</p>'
+              + '<p><b>E a LayerNorm?</b> É a mesma conta em outra direção: em vez de uma característica ao longo dos '
+              'exemplos, um exemplo ao longo das características. Ela não depende do lote e funciona igual no '
+              'treino e na avaliação. No exercício, que é de BatchNorm, a direção é <code>axis=0</code>.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=wEoyxE0GP2M&t=2856s" target="_blank" rel="noopener">Stanford '
+              'CS231n (2017), aula 6</a>, no canal Stanford University School of Engineering, <b>de 47:36 a '
+              '56:11</b>: batch normalization em detalhe e o comportamento no teste.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_convolutional-modern/batch-norm.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “Normalization Layers”</a>, <a '
+              'href="https://arxiv.org/abs/1805.11604" target="_blank" rel="noopener">Santurkar et al. (2018), '
+              '<i>How Does Batch Normalization Help Optimization?</i> (resumo)</a> e <a '
+              'href="https://pytorch.org/docs/stable/generated/torch.nn.BatchNorm2d.html" target="_blank" '
+              'rel="noopener">Documentação do PyTorch, “BatchNorm2d”</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning'),
         nota("As fórmulas", [
             (r"$\hat x = \frac{x - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}$", "padronizar", "Média e variância do lote, por canal."),
             (r"$y = \gamma \hat x + \beta$", "reescalar", "γ e β são aprendidos."),
@@ -54,7 +90,7 @@ print(Y.mean(axis=0).round(6), Y.std(axis=0).round(3))
     ],
     ["BatchNorm padroniza ativações por lote e reajusta com γ e β.", "Na avaliação, usa médias acumuladas.", "Transformers usam LayerNorm."],
     "Learning rate schedulers.",
-    livro=("D2L:chapter_convolutional-modern/batch-norm", "Seção 8.5, “Batch Normalization”", "Como o livro explica o comportamento diferente no treino e na previsão?"))
+    livro=("D2L:chapter_convolutional-modern/batch-norm", "Seção 7.3, “Normalization Layers”, parte “Batch Normalization”", "Como o livro explica o comportamento diferente no treino e na previsão?"))
 
 AULAS["Learning rate schedulers"] = aula(
     20,
@@ -65,7 +101,39 @@ AULAS["Learning rate schedulers"] = aula(
         chute("Por que treinos de Transformers começam com a taxa de aprendizado subindo de zero (warmup)?", ["Por tradição.", "Porque no início os gradientes são instáveis e passos grandes podem desestabilizar tudo.", "Para economizar GPU."], 1,
               ["Há uma razão prática.", "Isso! O aquecimento evita estragos nos primeiros passos, quando as estatísticas do Adam ainda são ruins.", "Não economiza."],
               "Padrão moderno: aquecimento linear e depois decaimento em cosseno."),
-        concreto("Estacionar o carro", "<p>Você chega rápido à vaga e, perto dela, vai devagar para não bater. Ninguém estaciona a 60 km/h. A taxa de aprendizado deve diminuir conforme você se aproxima do mínimo.</p>"),
+        texto('Um orçamento de passos para gastar',
+              '<p>Com lotes sorteados, o gradiente tem ruído. Se a taxa fica constante, o modelo chega perto do '
+              'mínimo e passa a <b>balançar em volta dele</b>. Quanto maior a taxa, maior o balanço. Por isso ela '
+              'precisa cair no fim.</p>'
+              + '<p>Mas cair cedo demais também é ruim. O livro sugere olhar a <b>soma das taxas</b>, que funciona '
+              'como um orçamento: é o quanto o modelo ainda consegue andar. Compare três agendamentos com 1.000 '
+              'passos e o mesmo pico:</p>'
+              + py('pico, T = 1e-3, 1000\nconstante = [pico for t in range(T)]\ndegraus = [pico * 0.1 ** (t // 300) for t in range(T)]\nexponencial = [pico * 0.98 ** t for t in range(T)]\nfor taxas in (constante, degraus, exponencial):\n    print(round(sum(taxas), 2))  # 1.0, 0.33 e 0.05')
+              + '<p>A exponencial gasta só 5% do orçamento da constante. No fim ela já não se move, e o erro que '
+              'restou fica congelado. O cosseno fica com cerca de metade. Use isso para conferir o exercício: '
+              '<code>sum(taxa(t) for t in range(1000))</code> deve dar perto de 0,5.</p>'
+              + '<p><b>Por que aquecer.</b> No primeiro passo, o Adam move cada peso em cerca do valor da taxa, com '
+              'base num único lote. No experimento do livro, os pesos iniciais têm tamanho típico de 0,045, e a '
+              'taxa é 0,03. O primeiro passo muda cada um em 67% e estraga a inicialização. Subir a taxa em 20 '
+              'passos limita essa mudança a uns 10% e salva o treino. O livro indica um aquecimento de 1% a 5% do '
+              'total de passos.</p>'
+              + '<p><b>O limite do cosseno.</b> É preciso saber o total de passos antes de começar. Uma alternativa é '
+              'aquecer, manter a taxa constante e só cair no final. Assim dá para prolongar o treino sem refazer o '
+              'plano.</p>'
+              + '<p><b>Cuidado ao comparar.</b> No teste do livro, o cosseno estava na frente em 75% do treino e '
+              'terminou atrás da alternativa. Só compare agendamentos depois que a taxa caiu.</p>'
+              + '<p><b>No PyTorch,</b> chame <code>optimizer.step()</code> e depois <code>scheduler.step()</code>. Na '
+              'ordem inversa, o primeiro valor do agendamento é pulado. E a unidade importa: um agendamento pensado '
+              'em lotes, chamado uma vez por época, quase não sai do lugar.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=_JB0AO7QxSA&t=2697s" target="_blank" rel="noopener">Stanford '
+              'CS231n (2017), aula 7</a>, no canal Stanford University School of Engineering, <b>de 44:57 a '
+              '47:15</b>: agendamento da taxa de aprendizado.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_optimization/lr-scheduler.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “Schedules”</a> e <a '
+              'href="https://pytorch.org/docs/stable/optim.html" target="_blank" rel="noopener">Documentação do '
+              'PyTorch, “How to adjust learning rate”</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning e PyTorch'),
         nota("Agendamentos comuns", [
             ("StepLR", "degraus", "Divide a taxa por 10 a cada N épocas."),
             ("Cosseno", "curva suave", "Desce de forma suave até perto de zero."),
@@ -104,7 +172,7 @@ print(taxa(0), taxa(50), taxa(100), taxa(550), taxa(1000))
     ],
     ["Agendar a taxa: passos largos no início, finos no fim.", "Aquecimento + cosseno é o padrão moderno.", "Ajuste uma coisa por vez."],
     "Data augmentation.",
-    livro=("D2L:chapter_optimization/lr-scheduler", "Seção 12.11, “Learning Rate Scheduling”", "Que efeito do aquecimento o livro demonstra?"))
+    livro=("D2L:chapter_optimization/lr-scheduler", "Seção 9.7, “Schedules”", "Que efeito do aquecimento o livro demonstra?"))
 
 AULAS["Data augmentation"] = aula(
     20,
@@ -115,7 +183,39 @@ AULAS["Data augmentation"] = aula(
         chute("Num reconhecedor de dígitos, espelhar horizontalmente é uma boa aumentação?", ["Sim, sempre.", "Não: um 2 espelhado não é um 2 (e um 6 girado vira 9).", "Só para o número 8."], 1,
               ["Depende do problema.", "Isso! Toda aumentação precisa preservar o rótulo.", "Mesmo o 8 só funciona por coincidência."],
               "Pergunta-chave: depois da transformação, o rótulo continua certo?"),
-        concreto("Reconhecer um amigo", "<p>Você reconhece um amigo de lado, de óculos, no escuro ou de longe porque já o viu em muitas situações. Mostrar ao modelo a mesma imagem em várias situações faz o mesmo.</p>"),
+        texto('Ensinar o que não importa',
+              '<p>Cada transformação é uma informação que <b>você</b> dá ao modelo. Espelhar diz “o lado não '
+              'importa”. Recortar em posições variadas diz “o lugar do objeto não importa”. Mudar o brilho diz “a '
+              'luz não importa”. Se a frase for falsa no seu problema, a transformação atrapalha.</p>'
+              + '<p><b>O sorteio acontece na hora.</b> Nada novo é gravado em disco. A cada época, a mesma foto passa '
+              'por um sorteio e sai diferente. O número de fotos continua igual, e as versões são parecidas entre '
+              'si, então aumentar não vale tanto quanto coletar fotos novas.</p>'
+              + py('import torch\nfrom torchvision.transforms import v2\n\nfinal = [v2.ToDtype(torch.float32, scale=True),   # 0 a 255 vira 0 a 1\n         v2.Normalize(mean=[0.5] * 3, std=[0.5] * 3)]\ntreino = v2.Compose([v2.RandomCrop(32, padding=4),\n                     v2.RandomHorizontalFlip(p=0.5), *final])\nteste = v2.Compose(final)                         # sem sorteio\nimg = torch.randint(0, 256, (3, 32, 32), dtype=torch.uint8)\nprint(treino(img).shape, teste(img).shape)        # as duas [3, 32, 32]')
+              + '<p>Repare nas duas listas. A conversão e a normalização entram nas duas, porque são preparo. O que '
+              'tem sorteio fica só no treino, para que a avaliação dê sempre o mesmo resultado.</p>'
+              + '<p><b>O nome não garante a conta.</b> O livro mostra que “brilho” no torchvision <b>multiplica</b> a '
+              'imagem por um fator, e no TensorFlow <b>soma</b> um valor. O exercício usa a soma. Ao somar, recorte '
+              'entre 0 e 1. Sem isso, surgem valores que nenhuma foto real tem.</p>'
+              + '<p><b>O rótulo acompanha.</b> Em classificação, a foto espelhada mantém a classe. Em detecção, a '
+              'caixa também precisa ser espelhada, e em segmentação, a máscara. As transformações v2 do torchvision '
+              'aceitam caixas e máscaras junto com a imagem. Esquecer isso não dá erro: a rede apenas aprende '
+              'pior.</p>'
+              + '<p><b>Quando o rótulo muda de propósito.</b> No <b>mixup</b>, duas imagens são misturadas, e os '
+              'rótulos também: 70% de gato com 30% de cachorro recebe o rótulo 0,7 e 0,3. Os autores relatam melhor '
+              'generalização em vários conjuntos de dados.</p>'
+              + '<p><b>Antes de treinar,</b> mostre na tela algumas imagens já transformadas. Se você não reconhece o '
+              'objeto, a transformação está forte demais.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=_JB0AO7QxSA&t=3826s" target="_blank" rel="noopener">Stanford '
+              'CS231n (2017), aula 7</a>, no canal Stanford University School of Engineering, <b>de 1:03:46 a '
+              '1:06:53</b>: data augmentation como regularização.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_computer-vision/image-augmentation.html" '
+              'target="_blank" rel="noopener"><i>Dive into Deep Learning</i>, “Image Augmentation”</a>, <a '
+              'href="https://pytorch.org/vision/stable/transforms.html" target="_blank" rel="noopener">Documentação '
+              'do Torchvision, “Transforming images, videos, boxes and more”</a> e <a '
+              'href="https://arxiv.org/abs/1710.09412" target="_blank" rel="noopener">Zhang et al. (2017), '
+              '<i>mixup</i> (resumo)</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning e Torchvision'),
         nota("Aumentações comuns", [
             ("Imagens", "geometria e cor", "Espelhar, girar, recortar, brilho, contraste, ruído."),
             ("Texto", "reformulações", "Sinônimos, tradução de ida e volta, paráfrases geradas por LLM."),
@@ -155,7 +255,7 @@ print(espelhar(img), girar90(img), brilho(img, 0.3), sep="\\n")
     ],
     ["Aumentação cria variações que preservam o rótulo.", "Só no treino.", "Escolha transformações que fazem sentido no problema."],
     "Early stopping e checkpoints.",
-    livro=("D2L:chapter_computer-vision/image-augmentation", "Seção 14.1, “Image Augmentation”", "Que aumentações o livro aplica no CIFAR-10?"))
+    livro=("D2L:chapter_computer-vision/image-augmentation", "Seção 20.1, “Image Augmentation”", "Que aumentações o livro aplica no CIFAR-10?"))
 
 AULAS["Early stopping e checkpoints"] = aula(
     20,
@@ -166,7 +266,40 @@ AULAS["Early stopping e checkpoints"] = aula(
         chute("Paciência = 3. A perda de validação nas épocas foi 0,50; 0,42; 0,40; 0,41; 0,43; 0,44. Em que época o treino para e qual modelo fica?", ["Para na 6, fica o da 6.", "Para na 6, fica o da 3 (0,40).", "Para na 4."], 1,
               ["O último não é o melhor.", "Isso! Três épocas sem melhorar depois da 3: para e recarrega o melhor.", "Na 4 só uma época não melhorou."],
               "Pare depois de “paciência” épocas sem melhora e use o melhor checkpoint."),
-        concreto("O ponto do bolo", "<p>Você confere o bolo com um palito de tempos em tempos. Quando ele começa a passar do ponto, você não deixa no forno “para ver”: tira e fica com a melhor versão que teve.</p>"),
+        texto('Parar antes de a rede decorar os erros',
+              '<p><b>Por que funciona.</b> A rede aprende primeiro os padrões que se repetem e só depois decora as '
+              'exceções. O livro mostra isso trocando de propósito 20% dos rótulos. Na época 20, a rede acerta mais '
+              'de 80% dos exemplos corretos e decorou menos de 20% dos errados. A validação atinge o pico nessa '
+              'fase e depois cai, quando a rede começa a decorar o ruído.</p>'
+              + '<p>Por isso, parar cedo é uma forma de <b>regularização</b>, além de economizar tempo.</p>'
+              + '<p><b>As decisões escondidas.</b> O <code>EarlyStopping</code> do Keras ajuda a ver o que você '
+              'precisa definir:</p><ul><li><code>patience</code>: quantas épocas '
+              'esperar;</li><li><code>min_delta</code>: a melhora mínima que conta. Sem ela, cair de 0,40000 para '
+              '0,39999 zera a contagem;</li><li><code>start_from_epoch</code>: quando começar a vigiar, para '
+              'ignorar o início instável;</li><li><code>restore_best_weights</code>: voltar aos melhores pesos. O '
+              'padrão é <b>False</b>, e quem não percebe fica com os da última época.</li></ul><p>No exercício, '
+              'você implementa a primeira e devolve a melhor época, que é o que a última precisa.</p>'
+              + '<p><b>A armadilha da cópia.</b> Guardar o melhor modelo numa variável não basta. O tutorial do '
+              'PyTorch avisa que <code>state_dict()</code> devolve uma referência, que continua mudando com o '
+              'treino. O efeito é este:</p>'
+              + py('from copy import deepcopy\n\npesos = {"w": [1.0]}\nreferencia, copia = pesos, deepcopy(pesos)\npesos["w"][0] = 9.9     # o treino continua\nprint(referencia, copia)  # {\'w\': [9.9]} {\'w\': [1.0]}')
+              + '<p>Use <code>deepcopy</code> ou salve em arquivo na hora.</p>'
+              + '<p><b>Dois tipos de checkpoint.</b> Para usar o modelo, bastam os pesos. Para <b>retomar</b> o '
+              'treino, salve também o estado do otimizador, a época e o agendador. O Adam guarda médias de cada '
+              'peso, e sem elas ele recomeça do zero. Segundo o tutorial, esse arquivo costuma ter de 2 a 3 vezes o '
+              'tamanho do modelo.</p>'
+              + '<p>Ao carregar, chame <code>model.eval()</code> para prever ou <code>model.train()</code> para '
+              'continuar. O carregamento não escolhe isso por você.</p>'
+              + '<p><b>O número que você divulga.</b> A melhor época foi escolhida por ter a menor perda de '
+              'validação, então essa perda é otimista. A nota final vem do conjunto de teste, usado uma vez.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://d2l.ai/chapter_multilayer-perceptrons/generalization-deep.html#sec-early-stopping" '
+              'target="_blank" rel="noopener"><i>Dive into Deep Learning</i>, “Generalization in Deep Learning”, '
+              'parte “Early Stopping”</a>, <a href="https://keras.io/api/callbacks/early_stopping/" target="_blank" '
+              'rel="noopener">Documentação do Keras, “EarlyStopping”</a> e <a '
+              'href="https://pytorch.org/tutorials/beginner/saving_loading_models.html" target="_blank" '
+              'rel="noopener">Tutorial do PyTorch, “Saving and Loading Models”</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning, Keras e PyTorch'),
         nota("Peças", [
             ("Paciência", "tolerância", "Quantas épocas sem melhora antes de parar."),
             ("<code>torch.save(modelo.state_dict(), \"melhor.pt\")</code>", "salvar", "Guarde os pesos quando a validação melhorar."),
@@ -203,7 +336,7 @@ def early_stopping(perdas, paciencia=3):
     ],
     ["Pare depois de algumas épocas sem melhora na validação.", "Salve e recarregue o melhor checkpoint.", "Checkpoint completo permite retomar."],
     "Depurar uma rede que não aprende.",
-    livro=("D2L:chapter_builders-guide/read-write", "Seção 6.6, “File I/O”", "Como o livro salva e carrega os parâmetros de um modelo?"))
+    livro=("D2L:chapter_builders-guide/read-write", "Seção 5.6, “Saving, Loading, and Pretrained Weights”, parte “Training Checkpoints”", "O que o livro salva, além dos pesos, para poder retomar o treino?"))
 
 AULAS["Depurar rede que não aprende"] = aula(
     30,
@@ -214,7 +347,42 @@ AULAS["Depurar rede que não aprende"] = aula(
         chute("Primeiro teste quando uma rede não aprende:", ["Trocar a arquitetura.", "Tentar decorar um único lote pequeno: a perda deve ir quase a zero.", "Treinar por mais dias."], 1,
               ["Caro e sem diagnóstico.", "Isso! Se nem um lote ela decora, o problema é bug (dados, perda, gradiente), não capacidade.", "Mais tempo não conserta bug."],
               "Overfitting de um lote é o “olá mundo” da depuração."),
-        concreto("O mecânico", "<p>O carro não liga. O mecânico não troca o motor: confere a bateria, depois o combustível, depois a ignição. Cada teste é rápido e elimina uma causa. Depurar redes é a mesma ordem: do simples ao caro.</p>"),
+        texto('Erros que não avisam',
+              '<p>Num programa comum, um erro costuma parar tudo. Karpathy resume a diferença: uma rede mal montada '
+              'quase sempre <b>treina</b>, só que um pouco pior. Se você espelha a imagem e esquece de ajustar o '
+              'rótulo, nada quebra. Por isso o método dele é prever o que vai acontecer, testar e só então '
+              'acrescentar a próxima peça.</p>'
+              + '<p><b>Comece sem enfeites.</b> Fixe a semente dos sorteios, para poder repetir o resultado. Desligue '
+              'a data augmentation e a regularização. Use um modelo pequeno. Cada item desligado é uma suspeita a '
+              'menos.</p>'
+              + '<p><b>A perda inicial, com um cuidado.</b> O log(C) do exercício vale quando o modelo dá a mesma '
+              'chance a todas as classes. Com 10 classes, −log(0,1) = 2,30. Se só 10% dos exemplos são positivos e '
+              'você já ajustou o viés final para isso, o esperado é 0,33, e não 0,69.</p>'
+              + '<p><b>O que o lote decorado prova.</b> Com 2 a 20 exemplos, a perda precisa chegar perto de zero. Se '
+              'não chega, há um erro. Se chega, você <b>ainda não</b> está livre: a CS231n lembra que uma rede '
+              'decora até entradas embaralhadas por um bug.</p>'
+              + '<p>Daí outro teste de Karpathy: treine com <b>todas as entradas zeradas</b>. O resultado tem de ser '
+              'pior do que com os dados reais. Se for igual, o modelo não está usando a entrada.</p>'
+              + '<p><b>Olhe os dados no lugar certo.</b> Mostre na tela exatamente o que entra na rede, na linha '
+              'anterior a <code>modelo(x)</code>. Antes disso, ainda falta algum preparo, e o erro pode estar '
+              'nele.</p>'
+              + '<p><b>A taxa está boa?</b> A CS231n sugere comparar o tamanho do passo com o tamanho dos pesos. O '
+              'valor de referência é perto de 0,001:</p>'
+              + py('import numpy as np\nrng = np.random.default_rng(0)\nW = rng.normal(0, 0.05, (100, 100))   # pesos\ndW = rng.normal(0, 0.05, (100, 100))  # gradientes\nfor taxa in (0.1, 0.001, 0.00001):\n    razao = np.linalg.norm(taxa * dW) / np.linalg.norm(W)\n    print(taxa, f"{razao:.0e}")       # 1e-01 alta, 1e-03 boa, 1e-05 baixa')
+              + '<p><b>O que a curva sugere.</b></p><ul><li>Oscila muito: diminua a taxa e procure exemplos '
+              'ruins.</li><li>Salta de repente: procure NaN e valores extremos nos dados.</li><li>Treino cai e '
+              'validação sobe: provavelmente é overfitting.</li></ul>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=wEoyxE0GP2M&t=3371s" target="_blank" rel="noopener">Stanford '
+              'CS231n (2017), aula 6</a>, no canal Stanford University School of Engineering, <b>de 56:11 a '
+              '1:04:04</b>: acompanhar o treino, com os testes de sanidade.</p>'
+              + '<p><i>Fontes: <a href="https://karpathy.github.io/2019/04/25/recipe/" target="_blank" '
+              'rel="noopener">Andrej Karpathy, “A Recipe for Training Neural Networks”</a>, <a '
+              'href="https://cs231n.github.io/neural-networks-3/" target="_blank" rel="noopener">Notas da CS231n, '
+              '“Learning and Evaluation”</a> e <a '
+              'href="https://developers.google.com/machine-learning/crash-course/overfitting/interpreting-loss-curves?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, “Como interpretar curvas de perda”</a>.</i></p>',
+              rot='Teoria · Andrej Karpathy e Stanford CS231n'),
         passos("O roteiro", [
             ("<b>Olhe os dados</b>: imprima exemplos e rótulos depois do pré-processamento.", "Rótulos trocados e imagens pretas são mais comuns do que parece."),
             ("<b>Perda inicial</b>: com C classes, deve estar perto de log(C).", "Muito diferente indica bug na saída ou na perda."),
@@ -262,7 +430,43 @@ AULAS["Mixed precision"] = aula(
         chute("Por que o bfloat16 virou o favorito para treinar LLMs?", ["É mais preciso que o float32.", "Tem a mesma faixa de valores do float32, então não estoura nem zera fácil.", "Ocupa menos que 8 bits."], 1,
               ["É menos preciso, mas cobre a mesma faixa.", "Isso! O float16 estoura com números grandes; o bfloat16 abre mão de casas decimais para manter a faixa.", "Ocupa 16 bits."],
               "Faixa (expoente) importa mais que precisão (mantissa) no treino."),
-        concreto("A régua e o metro de bolso", "<p>Para medir um quarto, uma trena com marcas a cada centímetro basta; você não precisa de micrômetro. Mas se a trena tiver só 1 metro, você não mede o quarto. O bfloat16 é a trena longa com marcas menos finas.</p>"),
+        texto('Por que mista, e não tudo em 16 bits',
+              '<p>Um número em ponto flutuante divide os bits em duas partes. O <b>expoente</b> define a faixa, do '
+              'menor ao maior valor. A <b>mantissa</b> define a precisão, ou seja, quantos algarismos cabem. O '
+              'float16 vai até 65.504, e o menor valor positivo é cerca de 0,00000006. O exercício explora esses '
+              'dois limites.</p>'
+              + '<p>Há um terceiro problema, que o exercício não mostra: <b>somar algo pequeno a algo grande</b>. É o '
+              'que acontece a cada atualização de peso:</p>'
+              + py('import numpy as np\npeso, passo = 1.0, 0.0004\nprint(np.float32(peso) + np.float32(passo))  # 1.0004\nprint(np.float16(peso) + np.float16(passo))  # 1.0: o passo sumiu')
+              + '<p>O passo existe em float16, mas a soma é arredondada de volta para 1. A rede treinaria sem sair do '
+              'lugar. Por isso os <b>pesos ficam em float32</b>, e só as contas pesadas usam 16 bits. É o “mista” '
+              'do nome. Com o bfloat16, essa soma falha ainda mais, porque ele tem menos precisão.</p>'
+              + '<p><b>Quem decide é o autocast.</b> Multiplicação de matrizes, camadas lineares e convoluções vão '
+              'para 16 bits: são a maior parte do tempo e aguentam bem. Softmax, somas, logaritmos e as funções de '
+              'perda ficam em 32. Você não converte nada à mão. O <code>backward</code> fica fora do bloco, como no '
+              'laboratório.</p>'
+              + '<p><b>Como o GradScaler funciona.</b> Multiplicar a perda por S multiplica todos os gradientes por '
+              'S, pela regra da cadeia. Eles ficam grandes o bastante para não virar zero e são divididos por S '
+              'antes do passo. S se ajusta sozinho: começa em 65.536, cai pela metade se algum gradiente estourar e '
+              'dobra após 2.000 passos sem estouro.</p>'
+              + '<p>Quando há estouro, <b>aquele passo é pulado</b>. Alguns pulos no início são normais. Pulos '
+              'constantes são sinal de problema.</p>'
+              + '<p><b>Se você corta gradientes,</b> chame <code>scaler.unscale_(opt)</code> antes. Sem isso, o '
+              'limite seria aplicado aos valores multiplicados por S.</p>'
+              + '<p><b>Quanto se ganha.</b> O artigo original relata quase metade da memória. A velocidade depende da '
+              'placa: numa A100, o pico das multiplicações em float16 é 16 vezes o do float32. No treino inteiro, '
+              'que tem outras etapas, a NVIDIA fala em até 3 vezes nos modelos mais favoráveis. Meça antes e '
+              'depois, e compare também a qualidade final.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html" '
+              'target="_blank" rel="noopener">NVIDIA, “Train With Mixed Precision”</a>, <a '
+              'href="https://pytorch.org/docs/stable/amp.html" target="_blank" rel="noopener">Documentação do '
+              'PyTorch, “Automatic Mixed Precision package”</a>, <a '
+              'href="https://pytorch.org/blog/what-every-user-should-know-about-mixed-precision-training-in-pytorch/" '
+              'target="_blank" rel="noopener">Blog do PyTorch, “What Every User Should Know About Mixed Precision '
+              'Training”</a> e <a href="https://arxiv.org/abs/1710.03740" target="_blank" '
+              'rel="noopener">Micikevicius et al. (2017), <i>Mixed Precision Training</i> (resumo)</a>.</i></p>',
+              rot='Teoria · NVIDIA e PyTorch'),
         tabela("Os formatos", ["Formato", "Bytes", "Faixa", "Uso"], [
             ["float32", "4", "ampla", "padrão; acumulação de somas"],
             ["float16", "2", "pequena (estoura acima de ~65 mil)", "precisa de GradScaler"],
@@ -312,7 +516,7 @@ for x, y in loader:
     ],
     ["Precisão mista: 16 bits onde dá, 32 onde precisa.", "float16 precisa de GradScaler; bfloat16 mantém a faixa.", "Menos bits = menos memória e mais velocidade."],
     "TensorFlow e Keras.",
-    livro=("D2L:chapter_computational-performance/auto-parallelism", "Capítulo 13, “Computational Performance”", "Que fatores de desempenho o livro discute?"))
+    livro=("D2L:chapter_computational-performance/memory-precision", "Seção 13.4, “Memory and Precision”, parte “Mixed Precision”", "Segundo o livro, o ganho principal é de velocidade ou de memória?"))
 
 AULAS["TensorFlow e Keras (noção)"] = aula(
     20,
@@ -323,7 +527,45 @@ AULAS["TensorFlow e Keras (noção)"] = aula(
         chute("No Keras, onde fica o loop de treino que você escreve no PyTorch?", ["Você escreve igual.", "Dentro do <code>model.fit()</code>.", "Não existe treino no Keras."], 1,
               ["O Keras esconde o loop.", "Isso! <code>fit</code> faz forward, perda, backward e passo, época a época.", "Existe, só está embutido."],
               "Keras: mais conveniente. PyTorch: mais controle."),
-        concreto("Câmbio automático e manual", "<p>O Keras é o carro automático: você diz para onde vai e ele troca as marchas. O PyTorch é o manual: dá mais trabalho, mas você controla cada troca. Os dois chegam ao mesmo lugar.</p>"),
+        texto('O que o fit faz por você, e o que ele decide sozinho',
+              '<p><b>Uma interface, três motores.</b> O Keras 3 é a parte que você escreve. Quem faz as contas é o '
+              'TensorFlow, o JAX ou o PyTorch, e a escolha acontece <b>antes</b> do <code>import keras</code>. '
+              'Depois não dá para trocar. O lema do projeto é revelar a complexidade aos poucos: o caso comum é '
+              'curto, e o caso raro continua possível.</p>'
+              + '<p><b>Três formas de montar um modelo:</b></p><ul><li><b>Sequential:</b> uma pilha de camadas, cada '
+              'uma com uma entrada e uma saída. É a do laboratório.</li><li><b>Funcional:</b> você liga as camadas '
+              'como quem desenha um grafo. Serve para atalhos, várias entradas ou várias '
+              'saídas.</li><li><b>Subclasse:</b> você escreve uma classe, como no PyTorch. É a mais livre, e o '
+              'Keras confere menos coisas por você.</li></ul>'
+              + '<p>Este modelo tem um atalho, como o da ResNet, então não cabe no Sequential. Aqui o motor é o '
+              'próprio PyTorch:</p>'
+              + py('import os\nos.environ["KERAS_BACKEND"] = "torch"  # antes de importar o keras\nimport keras\nfrom keras import layers\n\nentrada = keras.Input(shape=(64,))\nh = layers.Dense(64, activation="relu")(entrada)\nsaida = layers.Dense(10)(layers.add([entrada, h]))  # o atalho\nmodelo = keras.Model(entrada, saida)\nprint(modelo.count_params())                        # 4810')
+              + '<p>Confira a conta: 64 × 64 + 64 na primeira camada e 64 × 10 + 10 na segunda. É o cálculo que você '
+              'fará no exercício, com outros tamanhos. Repare que <code>Dense(64)</code> informa só a saída. O '
+              'tamanho da entrada vem da camada anterior.</p>'
+              + '<p><b>O que fica escondido no fit.</b> Ele separa os lotes, embaralha, calcula a perda, faz o '
+              'backward, dá o passo e avalia no fim de cada época. Se um dia você precisar de algo diferente, dá '
+              'para trocar só o passo de treino e manter o resto.</p>'
+              + '<p><b>Uma decisão que engana.</b> <code>validation_split=0.1</code> separa os <b>últimos</b> 10% dos '
+              'dados, antes de embaralhar. Se o arquivo está em ordem de classe, a validação pode ter uma classe '
+              'só. Embaralhe antes ou passe <code>validation_data</code>.</p>'
+              + '<p><b>Por que há grafos no TensorFlow.</b> Na primeira chamada, uma função marcada com '
+              '<code>tf.function</code> roda em Python e grava as operações num grafo. Nas seguintes, só o grafo é '
+              'executado. Fica mais rápido e fácil de exportar, mas um <code>print</code> comum dentro dela só '
+              'aparece na gravação.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=6SlgtELqOWc&t=3738s" target="_blank" rel="noopener">Stanford '
+              'CS231n (2017), aula 8</a>, no canal Stanford University School of Engineering, <b>de 1:02:18 a '
+              '1:12:35</b>: grafos estáticos e dinâmicos (a aula é de 2017: a ideia vale, mas o TensorFlow mudou '
+              'muito desde então).</p>'
+              + '<p><i>Fontes: <a href="https://keras.io/getting_started/about/" target="_blank" '
+              'rel="noopener">Documentação do Keras, “About Keras 3”</a>, <a '
+              'href="https://keras.io/guides/functional_api/" target="_blank" rel="noopener">“The Functional '
+              'API”</a>, <a href="https://keras.io/guides/training_with_built_in_methods/" target="_blank" '
+              'rel="noopener">“Training &amp; evaluation with the built-in methods”</a> e <a '
+              'href="https://www.tensorflow.org/guide/function?hl=pt-br" target="_blank" rel="noopener">Guia do '
+              'TensorFlow, “Melhor desempenho com tf.function”</a>.</i></p>',
+              rot='Teoria · documentação do Keras e do TensorFlow'),
         tabela("Lado a lado", ["Conceito", "Keras", "PyTorch"], [
             ["Modelo em sequência", "<code>keras.Sequential([...])</code>", "<code>nn.Sequential(...)</code>"],
             ["Camada densa", "<code>layers.Dense(128, activation=\"relu\")</code>", "<code>nn.Linear</code> + <code>nn.ReLU</code>"],
@@ -363,7 +605,7 @@ print(total)
     ],
     ["Keras: <code>compile</code> + <code>fit</code> escondem o loop.", "As ideias são as mesmas do PyTorch.", "Escolha o framework pelo ecossistema."],
     "TensorBoard e logs.",
-    livro=("D2L:chapter_introduction/index", "Capítulo 1, “Introduction”, parte sobre frameworks", "Que frameworks de deep learning o livro cita na história recente?"))
+    livro=("D2L:chapter_introduction/index", "“Introduction”, parte “The Road to Deep Learning”", "Que frameworks de deep learning o livro cita na história recente?"))
 
 AULAS["TensorBoard e logs"] = aula(
     20,
@@ -374,7 +616,43 @@ AULAS["TensorBoard e logs"] = aula(
         chute("O que é mais útil registrar a cada época?", ["Só a acurácia final.", "Perda de treino e de validação, métricas e taxa de aprendizado.", "O tempo de cada lote apenas."], 1,
               ["Só o fim não mostra o caminho.", "Isso! Com essas curvas você vê overfitting, instabilidade e o efeito do agendador.", "Tempo ajuda, mas não basta."],
               "Curvas de treino e validação no mesmo gráfico contam a história."),
-        concreto("O diário de bordo", "<p>Pilotos registram velocidade, combustível e altitude o tempo todo: se algo dá errado, o registro mostra quando e por quê. Logs de treino são o diário de bordo do seu modelo.</p>"),
+        texto('Registrar para poder comparar',
+              '<p>O TensorBoard tem duas partes separadas. O seu código <b>grava</b> arquivos numa pasta, e um '
+              'programa à parte <b>lê</b> essa pasta e desenha os gráficos. Por isso dá para acompanhar um treino '
+              'que ainda está rodando, ou abrir hoje o de semana passada.</p>'
+              + '<p><b>Os nomes organizam o painel.</b> Uma barra cria grupos: <code>perda/treino</code> e '
+              '<code>perda/valid</code> aparecem juntos, e <code>acuracia/valid</code> fica em outro grupo. Já a '
+              '<b>pasta</b> identifica a execução. Use uma por experimento, com o que mudou no nome, como '
+              '<code>runs/lr_1e-3</code>. Se duas execuções gravam na mesma pasta, as curvas se misturam.</p>'
+              + '<p><b>O que registrar em cada passo.</b> A perda de um lote isolado oscila muito. O tutorial do '
+              'PyTorch acumula vários lotes e grava a média. Aqui, a perda cai de verdade, mas os cinco primeiros '
+              'valores não deixam ver isso:</p>'
+              + py('import numpy as np\nrng = np.random.default_rng(0)\nperdas = [1 / (1 + 0.01 * t) + rng.normal(0, 0.2) for t in range(500)]\nprint([round(float(p), 2) for p in perdas[:5]])\n# [1.03, 0.96, 1.11, 0.99, 0.85]\nprint([round(float(np.mean(perdas[i:i + 100])), 2) for i in range(0, 500, 100)])\n# [0.71, 0.4, 0.26, 0.22, 0.18]')
+              + '<p><b>Avalie por número de passos, não por tempo.</b> O guia de ajuste do Google recomenda '
+              'intervalos regulares de passos. Se a máquina ficar lenta ou o treino for interrompido, as curvas '
+              'continuam comparáveis. O guia dá outra dica: se a métrica de validação sobe e desce em ciclos '
+              'regulares, desconfie de um bug, como dados mal embaralhados ou teste misturado ao treino.</p>'
+              + '<p><b>Histogramas.</b> Um número só esconde o que acontece dentro da rede. O histograma mostra a '
+              'distribuição dos pesos ou dos gradientes a cada época. Se todos se juntam em zero, aquela camada '
+              'parou de aprender.</p>'
+              + '<p><b>A curva não basta.</b> O guia sugere uma tabela com o nome do estudo, a configuração, o melhor '
+              'resultado de validação, uma observação curta e o comando para repetir. Para os autores, experimento '
+              'sem registro é como se não existisse.</p>'
+              + '<p><b>Dois cuidados.</b> Os dados vão para o disco aos poucos. Chame <code>writer.close()</code> no '
+              'fim, para não perder os últimos. E, ao retomar um treino interrompido, use a mesma pasta e continue '
+              'a contagem de passos.</p>'
+              + '<p>No exercício, você escreve a parte essencial disso: guardar valores por nome e achar a melhor '
+              'época.</p>'
+              + '<p><i>Fontes: <a href="https://pytorch.org/docs/stable/tensorboard.html" target="_blank" '
+              'rel="noopener">Documentação do PyTorch, “torch.utils.tensorboard”</a>, <a '
+              'href="https://docs.pytorch.org/tutorials/intermediate/tensorboard_tutorial.html" target="_blank" '
+              'rel="noopener">Tutorial do PyTorch, “Visualizing Models, Data, and Training with TensorBoard”</a>, '
+              '<a '
+              'href="https://developers.google.com/machine-learning/guides/deep-learning-tuning-playbook/additional-guidance?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, <i>Deep Learning Tuning Playbook</i>, “Orientações '
+              'adicionais”</a> e <a href="https://www.tensorflow.org/tensorboard/get_started?hl=pt-br" '
+              'target="_blank" rel="noopener">“Comece a usar o TensorBoard”</a>.</i></p>',
+              rot='Teoria · PyTorch e Google'),
         nota("O que registrar", [
             ("<code>writer.add_scalar(\"perda/treino\", v, passo)</code>", "escalares", "Perdas, métricas, taxa de aprendizado."),
             ("<code>add_histogram</code>", "distribuições", "Pesos e gradientes: veja se estão morrendo ou explodindo."),
@@ -438,7 +716,7 @@ print(r.melhor("perda_valid"))
     ],
     ["Registre perdas, métricas, taxa e configuração.", "Compare execuções lado a lado.", "Sem registro, não há diagnóstico."],
     "Exportar modelos com ONNX.",
-    livro=("D2L:chapter_preliminaries/autograd", "Capítulo 2, para revisar o que cada gradiente representa", "Que informações sobre gradientes valem a pena acompanhar?"))
+    livro=("D2L:chapter_multilayer-perceptrons/numerical-stability-and-init", "Seção 4.4, “Numerical Stability and Initialization”, parte “Vanishing and Exploding Gradients”", "Que comportamento dos gradientes o livro mede camada por camada?"))
 
 AULAS["Exportar modelos com ONNX"] = aula(
     20,
@@ -449,7 +727,45 @@ AULAS["Exportar modelos com ONNX"] = aula(
         chute("Depois de exportar para ONNX, qual verificação é obrigatória?", ["Nenhuma.", "Comparar as saídas do ONNX com as do PyTorch para as mesmas entradas.", "Ver o tamanho do arquivo."], 1,
               ["Exportações podem mudar comportamentos.", "Isso! Diferenças pequenas (1e-5) são normais; grandes indicam problema.", "Tamanho não garante nada."],
               "Exportou? Compare."),
-        concreto("O PDF", "<p>Você escreve no Word, mas manda em PDF para qualquer um abrir em qualquer aparelho, igualzinho. O ONNX é o PDF do modelo: treine onde quiser, rode em qualquer lugar.</p>"),
+        texto('Um modelo é uma lista de operações',
+              '<p>A documentação compara o ONNX a uma linguagem de programação só para funções matemáticas. Um '
+              'arquivo ONNX guarda um <b>grafo</b>: quais operações fazer, em que ordem, e os pesos. Não há Python '
+              'dentro dele. Quem executa é um programa chamado <b>runtime</b>, que pode ser escrito em C, Java, '
+              'JavaScript ou C#.</p>'
+              + '<p>Este runtime em miniatura mostra a ideia:</p>'
+              + py('import numpy as np\npesos = {"W": np.array([[2.0], [1.0]]), "b": np.array([0.5])}\ngrafo = [("MatMul", ["x", "W"], "r"), ("Add", ["r", "b"], "s"), ("Relu", ["s"], "y")]\nops = {"MatMul": np.matmul, "Add": np.add, "Relu": lambda v: np.maximum(v, 0)}\n\nvalores = {"x": np.array([[1.0, 3.0]]), **pesos}\nfor op, entradas, saida in grafo:\n    valores[saida] = ops[op](*[valores[e] for e in entradas])\nprint(valores["y"])  # [[5.5]]')
+              + '<p>A primeira linha guarda os pesos, e a segunda, o grafo. Juntas, são o “arquivo”. O resto é o '
+              'runtime, que serve para qualquer grafo. Trocar NumPy por código feito para a placa de vídeo não muda '
+              'o arquivo.</p>'
+              + '<p><b>O que se perde ao exportar.</b> O PyTorch acompanha o modelo com uma entrada de exemplo e '
+              'anota só as contas com tensores:</p><ul><li><b>o tamanho do exemplo fica fixo,</b> a menos que você '
+              'diga quais dimensões variam;</li><li><b>valores comuns do Python viram constantes;</b></li><li><b>um '
+              '<code>if</code> que depende dos dados</b> precisa ser reescrito;</li><li><b>o preparo dos dados fica '
+              'de fora.</b> Quem usar o modelo precisa repetir a mesma normalização.</li></ul>'
+              + '<p><b>Os nomes mudaram.</b> O exportador atual do PyTorch usa <code>dynamic_shapes</code> para as '
+              'dimensões variáveis. <code>dynamic_axes</code>, que aparece nesta aula e em muitos tutoriais, é do '
+              'exportador antigo e está marcado como obsoleto. O atual também pede o pacote <code>onnxscript</code> '
+              'e pode gravar os pesos num segundo arquivo. Nesse caso, copie os dois.</p>'
+              + '<p><b>O que é o opset.</b> É a versão do conjunto de operações. O modelo registra a dele, e o '
+              'runtime precisa ser novo o bastante para entendê-la. Se o servidor recusa o arquivo, essa é uma das '
+              'primeiras suspeitas.</p>'
+              + '<p><b>Mais rápido?</b> Muitas vezes, porque o runtime conhece o grafo inteiro e simplifica contas '
+              'antes de rodar. Mas depende do modelo e da máquina: meça. E confira as saídas com entradas '
+              '<b>reais</b>, além das aleatórias. O tutorial do PyTorch trata a saída do modelo original como a '
+              'referência. É essa comparação que você implementa no exercício.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=6SlgtELqOWc&t=3738s" target="_blank" rel="noopener">Stanford '
+              'CS231n (2017), aula 8</a>, no canal Stanford University School of Engineering, <b>de 1:02:18 a '
+              '1:12:35</b>: grafos estáticos e dinâmicos, a ideia por trás da exportação.</p>'
+              + '<p><i>Fontes: <a href="https://onnx.ai/onnx/intro/concepts.html" target="_blank" '
+              'rel="noopener">Documentação do ONNX, “ONNX Concepts”</a>, <a '
+              'href="https://pytorch.org/docs/stable/onnx.html" target="_blank" rel="noopener">Documentação do '
+              'PyTorch, “torch.onnx”</a>, <a '
+              'href="https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html" '
+              'target="_blank" rel="noopener">Tutorial do PyTorch, “Export a PyTorch model to ONNX”</a> e <a '
+              'href="https://onnxruntime.ai/docs/" target="_blank" rel="noopener">Documentação do ONNX '
+              'Runtime</a>.</i></p>',
+              rot='Teoria · documentação do ONNX e do PyTorch'),
         nota("O caminho", [
             ("<code>torch.onnx.export(modelo, exemplo, \"m.onnx\")</code>", "exportar", "Grava o grafo e os pesos."),
             ("<code>dynamic_axes</code>", "tamanho variável", "Permite lotes de tamanhos diferentes."),
@@ -502,7 +818,7 @@ print(conferir(pt, onnx))
     ],
     ["ONNX é o formato portátil dos modelos.", "Exporte em <code>eval()</code>, com eixos dinâmicos.", "Sempre compare as saídas."],
     "PyTorch Lightning.",
-    livro=("D2L:chapter_builders-guide/read-write", "Seção 6.6, “File I/O”", "Que diferença o livro aponta entre salvar parâmetros e o modelo inteiro?"))
+    livro=("D2L:chapter_builders-guide/read-write", "Seção 5.6, “Saving, Loading, and Pretrained Weights”, parte “Pickle and safetensors”", "Que risco o livro aponta ao carregar um arquivo pickle de terceiros?"))
 
 AULAS["PyTorch Lightning"] = aula(
     20,
@@ -513,7 +829,47 @@ AULAS["PyTorch Lightning"] = aula(
         chute("No Lightning, onde fica o <code>zero_grad()</code>, <code>backward()</code> e <code>step()</code>?", ["Você escreve em todo passo.", "O Trainer faz; você só devolve a perda em <code>training_step</code>.", "Não existem."], 1,
               ["É exatamente o que ele elimina.", "Isso! Você descreve o que é um passo de treino; o Trainer cuida da mecânica.", "Existem, escondidos."],
               "Menos código repetido, menos bugs."),
-        concreto("A cozinha profissional", "<p>O chef cria a receita; a cozinha profissional tem gente para lavar, organizar, controlar o tempo do forno. O Lightning é a equipe da cozinha: você só cozinha.</p>"),
+        texto('O mesmo código, em outro lugar',
+              '<p>A documentação insiste num ponto: ao passar para o Lightning, o código <b>não é escondido, é '
+              'organizado</b>. Um <code>LightningModule</code> continua sendo um <code>nn.Module</code>. As contas '
+              'do seu modelo ficam iguais. O que sai da sua mão é o que se repete.</p>'
+              + '<p><b>Para onde vai cada linha do loop que você já escreveu:</b></p><ul><li>calcular a perda de um '
+              'lote: <code>training_step</code>;</li><li>criar o otimizador e o agendador: '
+              '<code>configure_optimizers</code>;</li><li><code>zero_grad</code>, <code>backward</code>, '
+              '<code>step</code>, <code>eval()</code>, <code>no_grad()</code> e <code>.to(device)</code>: o '
+              '<code>Trainer</code> faz, e você apaga essas linhas.</li></ul><p>O exercício é uma versão mínima do '
+              'segundo lado: o <code>treinar</code> recebe um <code>passo</code> sem saber o que há dentro '
+              'dele.</p>'
+              + '<p><b>O roteiro de depuração vira opção.</b> Os testes da aula sobre redes que não aprendem já vêm '
+              'prontos:</p>'
+              + py('import lightning as L\n\nL.Trainer(fast_dev_run=True)  # 1 lote de treino e 1 de validação: o código roda?\nL.Trainer(overfit_batches=1)  # sempre o mesmo lote: a perda chega perto de zero?\nL.Trainer(max_epochs=10)      # só então, o treino de verdade')
+              + '<p>Antes de treinar, o Trainer também roda 2 lotes de validação. Assim, um erro no '
+              '<code>validation_step</code> aparece em segundos, e não depois da primeira época. Se você imprimir '
+              'algo ali, é por isso que aparece “cedo demais”.</p>'
+              + '<p><b>Três padrões que surpreendem:</b></p><ul><li><b>O checkpoint automático é o da última '
+              'época,</b> não o da melhor. Para guardar o melhor, acrescente o callback '
+              '<code>ModelCheckpoint(monitor="acc_valid", mode="max")</code>. O <code>EarlyStopping</code> sozinho '
+              'só decide quando parar.</li><li><b>O registro acontece a cada 50 passos.</b> Se a época tem menos '
+              'lotes que isso, o gráfico de treino sai quase vazio. Mude com '
+              '<code>log_every_n_steps</code>.</li><li><b><code>self.log</code> muda conforme o lugar.</b> No '
+              'treino, registra o passo. Na validação, junta os lotes e registra a média da época.</li></ul>'
+              + '<p><b>Modelo e dados separados.</b> A documentação sugere uma pergunta: alguém conseguiria usar seu '
+              'arquivo no Trainer sem conhecer o que há dentro? Para isso, dê valores padrão claros no '
+              '<code>__init__</code> e deixe os dados num <code>LightningDataModule</code>.</p>'
+              + '<p><b>Quando não ajuda.</b> Uma GAN tem dois otimizadores que se alternam, e o loop comum não serve. '
+              'O Lightning tem um modo de otimização manual para isso, em que você volta a escrever os passos. É '
+              'mais um motivo para entender o loop antes.</p>'
+              + '<p><i>Fontes: <a href="https://lightning.ai/docs/pytorch/stable/starter/introduction.html" '
+              'target="_blank" rel="noopener">Documentação do Lightning, “Lightning in 15 minutes”</a>, <a '
+              'href="https://lightning.ai/docs/pytorch/stable/common/lightning_module.html" target="_blank" '
+              'rel="noopener">“LightningModule”</a>, <a '
+              'href="https://lightning.ai/docs/pytorch/stable/common/trainer.html" target="_blank" '
+              'rel="noopener">“Trainer”</a>, <a '
+              'href="https://lightning.ai/docs/pytorch/stable/extensions/logging.html" target="_blank" '
+              'rel="noopener">“Logging”</a> e <a '
+              'href="https://lightning.ai/docs/pytorch/stable/starter/style_guide.html" target="_blank" '
+              'rel="noopener">“Style guide”</a>.</i></p>',
+              rot='Teoria · documentação do Lightning'),
         nota("As peças", [
             ("<code>training_step(self, batch, idx)</code>", "um passo", "Calcula e devolve a perda."),
             ("<code>validation_step</code>", "validação", "Registra métricas com <code>self.log</code>."),
@@ -584,4 +940,4 @@ print(treinar(passo, [[1, 1], [2, 2]], 3))
     ],
     ["Lightning separa o que é do modelo do que é infraestrutura.", "Você define passos e otimizador; o Trainer cuida do loop.", "GPU, logs, checkpoints e precisão mista por configuração."],
     "Fase 5: LLMs, começando por tokenização e embeddings.",
-    livro=("D2L:chapter_linear-classification/softmax-regression-concise", "Seção 4.5, implementação concisa", "Como o livro organiza o treino em módulos reaproveitáveis?"))
+    livro=("D2L:chapter_linear-classification/softmax-regression-concise", "Seção 3.3, “Softmax Regression Implementation”, parte “The Classifier Class”", "Que métodos do treino o livro reaproveita entre modelos com essa classe?"))

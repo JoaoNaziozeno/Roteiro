@@ -486,9 +486,9 @@ $$\mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\nabla L(\mathbf{w}_t)$$""",
         {
             "tipo": "camadas",
             "ponte": [
-                {"nome": "Dive into Deep Learning, §12.3 “Gradient Descent”", "url": "https://d2l.ai/chapter_optimization/gd.html",
-                 "trecho": "§12.3.1 One-Dimensional Gradient Descent (em inglês, com código)", "tempo": 30,
-                 "foco": "O livro mostra os mesmos três casos do laboratório (η pequeno, bom e grande) com gráficos e código que você pode rodar no Colab."},
+                {"nome": "Dive into Deep Learning, §9.1 “Landscapes and Gradient Descent”", "url": "https://d2l.ai/chapter_optimization/gd.html",
+                 "trecho": "§9.1.1 Optimization Landscapes and the Condition Number (em inglês, com código)", "tempo": 30,
+                 "foco": "O livro mostra, num vale estreito, por que um η pequeno demora, qual é o melhor η e a partir de que valor o método diverge."},
                 {"nome": "Khan Academy Brasil, “Gradiente”", "url": "https://www.youtube.com/watch?v=Vn4ZuylKYQk",
                  "trecho": "vídeo completo, em português", "tempo": 7, "foco": "Se o “vetor gradiente” ainda estiver nebuloso, reveja este pré-requisito."},
             ],
@@ -515,7 +515,7 @@ $$\mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\nabla L(\mathbf{w}_t)$$""",
     ],
     "proxima": _gd["proxima"],
     "referencias": _gd["referencias"] + [
-        {"obra": "Zhang, Lipton, Li & Smola, <i>Dive into Deep Learning</i>", "trecho": "§12.3 Gradient Descent", "uso": "Experimentos com a taxa de aprendizado"},
+        {"obra": "Zhang, Lipton, Li & Smola, <i>Dive into Deep Learning</i>", "trecho": "§9.1 Landscapes and Gradient Descent", "uso": "Experimentos com a taxa de aprendizado"},
     ],
 }
 

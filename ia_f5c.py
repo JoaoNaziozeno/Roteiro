@@ -354,7 +354,7 @@ print(tokens_imagem(1000, 1000), tokens_imagem(4000, 3000), round(custo(1000, 40
     ],
     ["Imagens viram patches; áudio vira espectrograma; tudo vira tokens.", "Modelos multimodais descrevem, extraem e transcrevem.", "Imagens maiores custam mais tokens."],
     "Avaliação de LLMs (evals e benchmarks).",
-    livro=("D2L:chapter_attention-mechanisms-and-transformers/vision-transformer", "Seção 11.8, “Transformers for Vision”", "Como o livro implementa o embedding de patches?"))
+    livro=("D2L:chapter_transformers/vision-transformer", "Seção 11.5, “Vision Transformer (ViT)”", "Como o livro implementa o embedding de patches?"))
 
 AULAS["Avaliação de LLMs (evals e benchmarks)"] = aula(
     30,
