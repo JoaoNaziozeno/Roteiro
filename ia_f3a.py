@@ -13,8 +13,63 @@ AULAS["Aprendizado supervisionado vs. não supervisionado"] = aula(
         chute("Um banco tem milhares de transações marcadas como “fraude” ou “legítima” e quer marcar as novas automaticamente. Que tipo de problema é?", ["Não supervisionado (agrupamento).", "Supervisionado (classificação).", "Supervisionado (regressão)."], 1,
               ["Agrupamento é quando não há rótulo nenhum.", "Isso! Há exemplos com a resposta (o rótulo) e a resposta é uma categoria: classificação.", "Regressão prevê um número contínuo, como um valor em reais."],
               "Tem rótulo? Supervisionado. O rótulo é categoria? Classificação. É número? Regressão."),
-        concreto("Professor com gabarito e explorador sem mapa", "<p>No <b>supervisionado</b>, o modelo estuda com um gabarito: vê mil fotos com a legenda “gato” ou “cachorro” e aprende a acertar. No <b>não supervisionado</b>, não há gabarito: o modelo recebe mil fotos e descobre sozinho que elas formam grupos parecidos.</p>"),
-        crianca("<p>Supervisionado é aprender a separar frutas com a mãe dizendo “isso é maçã, isso é banana”. Não supervisionado é receber uma cesta e separar as frutas por cor e tamanho, sem ninguém dizer os nomes.</p>"),
+        texto('Exemplos, atributos, rótulos e perda',
+              '<p>O curso do Google define machine learning como o processo de treinar um software, chamado de '
+              '<b>modelo</b>, para fazer previsões úteis ou gerar conteúdo a partir de dados. Para prever chuva, a '
+              'abordagem tradicional calcularia equações da física da atmosfera; a de ML mostra ao modelo uma '
+              'enorme quantidade de dados meteorológicos até ele aprender a relação entre os padrões do clima e a '
+              'quantidade de chuva.</p>'
+              + '<p><b>O vocabulário dos dados.</b> Um conjunto de dados é formado por <b>exemplos</b>, e cada '
+              'exemplo equivale a uma linha de planilha. Os <b>atributos</b> (<i>features</i>) são os valores '
+              'usados para prever: temperatura, umidade, pressão. O <b>rótulo</b> (<i>label</i>) é a resposta que '
+              'se quer prever: a quantidade de chuva. Um exemplo rotulado traz os dois; um não rotulado traz só os '
+              'atributos.</p>'
+              + '<p><b>Como o modelo supervisionado aprende.</b> Ele recebe um exemplo rotulado, faz uma previsão, '
+              'compara com o valor real e ajusta a solução. A diferença entre o previsto e o real é a <b>perda</b> '
+              '(<i>loss</i>). O processo se repete para cada exemplo, às vezes várias vezes, até chegar à solução '
+              'que, em média, faz as melhores previsões. Chama-se “supervisionado” porque um humano fornece os '
+              'resultados corretos.</p>'
+              + '<p><b>Tamanho e diversidade.</b> Um bom conjunto de dados é grande <i>e</i> diverso, e uma coisa não '
+              'garante a outra. Cem anos de dados só do mês de julho são muitos dados, mas preveem mal a chuva de '
+              'janeiro. Mais atributos também não garantem um modelo melhor, porque alguns podem não ter relação '
+              'com o rótulo.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Introdução ao Machine Learning, “O que é Machine '
+              'Learning?”</a> e <a '
+              'href="https://developers.google.com/machine-learning/intro-to-ml/supervised?hl=pt-br" '
+              'target="_blank" rel="noopener">“Aprendizado supervisionado”</a>.</i></p>',
+              rot='Teoria · Google Machine Learning'),
+        texto('O mapa dos tipos de problema',
+              '<p>VanderPlas propõe pensar em ML como <b>construir modelos matemáticos que ajudam a entender os '
+              'dados</b>. O “aprendizado” entra quando esses modelos têm parâmetros ajustáveis, que se adaptam ao '
+              'que foi observado. Numa classificação feita com uma reta, por exemplo, o modelo é a afirmação “uma '
+              'reta separa as classes”, e os parâmetros são os números que dizem onde a reta fica e como se '
+              'inclina. Treinar é encontrar esses números.</p>'
+              + '<p><b>Supervisionado</b> modela a relação entre atributos e '
+              'rótulos:</p><ul><li><b>Classificação:</b> o rótulo é uma categoria. É <i>binária</i> com duas opções '
+              '(chove ou não chove) e <i>multiclasse</i> com mais de duas (chuva, granizo, '
+              'neve).</li><li><b>Regressão:</b> o rótulo é uma quantidade contínua, como preço ou tempo de '
+              'viagem.</li></ul>'
+              + '<p><b>Não supervisionado</b> modela os atributos sem consultar rótulo '
+              'nenhum:</p><ul><li><b>Agrupamento</b> (<i>clustering</i>): identifica grupos distintos nos '
+              'dados.</li><li><b>Redução de dimensionalidade:</b> procura uma representação mais compacta dos '
+              'mesmos dados.</li></ul><p>O agrupamento difere da classificação porque as categorias não foram '
+              'definidas por você. O modelo pode separar os dados do clima em grupos por temperatura, mas não sabe '
+              'o que cada grupo significa. Quem percebe que eles correspondem às estações do ano, e lhes dá nome, é '
+              'a pessoa.</p>'
+              + '<p><b>Fora dessa divisão</b> há ainda o aprendizado <i>semissupervisionado</i>, útil quando só parte '
+              'dos dados tem rótulo, e o aprendizado <i>por reforço</i>, em que o modelo recebe recompensas ou '
+              'penalidades pelas ações que toma num ambiente.</p><p><b>Antes do exercício,</b> faça duas perguntas '
+              'para cada problema: existe uma resposta certa nos dados? Se existe, ela é uma categoria ou um '
+              'número?</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.01-what-is-machine-learning.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.1, '
+              '“What Is Machine Learning?”</a> e <a '
+              'href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, “O que é Machine Learning?”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e Google'),
         ver("os exemplos de cada tipo de aprendizado que aparecem no vídeo"),
         tabela("Os tipos de problema", ["Tipo", "Tem rótulo?", "Saída", "Exemplo"], [
             ["Classificação", "sim", "uma categoria", "spam ou não; qual doença"],
@@ -77,7 +132,40 @@ AULAS["Treino, validação e teste"] = aula(
         chute("Você testou 50 configurações e escolheu a melhor pelo resultado no conjunto de <b>teste</b>. O desempenho no teste é uma boa estimativa para o mundo real?", ["Sim, é para isso que serve o teste.", "Não: o teste virou parte da escolha e ficou otimista.", "Sim, se o teste for grande."], 1,
               ["O teste só vale se for usado <b>uma vez</b>, no fim.", "Isso! Ao escolher pelo teste, você ajustou o modelo a ele. Para escolher, use a validação.", "Tamanho não resolve o vício da escolha."],
               "Treino ensina; validação escolhe; teste avalia uma vez só."),
-        concreto("Lista, simulado e vestibular", "<p>O estudante resolve a <b>lista de exercícios</b> (treino), faz <b>simulados</b> para decidir o que revisar (validação) e, no fim, faz o <b>vestibular</b> (teste), uma única vez. Se ele visse a prova antes, a nota não diria nada.</p>"),
+        texto('Por que três conjuntos, e não dois',
+              '<p>A documentação do scikit-learn chama de <b>erro metodológico</b> aprender os parâmetros e testar '
+              'nos mesmos dados: um modelo que só repetisse os rótulos já vistos teria nota perfeita e não '
+              'acertaria nada de novo. O <i>Python Data Science Handbook</i> mostra isso na prática: um '
+              'classificador de vizinho mais próximo, que apenas guarda os dados, acerta 100% no próprio treino e '
+              'cerca de 90% em dados separados.</p>'
+              + '<p><b>O problema de ter só treino e teste.</b> Imagine treinar, olhar a nota no teste, mudar uma '
+              'configuração e repetir várias vezes. Aos poucos, o modelo se ajusta às peculiaridades do teste, como '
+              'um professor que “ensina para a prova”. O scikit-learn descreve o mesmo efeito como um vazamento: o '
+              'conhecimento sobre o teste entra no modelo pelas suas decisões, e a nota deixa de medir a '
+              'generalização.</p>'
+              + '<p><b>O papel de cada parte:</b></p><ul><li><b>Treino:</b> o modelo aprende os parâmetros '
+              'aqui.</li><li><b>Validação:</b> você compara versões e escolhe configurações (os '
+              '<b>hiperparâmetros</b>).</li><li><b>Teste:</b> confirma o resultado no fim, depois das '
+              'escolhas.</li></ul><p>Mesmo assim, validação e teste se “desgastam” com o uso repetido: quanto mais '
+              'decisões você toma com os mesmos dados, menor a confiança no resultado. A recomendação é renová-los '
+              'com dados novos quando possível.</p>'
+              + '<p><b>O que faz um bom conjunto de teste.</b> Ele precisa ser grande o bastante para dar um '
+              'resultado estatisticamente significativo e representar os dados como um todo. E não pode ter '
+              '<b>duplicatas</b> do treino. No exemplo do curso, um detector de spam chega a 99% no treino e também '
+              'no teste. O motivo era que o mesmo e-mail aparecia nos dois conjuntos.</p>'
+              + '<p><b>Embaralhar ou não?</b> Embaralhar antes de dividir ajuda as partes a ficarem parecidas entre '
+              'si. A exceção são dados em que a ordem importa, como notícias ordenadas por data: embaralhar faria o '
+              'modelo ser testado em exemplos quase iguais, próximos no tempo, aos do treino, e a nota sairia '
+              'inflada.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Como dividir o conjunto '
+              'de dados original”</a>, <a href="https://scikit-learn.org/stable/modules/cross_validation.html" '
+              'target="_blank" rel="noopener">scikit-learn, “Cross-validation: evaluating estimator performance” '
+              '(introdução e “A note on shuffling”)</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.03-hyperparameters-and-model-validation.html" '
+              'target="_blank" rel="noopener"><i>Python Data Science Handbook</i>, seção 5.3</a>.</i></p>',
+              rot='Teoria · Curso Intensivo do Google e scikit-learn'),
         nota("As três partes", [
             ("Treino (~70%)", "aprender", "O modelo ajusta os parâmetros aqui."),
             ("Validação (~15%)", "escolher", "Compara modelos e hiperparâmetros."),
@@ -139,8 +227,63 @@ AULAS["Overfitting e underfitting"] = aula(
         chute("Acurácia no treino: 99%. Na validação: 71%. Qual o diagnóstico?", ["Underfitting.", "Overfitting.", "Modelo perfeito."], 1,
               ["Underfitting teria resultado ruim também no treino.", "Isso! A distância grande entre treino e validação mostra que o modelo decorou em vez de generalizar.", "71% na validação, longe do treino, não é perfeito."],
               "Treino ruim → underfitting. Treino ótimo e validação ruim → overfitting."),
-        concreto("Três alunos", "<p>O primeiro não estudou: erra a lista e a prova (<b>underfitting</b>). O segundo <b>decorou</b> as respostas da lista: 10 na lista, 4 na prova (<b>overfitting</b>). O terceiro entendeu a matéria: vai bem nas duas (<b>generalização</b>).</p>"),
-        crianca("<p>Desenhe uma linha passando pelos pontos. Uma reta reta demais nem chega perto deles. Um rabisco que passa exatamente por cada ponto fica maluco entre eles. A boa curva passa <b>perto</b> de todos, sem zigue-zague.</p>"),
+        texto('O que é, como detectar e o que causa',
+              '<p><b>Overfitting</b> é criar um modelo que se ajusta tanto ao treino, a ponto de memorizá-lo, que '
+              'erra em dados novos. <b>Underfitting</b> é o oposto: o modelo não vai bem nem no treino. O curso '
+              'compara o primeiro a um produto que funciona no laboratório e falha no mundo real; o segundo não '
+              'funciona direito nem no laboratório. O objetivo é a <b>generalização</b>: boas previsões em dados '
+              'novos.</p>'
+              + '<p><b>Como detectar: a curva de generalização.</b> É um gráfico com duas curvas de perda, a do '
+              'treino e a da validação, ao longo das iterações. No modelo bem ajustado, as duas têm formato '
+              'parecido. No overfitting, elas começam juntas e depois divergem: a perda do treino cai ou '
+              'estabiliza, enquanto a da validação <b>sobe</b>.</p>'
+              + '<p><b>O que causa.</b> Em geral, um destes dois problemas, ou ambos: o treino não representa bem os '
+              'dados reais, ou o modelo é complexo demais.</p><p>Para um modelo generalizar, o curso lista três '
+              'condições: os exemplos são independentes entre si e vêm da mesma distribuição; essa distribuição não '
+              'muda muito com o tempo; e treino, validação e teste são parecidos. Prever a popularidade de séries '
+              'com dez anos de histórico esbarra na segunda, porque o gosto do público muda.</p>'
+              + '<p><b>O que fazer contra o overfitting:</b></p><ul><li>simplificar o modelo, por exemplo reduzindo o '
+              'número de atributos;</li><li>aumentar a <b>regularização</b>, que penaliza a complexidade: em vez de '
+              'minimizar só a perda, o treino minimiza <i>perda + complexidade</i>;</li><li>conferir se treino e '
+              'teste são estatisticamente equivalentes.</li></ul><p>As duas metas competem: quando a complexidade '
+              'aumenta, a perda no treino tende a cair, e vice-versa. O trabalho é achar o meio-termo. Você verá as '
+              'regularizações L1 e L2 na aula de Lasso e Ridge.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Overfitting”</a>, <a '
+              'href="https://developers.google.com/machine-learning/crash-course/overfitting/model-complexity?hl=pt-br" '
+              'target="_blank" rel="noopener">“Complexidade do modelo”</a> e <a '
+              'href="https://developers.google.com/machine-learning/crash-course/overfitting/interpreting-loss-curves?hl=pt-br" '
+              'target="_blank" rel="noopener">“Como interpretar curvas de perda”</a>.</i></p>',
+              rot='Teoria · Curso Intensivo do Google'),
+        texto('Viés, variância e a curva de validação',
+              '<p>O erro de um modelo em dados novos pode ser decomposto em três partes, segundo o guia do '
+              'scikit-learn:</p><ul><li><b>Viés:</b> o erro médio do modelo considerando diferentes conjuntos de '
+              'treino. É alto quando o modelo é simples demais para o problema.</li><li><b>Variância:</b> o quanto '
+              'o modelo muda quando o conjunto de treino muda. É alta quando ele acompanha até o '
+              'ruído.</li><li><b>Ruído:</b> uma propriedade dos dados, que não depende do modelo.</li></ul>'
+              + '<p><b>O exemplo dos polinômios.</b> O guia ajusta três polinômios a pontos com ruído tirados de uma '
+              'curva de cosseno. O de grau 1 é uma reta e não consegue acompanhar a curva: viés alto. O de grau 4 '
+              'se aproxima quase perfeitamente dela. O de grau 15 passa pelos pontos de treino, mas se afasta da '
+              'curva verdadeira: variância alta. O segundo exercício desta aula repete essa experiência com outros '
+              'graus e outra curva.</p>'
+              + '<p><b>Como reconhecer pelas notas</b> (aqui, nota maior é melhor):</p><ul><li>treino baixo e '
+              'validação baixa, próximos um do outro: viés alto, underfitting;</li><li>treino alto e validação bem '
+              'pior: variância alta, overfitting.</li></ul><p>A <b>curva de validação</b> mostra as duas notas '
+              'conforme a complexidade aumenta. A do treino costuma ficar acima e continuar subindo; a da validação '
+              'sobe, atinge um máximo e cai. Esse máximo indica a complexidade adequada.</p>'
+              + '<p><b>E mais dados, ajuda?</b> Mais dados de treino reduzem a <i>variância</i>. Se o problema é '
+              'viés, a saída é um modelo mais flexível. VanderPlas chama a atenção para isso: a resposta para “meu '
+              'modelo está ruim, e agora?” costuma ser contraintuitiva, porque um modelo mais complicado pode '
+              'piorar o resultado, e juntar mais exemplos pode não melhorar nada.</p>'
+              + '<p><i>Fontes: <a href="https://scikit-learn.org/stable/modules/learning_curve.html" target="_blank" '
+              'rel="noopener">scikit-learn, “Validation curves: plotting scores to evaluate models”</a>, <a '
+              'href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html" '
+              'target="_blank" rel="noopener">“Underfitting vs. Overfitting”</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.03-hyperparameters-and-model-validation.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.3, “The '
+              'Bias-variance trade-off”</a>.</i></p>',
+              rot='Teoria · scikit-learn e Python Data Science Handbook'),
         ver("o que o vídeo chama de viés (bias) e de variância"),
         tabela("Diagnóstico e remédio", ["Sintoma", "Diagnóstico", "Remédios"], [
             ["Erro alto no treino e na validação", "underfitting (viés alto)", "modelo mais complexo, mais atributos, treinar mais"],
@@ -227,7 +370,39 @@ AULAS["Validação cruzada"] = aula(
         chute("No 5-fold, quantas vezes o modelo é treinado?", ["1", "5", "25"], 1,
               ["Uma vez seria uma separação simples.", "Isso! Cada uma das 5 partes serve de validação uma vez, enquanto as outras 4 treinam.", "Seriam 25 com 5 repetições de 5-fold."],
               "Cada exemplo é usado para validar exatamente uma vez."),
-        concreto("O rodízio de juízes", "<p>Para julgar um campeonato com justiça, cada jurado avalia uma rodada e nenhum avalia sempre o mesmo competidor. No k-fold, cada parte dos dados é “jurada” uma vez, e a nota final é a média de todas.</p>"),
+        texto('k-fold e suas variantes',
+              '<p>Separar um conjunto de validação tem dois custos, segundo o scikit-learn: sobram menos exemplos '
+              'para treinar, e o resultado pode depender de um sorteio específico de quem caiu em cada parte. A '
+              '<b>validação cruzada</b> resolve os dois. Com ela, o conjunto de validação separado deixa de ser '
+              'necessário, mas o de <b>teste continua guardado</b> para a avaliação final.</p>'
+              + '<p><b>O k-fold.</b> O treino é dividido em k partes (<i>folds</i>). Para cada uma, o modelo é '
+              'treinado nas outras k − 1 e avaliado na que ficou de fora. A nota final é a <b>média</b> das k '
+              'notas. Custa mais processamento, porque são k treinos, mas aproveita melhor os dados, o que pesa '
+              'quando há poucos. No caso extremo, o <i>leave-one-out</i>, cada parte tem um único exemplo: 150 '
+              'exemplos significam 150 treinos.</p>'
+              + '<p>Olhe também o <b>desvio padrão</b>. No exemplo da documentação, as cinco notas foram 0,96, 1,00, '
+              '0,96, 0,96 e 1,00: média de 0,98 com desvio de 0,02. Um desvio grande avisa que a nota depende muito '
+              'de quais dados caíram em cada parte.</p>'
+              + py('from sklearn.model_selection import cross_val_score\nscores = cross_val_score(clf, X, y, cv=5)\nprint(scores.mean(), scores.std())')
+              + '<p><b>Escolha a variante pelo tipo de dado:</b></p><ul><li><code>StratifiedKFold</code>: mantém em '
+              'cada parte quase a mesma proporção de classes do conjunto completo. Importa quando uma classe é '
+              'rara. Com <code>cv=5</code> e um classificador, o <code>cross_val_score</code> já a usa por '
+              'padrão.</li><li><code>GroupKFold</code>: impede que o mesmo grupo apareça no treino e na validação. '
+              'Serve, por exemplo, quando há várias medições da mesma pessoa e você quer saber se o modelo funciona '
+              'com pessoas novas.</li><li><code>TimeSeriesSplit</code>: treina no passado e valida no período '
+              'seguinte, e o treino cresce a cada rodada. É a escolha para séries temporais.</li></ul>'
+              + '<p><b>Dois cuidados.</b> O <code>KFold</code> não embaralha por padrão: se os dados estão ordenados '
+              'por classe, embaralhar antes pode ser essencial. E qualquer pré-processamento, como a padronização, '
+              'deve ser aprendido só com a parte de treino de cada rodada. Um <code>Pipeline</code> faz isso '
+              'automaticamente.</p>'
+              + '<p><i>Fontes: <a href="https://scikit-learn.org/stable/modules/cross_validation.html" '
+              'target="_blank" rel="noopener">scikit-learn, “Cross-validation: evaluating estimator performance” '
+              '(seções “Computing cross-validated metrics”, “Stratified K-fold”, “Group K-fold”, “Time Series '
+              'Split” e “A note on shuffling”)</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.03-hyperparameters-and-model-validation.html" '
+              'target="_blank" rel="noopener"><i>Python Data Science Handbook</i>, seção 5.3, “Model validation via '
+              'cross-validation”</a>.</i></p>',
+              rot='Teoria · documentação do scikit-learn'),
         passos("Como funciona o 5-fold", [
             ("Divida os dados em 5 partes iguais.", "Depois de embaralhar."),
             ("Rodada 1: treine nas partes 2 a 5 e valide na parte 1.", "Guarde a nota."),
@@ -309,7 +484,46 @@ AULAS["Engenharia de atributos (feature engineering)"] = aula(
         chute("Para prever o preço de um imóvel, qual atributo novo provavelmente ajuda mais?", ["O número da linha na planilha.", "Preço por metro quadrado do bairro.", "A cor da fachada."], 1,
               ["O número da linha não tem relação com o preço.", "Isso! Ele resume a informação de localização, a mais importante em imóveis.", "Pode até influenciar, mas muito menos."],
               "Bons atributos vêm de entender o problema, não de testar aleatoriamente."),
-        concreto("O médico e o exame", "<p>O peso e a altura sozinhos dizem algo. Mas o médico calcula o <b>IMC</b>: uma combinação dos dois que separa muito melhor quem tem risco. Feature engineering é criar os “IMCs” do seu problema.</p>"),
+        texto('Transformar informação em colunas úteis',
+              '<p>VanderPlas define <b>engenharia de atributos</b> como pegar a informação que você tem sobre o '
+              'problema e transformá-la em números para montar a matriz de atributos, com uma linha por exemplo e '
+              'uma coluna por atributo. No mundo real, os dados raramente chegam prontos nesse formato.</p>'
+              + '<p><b>As transformações mais comuns:</b></p><ul><li><b>Categorias:</b> one-hot, uma coluna 0/1 para '
+              'cada valor, como você viu na Fase 2.</li><li><b>Textos:</b> contar palavras '
+              '(<code>CountVectorizer</code>). Como a contagem dá peso demais às palavras muito frequentes, o '
+              '<b>TF-IDF</b> pondera cada palavra pela frequência com que ela aparece nos '
+              'documentos.</li><li><b>Valores ausentes:</b> preencher com a média, a mediana ou o valor mais '
+              'frequente, o que se chama <i>imputação</i>.</li><li><b>Atributos derivados:</b> calcular colunas '
+              'novas a partir das existentes.</li></ul>'
+              + '<p><b>Por que derivar funciona.</b> No exemplo do livro, uma regressão linear não acompanha dados em '
+              'curva. Acrescentando as colunas x² e x³, a <i>mesma</i> regressão passa a acompanhar. O modelo não '
+              'mudou: a entrada mudou. Melhorar o resultado transformando a entrada é uma ideia que volta em '
+              'métodos mais avançados, como o SVM.</p>'
+              + '<p><b>Agrupar em faixas</b> (<i>binning</i>). O curso do Google usa o número de compradores e a '
+              'temperatura do dia. A relação não é uma reta: há mais gente quando a temperatura está agradável. '
+              'Dividir a temperatura em três faixas deixa o modelo aprender um peso para cada uma. Faixas demais '
+              'atrapalham, porque cada uma precisa de exemplos suficientes.</p>'
+              + '<p><b>O que faz um bom atributo numérico:</b></p><ul><li><b>Nome e unidade claros:</b> '
+              '<code>house_age_years: 27</code>, e não <code>house_age: 851472000</code>.</li><li><b>Valores '
+              'conferidos:</b> uma idade de 224 anos é erro de dados.</li><li><b>Sem “valores mágicos”:</b> não use '
+              '−1 para dizer “não medido”, porque o modelo o leria como uma medida. Crie uma segunda coluna que '
+              'diga se o valor existe.</li></ul>'
+              + '<p><b>O limite: vazamento.</b> O scikit-learn define <i>data leakage</i> como usar, na construção do '
+              'modelo, uma informação que não estaria disponível na hora da previsão. A nota sai otimista e o '
+              'modelo falha em produção. Para cada coluna criada, pergunte: eu teria esse valor no momento de '
+              'prever?</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.04-feature-engineering.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.4, '
+              '“Feature Engineering”</a>, <a '
+              'href="https://developers.google.com/machine-learning/crash-course/numerical-data/binning?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Agrupamento por '
+              'classes”</a>, <a '
+              'href="https://developers.google.com/machine-learning/crash-course/numerical-data/qualities-of-good-numerical-features?hl=pt-br" '
+              'target="_blank" rel="noopener">“Qualidades de bons atributos numéricos”</a> e <a '
+              'href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage" target="_blank" '
+              'rel="noopener">scikit-learn, “Data leakage”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e Curso Intensivo do Google'),
         nota("Receitas que funcionam", [
             ("Datas → dia da semana, mês, feriado, “dias desde”", "tempo", "Ciclos e recência."),
             ("Razões e diferenças", "combinações", "Preço/m², gasto/renda, idade − idade média do grupo."),
@@ -377,8 +591,72 @@ AULAS["Regressão linear"] = aula(
         chute("Um modelo de preços diz: preço = 3.000 × área + 50.000. O que significa o 3.000?", ["O preço mínimo de um imóvel.", "Cada metro quadrado a mais aumenta o preço em 3.000.", "O número de imóveis analisados."], 1,
               ["O preço “de partida” é o 50.000 (o intercepto).", "Isso! O coeficiente diz quanto a saída muda quando o atributo aumenta uma unidade.", "Não tem relação com a quantidade de dados."],
               "O coeficiente é interpretável: essa é uma das grandes forças da regressão linear."),
-        concreto("O taxista", "<p>A corrida custa uma bandeirada fixa mais um valor por quilômetro. Preço = 4,50 × km + 6. Isso é uma regressão linear: <b>b</b> é a bandeirada, <b>w</b> é o preço por km. Com os recibos de várias corridas, dá para descobrir os dois números.</p>"),
-        crianca("<p>Estique um elástico por cima de pontos num papel, tentando passar perto de todos. A posição em que o elástico “descansa”, puxado igualmente por todos os pontos, é a melhor reta.</p>"),
+        texto('O modelo, os parâmetros e a perda',
+              '<p>O curso do Google define a regressão linear como a técnica que encontra a relação entre os '
+              'atributos e um rótulo numérico. O exemplo é prever quantas milhas um carro faz por galão a partir do '
+              'peso. Nos dados, quanto mais pesado o carro, menor o rendimento, e uma reta resume bem essa '
+              'tendência.</p>'
+              + "<p><b>A equação.</b> Em ML, a reta da escola é escrita como y' = b + w₁x₁:</p><ul><li><b>y'</b> é a "
+              'previsão e <b>x₁</b> é o atributo de entrada;</li><li><b>w₁</b> é o <b>peso</b>, a inclinação da '
+              'reta;</li><li><b>b</b> é o <b>viés</b> (<i>bias</i>), o valor onde a reta cruza o eixo '
+              'y.</li></ul><p>O peso e o viés são os <b>parâmetros</b>: são eles que o treino calcula. No exemplo, '
+              "o resultado é y' = 34 − 4,6·x₁, com x₁ em milhares de libras. Um carro de 4 mil libras teria "
+              'previsão de 34 − 4,6 × 4 = 15,6 milhas por galão. O sinal negativo diz que o rendimento cai quando o '
+              'peso sobe.</p>'
+              + "<p><b>Mais de um atributo.</b> Cada um ganha o próprio peso: y' = b + w₁x₁ + w₂x₂ + … No caso do "
+              'carro, entrariam cilindrada, aceleração e potência. Com dois atributos, o modelo deixa de ser uma '
+              'reta e vira um plano.</p>'
+              + '<p><b>Como medir o erro.</b> A <b>perda</b> mede a distância entre a previsão e o valor real, sem '
+              'importar a direção. Por isso o sinal é removido, de um destes jeitos:</p><ul><li><b>MAE:</b> a média '
+              'dos valores absolutos das diferenças.</li><li><b>MSE:</b> a média das diferenças ao '
+              'quadrado.</li><li><b>RMSE:</b> a raiz do MSE, que volta à escala do rótulo e fica mais fácil de '
+              'interpretar.</li></ul>'
+              + '<p><b>O efeito do quadrado.</b> Ele aumenta os erros grandes e diminui os menores que 1. Por isso um '
+              'modelo treinado com MSE se aproxima mais dos <b>outliers</b>, e um treinado com MAE fica mais perto '
+              'da maioria dos pontos. A escolha depende de quanto um valor extremo deve pesar.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/crash-course/linear-regression?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, Curso Intensivo de Machine Learning, “Regressão linear”</a>, '
+              '<a '
+              'href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=pt-br" '
+              'target="_blank" rel="noopener">“Regressão linear: perda”</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.06-linear-regression.html" '
+              'target="_blank" rel="noopener"><i>Python Data Science Handbook</i>, seção 5.6</a>.</i></p>',
+              rot='Teoria · Curso Intensivo do Google'),
+        texto('Dois caminhos até a melhor reta',
+              '<p><b>Caminho 1: mínimos quadrados.</b> O <code>LinearRegression</code> do scikit-learn procura os '
+              'coeficientes que minimizam a soma dos quadrados das diferenças entre o observado e o previsto. Essa '
+              'conta tem solução direta, sem tentativa e erro. É a fórmula do primeiro exercício.</p>'
+              + py('from sklearn.linear_model import LinearRegression\nreg = LinearRegression().fit([[0, 0], [1, 1], [2, 2]], [0, 1, 2])\nprint(reg.coef_, reg.intercept_)   # os pesos e o viés')
+              + '<p><b>Caminho 2: gradiente descendente.</b> É um processo iterativo, que também serve para modelos '
+              'sem fórmula pronta. O modelo começa com peso e viés próximos de zero e repete:</p><ol><li>calcula a '
+              'perda com os valores atuais;</li><li>descobre em que direção mover o peso e o viés para reduzir a '
+              'perda;</li><li>move os dois um pouco nessa direção.</li></ol>'
+              + '<p><b>Uma volta com números.</b> Nos sete carros do curso, com peso 0 e viés 0, o MSE é 303,71. A '
+              'inclinação da perda é −119,7 para o peso e −34,3 para o viés. Com passo de 0,01, o novo peso é 0 − '
+              '0,01 × (−119,7) ≈ 1,20 e o novo viés é ≈ 0,34. A perda cai para 170,84 e, na sexta linha da tabela '
+              'do curso, já está em 42,17. O sinal de menos na atualização é o que faz o passo ir contra a '
+              'inclinação, ou seja, descer.</p>'
+              + '<p><b>A taxa de aprendizado</b> é o tamanho desse passo. Baixa demais, o modelo demora a convergir. '
+              'Alta demais, ele nunca converge: a perda oscila ou até aumenta. Ela é um <b>hiperparâmetro</b>, '
+              'porque quem escolhe é você; peso e viés são parâmetros, porque quem calcula é o treino. No segundo '
+              'exercício, experimente mudar a taxa e veja o que acontece.</p>'
+              + '<p><b>Um cuidado.</b> Quando dois atributos são muito correlacionados, a solução de mínimos '
+              'quadrados fica sensível a pequenas mudanças nos dados, e os coeficientes variam muito. É a '
+              '<b>multicolinearidade</b>. Um remédio é penalizar coeficientes grandes, como faz a regressão '
+              'Ridge.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=4b4MUYve_U8&t=1086s" target="_blank" rel="noopener">Stanford '
+              'CS229 (2018), aula 2, com Andrew Ng</a>, no canal Stanford Online, <b>de 18:06 a 42:34</b>: o '
+              'gradiente descendente aplicado à regressão linear.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, “Regressão linear: gradiente descendente”</a>, <a '
+              'href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters?hl=pt-br" '
+              'target="_blank" rel="noopener">“Regressão linear: hiperparâmetros”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares" '
+              'target="_blank" rel="noopener">scikit-learn, “Ordinary Least Squares”</a>.</i></p>',
+              rot='Teoria · Curso Intensivo do Google e scikit-learn'),
         ver("como o vídeo mede a distância entre os pontos e a reta (os resíduos)"),
         nota("A reta e o erro", [
             (r"$\hat y = w\,x + b$", "y chapéu", "A previsão. Com vários atributos: $\\hat y = w_1x_1 + \\dots + w_nx_n + b$."),
@@ -482,8 +760,64 @@ AULAS["Árvores de decisão"] = aula(
         chute("Uma árvore sem limite de profundidade, treinada até cada folha ter um exemplo só, tem 100% de acerto no treino. O que esperar na validação?", ["100% também.", "Bem pior: ela decorou o treino.", "Exatamente 50%."], 1,
               ["Seria ótimo, mas quase nunca acontece.", "Isso! Árvores profundas são campeãs de overfitting.", "Não há por que ser exatamente 50%."],
               "Limite a profundidade (<code>max_depth</code>) ou o mínimo de exemplos por folha."),
-        concreto("O jogo das 20 perguntas", "<p>“É um animal? Voa? É maior que um gato?” Cada pergunta divide as possibilidades. A árvore de decisão joga esse jogo com os dados, e escolhe a cada passo a pergunta que mais separa as classes.</p>"),
-        crianca("<p>Separando brinquedos em caixas: primeiro “é de montar?”, depois “é pequeno?”. Uma boa pergunta deixa cada caixa com brinquedos <b>parecidos</b>. Uma pergunta ruim deixa tudo misturado.</p>"),
+        texto('Como a árvore escolhe cada pergunta',
+              '<p>VanderPlas descreve a árvore de decisão como uma série de perguntas feitas para chegar à '
+              'classificação. Numa árvore bem construída, cada pergunta corta as opções mais ou menos pela metade, '
+              'e por isso poucas perguntas bastam mesmo com muitas classes. O difícil é saber <b>qual pergunta '
+              'fazer</b> em cada etapa.</p>'
+              + '<p><b>O formato da pergunta.</b> Em ML, cada nó escolhe <i>um</i> atributo e <i>um</i> valor de '
+              'corte: idade ≤ 30? Os exemplos se dividem em dois grupos, e o processo se repete em cada um deles. '
+              'No fim, cada região recebe a classe da maioria dos seus pontos.</p>'
+              + '<p><b>Impureza: quão misturado está o grupo.</b> O scikit-learn oferece duas medidas principais, '
+              '<b>Gini</b> (a usada nesta aula) e <b>entropia</b>. As duas partem da proporção de cada classe no '
+              'grupo e valem zero quando só há uma classe.</p>'
+              + '<p><b>Como comparar cortes.</b> Um corte gera dois grupos, geralmente de tamanhos diferentes. A nota '
+              'do corte é a média das duas impurezas, <b>ponderada pelo tamanho</b> de cada grupo. Sem o peso, um '
+              'grupo puro com um único exemplo pareceria tão bom quanto um grupo puro com cem. A árvore testa todos '
+              'os atributos e todos os cortes possíveis (os pontos médios entre valores vizinhos) e fica com o de '
+              'menor impureza.</p>'
+              + '<p><b>É uma busca gulosa.</b> Encontrar a melhor árvore possível é um problema computacionalmente '
+              'intratável, então o algoritmo escolhe o melhor corte <i>daquele momento</i>, sem olhar adiante. '
+              'Funciona bem na prática, mas não garante a melhor árvore no conjunto.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=wr9gUr-eWdA&t=54s" target="_blank" rel="noopener">Stanford '
+              'CS229 (2018), aula 9, com Raphael Townshend</a>, no canal Stanford Online, <b>de 0:54 a 21:37</b>: '
+              'como dividir os dados e escolher o critério.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.08-random-forests.html" target="_blank" '
+              'rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.8, “Decision Trees and '
+              'Random Forests”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/tree.html#mathematical-formulation" target="_blank" '
+              'rel="noopener">scikit-learn, “Decision Trees: Mathematical formulation”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
+        texto('Pontos fortes, limites e controle do tamanho',
+              '<p><b>Por que usar:</b></p><ul><li>é fácil de entender e pode ser desenhada;</li><li>exige pouco '
+              'preparo: não precisa normalizar os dados;</li><li>é um modelo de “caixa branca”: cada previsão se '
+              'explica pela sequência de condições que o exemplo seguiu.</li></ul>'
+              + '<p><b>Os limites:</b></p><ul><li><b>Overfitting.</b> A árvore pode crescer até criar regras que só '
+              'valem para o treino. No exemplo de VanderPlas, com profundidade 5 já aparece uma região alta e '
+              'estreita que reflete o ruído, não os dados.</li><li><b>Instabilidade.</b> Uma pequena variação nos '
+              'dados pode gerar uma árvore completamente diferente.</li><li><b>Previsão em degraus.</b> Cada região '
+              'tem um valor constante, então a árvore não extrapola bem para fora do intervalo que '
+              'viu.</li><li><b>Classes desequilibradas.</b> Se uma classe domina, a árvore tende a favorecê-la. A '
+              'recomendação é balancear antes.</li></ul>'
+              + '<p><b>Como controlar o tamanho.</b> A documentação sugere pontos de '
+              'partida:</p><ul><li><code>max_depth=3</code> para começar: veja como a árvore se ajusta e depois '
+              'aumente. Cada nível a mais dobra o número de exemplos necessários para preencher a '
+              'árvore.</li><li><code>min_samples_leaf=5</code> como valor inicial: impede folhas decididas por '
+              'pouquíssimos exemplos. Um número pequeno demais leva ao overfitting; um grande demais impede a '
+              'árvore de aprender.</li></ul>'
+              + py('from sklearn.datasets import load_iris\nfrom sklearn.tree import DecisionTreeClassifier, export_text\nX, y = load_iris(return_X_y=True)\narvore = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)\nprint(export_text(arvore))   # as perguntas aprendidas, em texto')
+              + '<p>A outra saída é a <b>poda</b>: deixar a árvore crescer e depois remover ramos, trocando um pouco '
+              'de acerto no treino por uma árvore menor. E a instabilidade tem um remédio próprio, que é combinar '
+              'muitas árvores: o assunto da próxima aula.</p>'
+              + '<p><i>Fontes: <a href="https://scikit-learn.org/stable/modules/tree.html" target="_blank" '
+              'rel="noopener">scikit-learn, “Decision Trees” (introdução, “Tips on practical use” e “Minimal '
+              'Cost-Complexity Pruning”)</a> e <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.08-random-forests.html" target="_blank" '
+              'rel="noopener"><i>Python Data Science Handbook</i>, seção 5.8, “Decision trees and '
+              'over-fitting”</a>.</i></p>',
+              rot='Teoria · documentação do scikit-learn'),
         ver("como o vídeo decide qual pergunta vai no topo da árvore"),
         nota("Como a árvore escolhe", [
             (r"$\text{Gini} = 1 - \sum_k p_k^2$", "impureza de Gini", "0 = grupo puro (uma classe só); 0,5 = meio a meio (duas classes)."),
@@ -574,7 +908,44 @@ AULAS["Random Forest"] = aula(
         chute("Cada árvore de uma floresta acerta 70% das vezes, e os erros são independentes. Como fica a votação de 101 árvores?", ["70%.", "Bem acima de 70%.", "Abaixo de 70%."], 1,
               ["A votação faz diferença quando os erros não andam juntos.", "Isso! Com erros independentes, a maioria acerta quase sempre. O desafio é fazer as árvores serem diferentes entre si.", "Votar entre modelos melhores que o acaso não piora."],
               "O segredo da floresta é a <b>diversidade</b> das árvores."),
-        concreto("Adivinhar o peso do boi", "<p>Numa feira, centenas de pessoas chutaram o peso de um boi. Nenhum chute era bom sozinho, mas a <b>média</b> de todos ficou quase exata. Erros diferentes se cancelam. A floresta aplica isso às árvores.</p>"),
+        texto('Por que muitas árvores erram menos que uma',
+              '<p>A floresta aleatória é um método de <b>ensemble</b>: junta os resultados de vários modelos '
+              'simples. VanderPlas destaca o que há de surpreendente nisso: o voto da maioria pode acertar mais do '
+              'que <i>qualquer</i> um dos modelos que votaram.</p>'
+              + '<p><b>De onde vem o ganho.</b> O livro treina duas árvores, cada uma com metade dos dados. Elas '
+              'concordam onde a classe é clara e discordam nas regiões incertas entre os grupos. Como cada uma '
+              'sofre overfitting de um jeito, combinar as respostas reduz esse efeito. Essa ideia se chama '
+              '<b>bagging</b>.</p>'
+              + '<p><b>As duas fontes de acaso.</b> Árvores iguais errariam igual, então é preciso torná-las '
+              'diferentes:</p><ul><li><b>nos exemplos:</b> cada árvore treina com uma amostra sorteada <i>com '
+              'reposição</i> (o <i>bootstrap</i>);</li><li><b>nos atributos:</b> cada divisão pode considerar só um '
+              'subconjunto sorteado deles.</li></ul><p>Com isso, os erros ficam menos ligados entre si, e parte '
+              'deles se cancela na média. O resultado é menos <b>variância</b>, às vezes com um pequeno aumento do '
+              'viés.</p>'
+              + '<p><b>Os parâmetros que mais importam:</b></p><ul><li><code>n_estimators</code>: o número de '
+              'árvores. Mais é melhor, porém mais lento, e a partir de certo ponto o ganho deixa de ser '
+              'significativo.</li><li><code>max_features</code>: quantos atributos cada divisão considera. Menos '
+              'atributos reduzem mais a variância e aumentam mais o viés. Para classificação, <code>"sqrt"</code> é '
+              'um bom padrão.</li></ul>'
+              + '<p><b>Uma avaliação de brinde.</b> Os exemplos que ficaram fora do sorteio de uma árvore servem para '
+              'testá-la. Com <code>oob_score=True</code>, o scikit-learn usa essa sobra (<i>out-of-bag</i>) para '
+              'estimar o erro em dados novos.</p>'
+              + '<p><b>Antes do exercício.</b> Ele simula árvores totalmente <b>independentes</b>, o caso ideal. '
+              'Árvores reais treinam com dados parecidos e erram juntas em parte dos casos, então o ganho costuma '
+              'ser menor. Outra diferença: o <code>RandomForestClassifier</code> não conta votos, ele tira a média '
+              'das probabilidades de cada árvore.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=wr9gUr-eWdA&t=3173s" target="_blank" rel="noopener">Stanford '
+              'CS229 (2018), aula 9, com Raphael Townshend</a>, no canal Stanford Online, <b>de 52:53 a '
+              '1:11:08</b>: métodos de ensemble, bagging e florestas aleatórias.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.08-random-forests.html" target="_blank" '
+              'rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.8, “Ensembles of '
+              'Estimators: Random Forests”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/ensemble.html#random-forests-and-other-randomized-tree-ensembles" '
+              'target="_blank" rel="noopener">scikit-learn, “Random forests and other randomized tree '
+              'ensembles”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         nota("Como a floresta cria diversidade", [
             ("Bootstrap", "amostra com reposição", "Cada árvore treina numa amostra sorteada dos dados (algumas linhas repetem, outras ficam de fora)."),
             ("<code>max_features</code>", "atributos sorteados", "Em cada divisão, só um subconjunto aleatório de colunas pode ser usado."),
@@ -642,7 +1013,46 @@ AULAS["Gradient Boosting (XGBoost, LightGBM)"] = aula(
         chute("O primeiro modelo previu 100 para uma casa que vale 130. O que a segunda árvore do boosting tenta prever?", ["130.", "O resíduo: 30.", "100 de novo."], 1,
               ["Ela não recomeça do zero.", "Isso! Cada nova árvore aprende o que falta: o erro do conjunto até agora.", "Repetir não corrige nada."],
               "Previsão final = previsão inicial + correção 1 + correção 2 + ..."),
-        concreto("O golfista", "<p>A primeira tacada leva a bola perto do buraco. As seguintes são tacadas curtas, cada uma corrigindo o que faltou. Ninguém tenta acertar de uma vez: o boosting soma pequenas correções até chegar.</p>"),
+        texto('Um modelo forte feito de modelos fracos',
+              '<p>O curso do Google descreve o gradient boosting com dois personagens: um modelo <b>fraco</b>, em '
+              'geral uma árvore pequena, e um modelo <b>forte</b>, formado pela soma de vários fracos. A cada '
+              'etapa, um novo modelo fraco é treinado para prever o <b>erro</b> do modelo forte atual, e o '
+              'resultado entra na soma para reduzir esse erro.</p>'
+              + '<p><b>Por que uma árvore por vez.</b> A documentação do XGBoost explica que seria intratável '
+              'aprender todas as árvores ao mesmo tempo. A saída é a estratégia aditiva: manter fixo o que já foi '
+              'aprendido e acrescentar uma árvore nova. A previsão final é a soma das previsões de todas.</p>'
+              + '<p><b>Floresta ou boosting?</b> O tutorial do XGBoost observa que os dois são o <i>mesmo tipo de '
+              'modelo</i>, um conjunto de árvores. O que muda é o treino:</p><ul><li><b>floresta:</b> árvores '
+              'profundas e independentes, que sozinhas sofrem overfitting; combiná-las reduz a '
+              'variância;</li><li><b>boosting:</b> árvores rasas e em sequência, que sozinhas sofrem underfitting; '
+              'cada uma corrige as anteriores.</li></ul>'
+              + '<p><b>A taxa de aprendizado</b> multiplica a contribuição de cada árvore. Taxas menores exigem mais '
+              'árvores, mas costumam dar um erro de teste melhor. O guia do scikit-learn cita a recomendação de '
+              'usar uma taxa pequena, de até 0,1, com muitas árvores e parada antecipada. O exercício usa 0,5 só '
+              'para convergir em poucos passos.</p>'
+              + '<p><b>Parada antecipada</b> (<i>early stopping</i>). Ao contrário da floresta, árvores demais podem '
+              'causar overfitting aqui. Com um conjunto de validação, o treino para quando a nota deixa de melhorar '
+              'por um número definido de rodadas. É o que o laboratório desta aula faz.</p>'
+              + '<p><b>O que dá velocidade.</b> O LightGBM agrupa os valores contínuos em faixas (histogramas), o que '
+              'reduz os cortes a testar. Ele também cresce a árvore pela folha que mais reduz a perda, em vez de '
+              'nível por nível. Com poucos dados, isso pode levar a overfitting, e o <code>max_depth</code> serve '
+              'para limitar. No scikit-learn, o <code>HistGradientBoostingClassifier</code> foi inspirado nele.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=wr9gUr-eWdA&t=4268s" target="_blank" rel="noopener">Stanford '
+              'CS229 (2018), aula 9, com Raphael Townshend</a>, no canal Stanford Online, <b>de 1:11:08 até o '
+              'fim</b>: introdução ao boosting.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developers.google.com/machine-learning/decision-forests/intro-to-gbdt?hl=pt-br" '
+              'target="_blank" rel="noopener">Google, “Árvores de decisão com aumento de gradiente”</a>, <a '
+              'href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html" target="_blank" '
+              'rel="noopener">XGBoost, “Introduction to Boosted Trees”</a>, <a '
+              'href="https://xgboost.readthedocs.io/en/stable/python/python_intro.html#early-stopping" '
+              'target="_blank" rel="noopener">“Early Stopping”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/ensemble.html#shrinkage-via-learning-rate" '
+              'target="_blank" rel="noopener">scikit-learn, “Shrinkage via learning rate”</a> e <a '
+              'href="https://lightgbm.readthedocs.io/en/stable/Features.html" target="_blank" '
+              'rel="noopener">LightGBM, “Features”</a>.</i></p>',
+              rot='Teoria · Google, XGBoost e scikit-learn'),
         ver("como o vídeo calcula os resíduos e os soma à previsão anterior"),
         nota("As peças do boosting", [
             ("$F_0$ = média de y", "ponto de partida", "A previsão mais simples possível."),
@@ -743,7 +1153,37 @@ AULAS["K-Means e clusterização"] = aula(
         chute("Quantos grupos o K-Means encontra?", ["Ele descobre sozinho.", "Exatamente o k que você escolher.", "Sempre 3."], 1,
               ["Essa é a grande limitação: o k é dado por você.", "Isso! E escolher k bem é metade do trabalho.", "3 é só um exemplo comum."],
               "Use o método do cotovelo, a silhueta ou o conhecimento do negócio."),
-        concreto("Onde abrir as lojas", "<p>Uma rede quer abrir 3 lojas numa cidade. Começa chutando 3 lugares. Cada cliente vai para a loja mais perto. Depois, cada loja muda para o centro dos seus clientes. Repete até as lojas pararem de mudar. É o K-Means.</p>"),
+        texto('O que o K-Means procura e quando ele falha',
+              '<p>O K-Means procura um número <b>predefinido</b> de grupos em dados sem rótulo. VanderPlas resume a '
+              'ideia em duas suposições: o centro de um grupo é a <b>média aritmética</b> dos seus pontos, e cada '
+              'ponto está mais perto do próprio centro que dos outros.</p>'
+              + '<p><b>O algoritmo.</b> Testar todas as divisões possíveis seria caro demais, porque o número delas '
+              'cresce exponencialmente com a quantidade de pontos. Em vez disso, ele chuta os centros e repete duas '
+              'etapas até estabilizar: atribuir cada ponto ao centro mais próximo e mover cada centro para a média '
+              'dos pontos que recebeu. O nome geral desse vaivém é <b>expectation–maximization</b>.</p>'
+              + '<p><b>O que está sendo minimizado.</b> É a <b>inércia</b>: a soma das distâncias ao quadrado entre '
+              'cada ponto e o seu centro. Zero seria o ideal, mas o número não tem uma escala padrão: só dá para '
+              'dizer que menor é melhor.</p>'
+              + '<p><b>O ponto de partida importa.</b> O algoritmo sempre converge, mas pode parar numa solução ruim. '
+              'Há duas defesas: rodar várias vezes e ficar com a menor inércia (<code>n_init</code>), ou espalhar '
+              'bem os centros iniciais, como faz o <b>k-means++</b>, o padrão do scikit-learn.</p>'
+              + '<p><b>Escolher k é com você.</b> Se pedir seis grupos onde há quatro, ele entrega seis sem reclamar. '
+              'Uma ajuda é o <b>coeficiente de silhueta</b>, de −1 a 1, que compara a distância de cada ponto ao '
+              'próprio grupo e ao grupo vizinho. Quanto maior, mais bem definidos os grupos; perto de 0, eles se '
+              'sobrepõem.</p>'
+              + py('from sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\nfor k in range(2, 7):\n    grupos = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)\n    print(k, silhouette_score(X, grupos))')
+              + '<p><b>Quando ele falha.</b> As fronteiras entre os grupos são sempre retas, e a inércia supõe grupos '
+              'compactos e arredondados. Grupos alongados ou em formato de lua são cortados no lugar errado. Para '
+              'esses casos, o livro mostra o <code>SpectralClustering</code>; para muitos dados, o '
+              '<code>MiniBatchKMeans</code>, mais rápido.</p>'
+              + '<p><i>Fontes: <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.11-k-means.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.11, “In '
+              'Depth: k-Means Clustering”</a>, <a '
+              'href="https://scikit-learn.org/stable/modules/clustering.html#k-means" target="_blank" '
+              'rel="noopener">scikit-learn, “K-means”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/clustering.html#silhouette-coefficient" '
+              'target="_blank" rel="noopener">“Silhouette Coefficient”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         passos("Os dois passos que se repetem", [
             ("Escolha k centroides iniciais (ao acaso, ou com k-means++).", "Os “lugares” das lojas."),
             ("<b>Atribuir</b>: cada ponto vai para o centroide mais próximo.", "Distância euclidiana."),
@@ -813,7 +1253,36 @@ AULAS["PCA"] = aula(
         chute("Pontos alinhados quase numa reta diagonal, num gráfico 2D. Quantas dimensões bastam para descrevê-los bem?", ["2", "1", "0"], 1,
               ["A segunda direção quase não tem variação.", "Isso! A posição ao longo da reta diz quase tudo. O PCA acha essa reta.", "Os pontos não estão todos no mesmo lugar."],
               "PCA = encontrar as direções em que os dados se espalham mais."),
-        concreto("A sombra do objeto", "<p>Você pode descrever um avião 3D pela sombra no chão. Uma sombra boa (vista de cima) mostra asas e cauda; uma ruim (vista de frente) vira uma mancha. O PCA escolhe o ângulo da lâmpada que gera a sombra mais informativa.</p>"),
+        texto('Trocar muitas colunas por poucas direções',
+              '<p>O PCA é um método <b>não supervisionado</b> de redução de dimensionalidade. VanderPlas o compara '
+              'com a regressão linear: lá, o objetivo é prever y a partir de x; aqui, é descrever a <i>relação</i> '
+              'entre x e y. Para isso, ele encontra os <b>eixos principais</b> dos dados e passa a usá-los no lugar '
+              'das colunas originais.</p>'
+              + '<p><b>O que ele aprende.</b> Duas coisas:</p><ul><li><b>componentes:</b> as direções dos eixos, '
+              'perpendiculares entre si;</li><li><b>variância explicada:</b> o quanto os dados se espalham em cada '
+              'direção, ou seja, a importância de cada eixo.</li></ul>'
+              + '<p><b>Como ele reduz.</b> Descarta os componentes de menor variância e projeta os dados nos que '
+              'sobraram. A fração de variância cortada mede, aproximadamente, quanta informação se perdeu.</p>'
+              + '<p><b>O exemplo dos dígitos.</b> Cada imagem tem 8 × 8 pixels, ou 64 colunas. Usar só oito pixels '
+              'descarta quase 90% da imagem, e o dígito fica irreconhecível. Já a média somada a oito componentes '
+              'do PCA recupera os traços principais, porque cada componente combina <i>todos</i> os pixels.</p>'
+              + '<p><b>Quantos componentes manter?</b> Olhe a variância explicada <b>acumulada</b>. Nos dígitos, os '
+              '10 primeiros guardam cerca de 75%, e são precisos uns 20 para chegar a 90%. Dois componentes perdem '
+              'bastante informação, mas permitem desenhar os dados num gráfico.</p>'
+              + py('from sklearn.datasets import load_digits\nfrom sklearn.decomposition import PCA\nX = load_digits().data\npca = PCA().fit(X)\nprint(pca.explained_variance_ratio_[:10].sum())   # quanto os 10 primeiros guardam')
+              + '<p><b>Antes de aplicar:</b></p><ul><li><b>Centralizar é parte do método.</b> Subtrai-se a média de '
+              'cada coluna antes do SVD. O scikit-learn faz isso sozinho; no exercício, é você quem '
+              'faz.</li><li><b>A escala não é ajustada.</b> O <code>PCA</code> centraliza, mas não padroniza. Uma '
+              'coluna em milhares domina a variância, então padronize antes quando as unidades forem '
+              'diferentes.</li><li><b>Outliers atrapalham.</b> O livro avisa que o PCA é muito afetado por valores '
+              'extremos.</li></ul>'
+              + '<p><i>Fontes: <a '
+              'href="https://jakevdp.github.io/PythonDataScienceHandbook/05.09-principal-component-analysis.html" '
+              'target="_blank" rel="noopener">Jake VanderPlas, <i>Python Data Science Handbook</i>, seção 5.9, “In '
+              'Depth: Principal Component Analysis”</a> e <a '
+              'href="https://scikit-learn.org/stable/modules/decomposition.html#pca" target="_blank" '
+              'rel="noopener">scikit-learn, “Principal component analysis (PCA)”</a>.</i></p>',
+              rot='Teoria · Python Data Science Handbook e scikit-learn'),
         nota("Os conceitos", [
             ("Centralizar", "subtrair a média", "O PCA trabalha com variações em torno do centro."),
             ("Componente principal 1", "direção de maior variância", "O componente 2 é a de maior variância perpendicular ao 1, e assim por diante."),
