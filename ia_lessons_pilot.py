@@ -477,7 +477,7 @@ PILOT_LOGISTICA = {
                  "perguntas": ["Que exemplo de dados o livro usa para mostrar o problema de ajustar uma reta?",
                                "Como o livro interpreta um aumento de uma unidade em x no log das chances?"]},
                 {"obra": "Dive into Deep Learning, “Softmax Regression”", "url": "https://d2l.ai/chapter_linear-classification/softmax-regression.html",
-                 "secao": "Seção 4.1, até a função de perda (em inglês, com código)",
+                 "secao": "Seção 3.1, até “The Cross-Entropy Loss” (em inglês, com código)",
                  "perguntas": ["Como o softmax generaliza a sigmoide para várias classes?"]},
             ],
             "revisao": [
@@ -671,8 +671,8 @@ PILOT_ATENCAO = {
                  "secao": "Seção 3.2 “Attention” (3.2.1 Scaled Dot-Product Attention e 3.2.2 Multi-Head Attention)",
                  "perguntas": ["Que justificativa os autores dão para dividir por √d_k?",
                                "Por que usar várias cabeças em vez de uma só, segundo o artigo?"]},
-                {"obra": "Dive into Deep Learning, “Attention Scoring Functions”", "url": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/attention-scoring-functions.html",
-                 "secao": "Seção 11.3, até “Scaled Dot-Product Attention” (com código)",
+                {"obra": "Dive into Deep Learning, “Attention Scoring and Masking”", "url": "https://d2l.ai/chapter_attention/attention-scoring.html",
+                 "secao": "Seção 10.2, parte “Dot-Product Attention” (em inglês, com código)",
                  "perguntas": ["Que outra função de pontuação o livro apresenta além do produto escalar?"]},
             ],
             "revisao": [

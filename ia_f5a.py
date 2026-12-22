@@ -239,7 +239,7 @@ print(np.linalg.norm(sem), np.linalg.norm(com))
     ],
     ["Transformer = pilha de blocos (atenção + MLP) com LayerNorm e residuais.", "A saída é uma distribuição sobre o vocabulário.", "Gera texto token a token."],
     "Pré-treino, fine-tuning e RLHF.",
-    livro=("D2L:chapter_attention-mechanisms-and-transformers/transformer", "Seção 11.1, “The Transformer Block”", "Qual a diferença entre pre-norm e pós-norm, segundo o livro?"))
+    livro=("D2L:chapter_transformers/transformer-block", "Seção 11.1, “The Transformer Block”", "Qual a diferença entre pre-norm e pós-norm, segundo o livro?"))
 
 AULAS["Pré-treino, fine-tuning e RLHF (visão geral)"] = aula(
     30,

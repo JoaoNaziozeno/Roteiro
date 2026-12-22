@@ -255,7 +255,7 @@ print(H.shape)
     ],
     ["softmax(QKᵀ/√d + M)V para todos os tokens de uma vez.", "Máscara causal: sem espiar o futuro.", "Multi-head: várias atenções em paralelo, concatenadas."],
     "Positional encoding.",
-    livro=("D2L:chapter_attention-mechanisms-and-transformers/multihead-attention", "Seção 11.5, “Multi-Head Attention”", "Como o livro implementa a divisão em cabeças?"))
+    livro=("D2L:chapter_attention/multihead-attention", "Seção 10.3, “Self-Attention and Multiple Heads”", "Como o livro implementa a divisão em cabeças?"))
 
 AULAS["Positional encoding"] = aula(
     25,
@@ -357,7 +357,7 @@ print(sem_posicao_igual, com_posicao_igual)
     ],
     ["A atenção sozinha ignora a ordem.", "Encoding senoidal: senos e cossenos em várias frequências.", "Modelos modernos usam RoPE."],
     "Encoder vs. decoder (BERT vs. GPT).",
-    livro=("D2L:chapter_attention-mechanisms-and-transformers/self-attention-and-positional-encoding", "Seção 11.6, “Self-Attention and Positional Encoding”", "Que propriedade das posições relativas o livro demonstra?"))
+    livro=("D2L:chapter_attention/positional-information", "Seção 10.4, “Positional Information”", "Que propriedade das posições relativas o livro demonstra?"))
 
 AULAS["Encoder vs. decoder (BERT vs. GPT)"] = aula(
     25,
@@ -686,7 +686,7 @@ print(f"{N:.2e} parâmetros, {D:.2e} tokens, {dias(1e24, 1e15, 1000):.0f} dias")
     ],
     ["A perda cai como lei de potência com parâmetros, dados e computação.", "C ≈ 6·N·D.", "Chinchilla: ~20 tokens por parâmetro para orçamento ótimo."],
     "Chunking e estratégias de recuperação no RAG.",
-    livro=("D2L:chapter_attention-mechanisms-and-transformers/large-pretraining-transformers", "Seção 11.9, “Large-Scale Pretraining with Transformers”", "Que conclusões sobre escala o livro destaca?"))
+    livro=("D2L:chapter_transformers/scaling-laws", "Seção 11.6, “Scaling Laws”", "Quantos tokens por parâmetro o livro indica para um orçamento de treino fixo?"))
 
 AULAS["Chunking e estratégias de recuperação no RAG"] = aula(
     30,
