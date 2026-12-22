@@ -430,7 +430,7 @@ TREINO = {
                     "O alerta de orçamento avisa antes."],
          "x": "Antes de subir qualquer coisa, garanta que um erro não vire uma conta enorme nem uma conta invadida."},
         {"k": "conceito", "pergunta": "Para uma API de ML com pouco tráfego, por onde começar?",
-         "opcoes": ["Um contêiner gerenciado (como Cloud Run, App Runner ou Container Apps)", "Kubernetes com 10 nós", "Um servidor físico próprio", "O seu notebook pessoal ligado 24 horas"],
+         "opcoes": ["Um contêiner gerenciado (como Cloud Run ou Container Apps)", "Kubernetes com 10 nós", "Um servidor físico próprio", "O seu notebook pessoal ligado 24 horas"],
          "correta": 0,
          "porques": ["", "Kubernetes é complexo e caro para pouco tráfego.", "Servidor próprio dá trabalho e custa.", "Notebook pessoal não é servidor."],
          "passos": ["Com pouco tráfego, pague só pelo uso.",
