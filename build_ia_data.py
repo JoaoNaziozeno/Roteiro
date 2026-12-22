@@ -1509,8 +1509,8 @@ def _base_ia_phases():
                             "title": "Certificações (opcional)",
                             "video_url": "https://www.youtube.com/watch?v=TGjq6u8VqK8",
                             "video_label": "▶ AWS · ML Engineer Associate",
-                            "doc_url": "https://aws.amazon.com/certification/certified-machine-learning-specialty/",
-                            "doc_label": "📖 AWS ML Specialty"
+                            "doc_url": "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/",
+                            "doc_label": "📖 AWS ML Engineer Associate"
                         }
                     ]
                 ]

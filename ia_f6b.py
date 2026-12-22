@@ -13,7 +13,50 @@ AULAS["Kubernetes (noção)"] = aula(
         chute("Você declarou 3 réplicas da API e um servidor caiu, levando uma delas. O que o Kubernetes faz?", ["Nada, espera alguém ver.", "Percebe que há 2 em vez de 3 e cria outra em um servidor saudável.", "Desliga as outras duas."], 1,
               ["Isso seria sem orquestração.", "Isso! Ele compara o estado atual com o desejado e corrige a diferença, o tempo todo.", "Pelo contrário."],
               "Você declara o que quer; ele mantém."),
-        concreto("O termostato", "<p>Você não liga e desliga o ar-condicionado a cada minuto: define 23 graus e o termostato faz o resto. No Kubernetes você define “quero 3 cópias da API” e ele liga, desliga e move contêineres para manter isso.</p>"),
+        texto('Você diz o que quer; ele cuida do como',
+              '<p><b>Não é uma lista de ordens.</b> Um script diz: faça A, depois B, depois C. Se cair no meio, '
+              'alguém precisa descobrir onde parou. A documentação do Kubernetes insiste na diferença: ele tem '
+              'vários <b>controladores</b> independentes, e cada um compara o estado atual com o desejado e dá um '
+              'passo para aproximar os dois. O exemplo dela é um termostato. Não importa por que falta uma cópia: '
+              'falta, então cria-se outra. É o que você vai programar no exercício.</p>'
+              + '<p><b>Vivo não é o mesmo que pronto.</b> O Kubernetes faz até três perguntas ao seu '
+              'contêiner:</p><ul><li><b>já iniciou?</b> (startup) Dá tempo para o que demora a subir, como carregar '
+              'um modelo de vários gigabytes;</li><li><b>pode receber pedidos?</b> (readiness) Se não, ele sai da '
+              'distribuição, mas continua rodando;</li><li><b>travou de vez?</b> (liveness) Se sim, é '
+              'reiniciado.</li></ul>'
+              + '<p>Confundir as duas últimas é perigoso. Se um serviço lento por excesso de pedidos for considerado '
+              'travado, o Kubernetes o reinicia. Os pedidos vão para os vizinhos, que ficam lentos e também são '
+              'reiniciados. A documentação chama isso de falha em cascata.</p>'
+              + '<p><b>Trocar de versão sem parar.</b> Por padrão, no máximo 25% das cópias ficam fora durante a '
+              'troca, e no máximo 25% são criadas a mais. Com 4 cópias, há sempre pelo menos 3 no ar e no máximo 5 '
+              'ao todo. Se a versão nova não fica pronta, a troca para. <code>kubectl rollout undo</code> volta à '
+              'anterior.</p>'
+              + '<p><b>Reserva e teto.</b> Cada contêiner declara quanto <b>pede</b> de CPU e memória, e até quanto '
+              '<b>pode</b> usar. O pedido serve para escolher a máquina. O teto age de dois jeitos: quem passa do '
+              'limite de CPU fica mais lento; quem passa do de memória pode ser encerrado. Se a sua API some sem '
+              'mensagem de erro, procure por <code>OOMKilled</code>.</p>'
+              + '<p><b>A conta da escala automática é uma regra de três.</b> Se 4 cópias estão com 90% de uso e o '
+              'alvo é 60%, são necessárias 4 × 90 ÷ 60. O resultado é arredondado para cima, e diferenças de até '
+              '10% são ignoradas, para não ficar criando e removendo cópias à toa:</p>'
+              + py('from math import ceil\ndef replicas(n, uso, alvo):\n    razao = uso / alvo\n    return n if abs(razao - 1) <= 0.1 else ceil(n * razao)\nprint([replicas(4, uso, 60) for uso in (90, 63, 30)])  # [6, 4, 2]')
+              + '<p>Isso é um termostato com números. Para diminuir, ele ainda espera 5 minutos por padrão, caso o '
+              'movimento volte.</p>'
+              + '<p><b>O que ele não faz.</b> Kubernetes não constrói a sua imagem, não traz banco de dados nem '
+              'escolhe o sistema de logs. Tudo isso continua com você, além do próprio cluster. É uma boa razão '
+              'para começar por um serviço que já cuida dessa parte.</p>'
+              + '<p><i>Fontes: <a href="https://kubernetes.io/docs/concepts/overview/" target="_blank" '
+              'rel="noopener">Kubernetes, “Overview”</a>, <a '
+              'href="https://kubernetes.io/docs/concepts/architecture/controller/" target="_blank" '
+              'rel="noopener">“Controllers”</a>, <a '
+              'href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/" '
+              'target="_blank" rel="noopener">“Liveness, Readiness, and Startup Probes”</a>, <a '
+              'href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" '
+              'target="_blank" rel="noopener">“Resource Management for Pods and Containers”</a>, <a '
+              'href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" target="_blank" '
+              'rel="noopener">“Deployments”</a> e <a '
+              'href="https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/" '
+              'target="_blank" rel="noopener">“Horizontal Pod Autoscaling”</a>.</i></p>',
+              rot='Teoria · documentação do Kubernetes'),
         nota("O vocabulário", [
             ("Cluster / nó", "o conjunto de máquinas", "Cada nó é um servidor."),
             ("Pod", "a menor unidade", "Um ou mais contêineres que rodam juntos."),
@@ -83,7 +126,49 @@ AULAS["Filas e processamento assíncrono"] = aula(
         chute("Por que não processar um vídeo de 10 minutos dentro da requisição HTTP?", ["Porque é ilegal.", "A conexão pode cair, o servidor fica preso e o usuário não sabe o que está acontecendo.", "Porque vídeos não cabem em JSON."], 1,
               ["Não há problema legal.", "Isso! Tarefas longas vão para a fila; a API só registra e informa o status.", "Dá para enviar arquivos."],
               "Requisição rápida, trabalho pesado em segundo plano."),
-        concreto("A senha da padaria", "<p>Na padaria cheia, você pega uma senha e vai fazer outra coisa; quando chamam seu número, você busca o pedido. Ninguém fica parado no balcão esperando o pão assar. A senha é o ID da tarefa; os padeiros são os trabalhadores.</p>"),
+        texto('Quando dar baixa na tarefa?',
+              '<p><b>Assíncrono tem dois sentidos.</b> O <code>async</code> do Python faz <b>um</b> programa '
+              'atender outros pedidos enquanto espera a rede. A fila entrega o trabalho a <b>outro</b> programa. Se '
+              'a tarefa é esperar a resposta de uma API, o primeiro ajuda. Se é processar um áudio por minutos, ou '
+              'se não pode sumir quando a API reiniciar, use a fila.</p>'
+              + '<p><b>A pergunta central.</b> O trabalhador pega uma tarefa. Em que momento a fila pode '
+              'apagá-la?</p><ul><li><b>Ao entregar.</b> Se o trabalhador cair no meio, a tarefa se perde: ela roda '
+              '<b>no máximo uma vez</b>;</li><li><b>Ao terminar.</b> Ele manda uma confirmação, o <i>ack</i>. Se '
+              'cair antes, outro refaz: ela roda <b>pelo menos uma vez</b>, e talvez duas.</li></ul>'
+              + '<p>Não há terceira opção de graça. O Celery, muito usado em Python, vem com a primeira: confirma '
+              'logo antes de executar. A segunda é a opção <code>acks_late</code>, recomendada só para tarefas que '
+              'podem ser repetidas sem dano.</p>'
+              + '<p><b>Repetir sem dano.</b> É o que significa <b>idempotente</b>. “Some 10 ao saldo” não é; “o saldo '
+              'do pedido 123 é 50” é. Um jeito comum é guardar o número da tarefa junto com o resultado e, antes de '
+              'cobrar ou enviar um e-mail, conferir se aquele número já foi feito. A documentação da Amazon pede '
+              'isso com todas as letras, porque a mesma mensagem pode chegar duas vezes mesmo sem falha sua.</p>'
+              + '<p><b>O relatório de 40 segundos.</b> No Amazon SQS, a mensagem entregue fica escondida dos outros '
+              'por um prazo, de 30 segundos por padrão. Se o relatório leva 40, ela reaparece aos 30, e um segundo '
+              'trabalhador começa o mesmo relatório. Ninguém errou no código: o prazo é que era menor do que a '
+              'tarefa.</p>'
+              + '<p><b>Fila cheia demora a esvaziar.</b> Chegam 10 tarefas por segundo, e o sistema ficou uma hora '
+              'parado:</p>'
+              + py('acumulado = 10 * 3600  # tarefas\nfor capacidade in (11, 12, 20):\n    print(capacidade, acumulado / (capacidade - 10) / 3600, "h")\n# 11 10.0 h\n# 12 5.0 h\n# 20 1.0 h')
+              + '<p>Enquanto você trata o atraso, o trabalho novo continua chegando. Só a <b>folga</b> reduz a fila. '
+              'Um engenheiro da Amazon descreve o mesmo caso: para se recuperar de uma hora em uma hora, é preciso '
+              'o dobro da capacidade.</p>'
+              + '<p><b>O que medir.</b> O tamanho da fila engana: mil tarefas podem ser um segundo ou um dia de '
+              'trabalho. O mesmo artigo dá mais atenção à <b>idade</b> das mensagens. E pense se vale a pena fazer '
+              'o que está velho: a resposta de um chat que o usuário já fechou pode ir para outra fila, ou ser '
+              'descartada.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html" '
+              'target="_blank" rel="noopener">Amazon SQS, “Visibility timeout”</a>, <a '
+              'href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html" '
+              'target="_blank" rel="noopener">“At-least-once delivery”</a>, <a '
+              'href="https://www.rabbitmq.com/tutorials/tutorial-two-python" target="_blank" '
+              'rel="noopener">RabbitMQ, “Work Queues”</a>, <a '
+              'href="https://docs.celeryq.dev/en/stable/userguide/tasks.html" target="_blank" '
+              'rel="noopener">Celery, “Tasks”</a> e <a '
+              'href="https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/" '
+              'target="_blank" rel="noopener">Amazon Builders\' Library, “Avoiding insurmountable queue '
+              'backlogs”</a>.</i></p>',
+              rot='Teoria · documentação de Amazon SQS, RabbitMQ e Celery'),
         nota("As peças", [
             ("Produtor", "quem cria a tarefa", "A API recebe o pedido e o coloca na fila."),
             ("Fila", "a lista de espera", "Redis, RabbitMQ, SQS, Pub/Sub."),
@@ -180,7 +265,52 @@ AULAS["Redis, Postgres e pgvector"] = aula(
         chute("Onde guardar o resultado de uma chamada cara de LLM que pode ser reaproveitado por 1 hora?", ["No Postgres, para sempre.", "No Redis, com expiração de 1 hora.", "Na memória do navegador."], 1,
               ["Permanente demais e mais lento para isso.", "Isso! Cache com TTL: rápido e se apaga sozinho.", "Outros usuários não aproveitariam."],
               "Redis para o temporário e rápido; Postgres para o permanente."),
-        concreto("O arquivo e a mesa", "<p>O Postgres é o arquivo de aço do escritório: guarda tudo, organizado e seguro. O Redis é a sua mesa: só o que você está usando agora, ao alcance da mão. O que fica muito tempo na mesa é guardado no arquivo ou jogado fora.</p>"),
+        texto('O que cada um promete',
+              '<p><b>O Postgres promete não perder.</b> Uma <b>transação</b> junta vários passos num só: ou todos '
+              'acontecem, ou nenhum. O exemplo da documentação é uma transferência: não pode sair de uma conta sem '
+              'entrar na outra. E, depois que o banco confirma, o registro continua lá mesmo que a máquina caia no '
+              'segundo seguinte.</p>'
+              + '<p><b>O Redis promete ser rápido.</b> Ele trabalha na memória e grava em disco de dois jeitos. Com '
+              'fotos periódicas, uma queda custa os últimos minutos. Com o registro de cada operação, na '
+              'configuração padrão, custa cerca de um segundo. Para um cache, tanto faz. Para um pagamento, '
+              'não.</p>'
+              + '<p><b>Memória cheia: e agora?</b> Você define o limite e a política. Uma delas recusa gravações '
+              'novas. Outra, <code>allkeys-lru</code>, apaga o que está há mais tempo sem uso, e é a sugestão da '
+              'documentação para cache. Cuidado ao misturar: se o cache e a fila de tarefas dividem o mesmo Redis, '
+              'essa política pode apagar tarefas.</p>'
+              + '<p><b>Como usar o cache.</b> O padrão mais comum: procure no cache; se não achar, leia do banco e '
+              'guarde. O problema aparece quando o dado muda:</p>'
+              + py('banco, cache = {"ana": "grátis"}, {}\ndef plano(usuario):\n    if usuario not in cache:\n        cache[usuario] = banco[usuario]\n    return cache[usuario]\nplano("ana")\nbanco["ana"] = "pago"\nprint(plano("ana"))  # grátis: resposta velha\ncache.pop("ana")\nprint(plano("ana"))  # pago')
+              + '<p>A receita é gravar <b>primeiro no banco</b> e depois <b>apagar</b> do cache. A expiração do '
+              'exercício é a rede de segurança para quando alguém esquece. Escolha o prazo pensando em quanto tempo '
+              'uma resposta velha é aceitável.</p>'
+              + '<p><b>Índice comum e índice vetorial.</b> O índice comum é como o do fim de um livro: acha mais '
+              'rápido, com o mesmo resultado. O vetorial, não. Sem índice, o pgvector compara com todos e acerta '
+              'sempre. Com o HNSW, ele fica rápido, mas pode deixar passar algum vizinho. Meça essa perda antes de '
+              'aceitar. <code>hnsw.ef_search</code> maior erra menos e demora mais.</p>'
+              + '<p><b>A surpresa do filtro.</b> Com o HNSW, o <code>WHERE</code> é aplicado <b>depois</b> da busca. '
+              'Por padrão, ela traz 40 candidatos. Se só 10% dos documentos são do setor jurídico, sobram uns 4, e '
+              'você tinha pedido 5. A versão 1.0 do pgvector, de dezembro de 2026, passou a continuar a busca '
+              'sozinha até completar ou chegar a um limite. Nas versões 0.8, isso precisa ser ligado com <code>SET '
+              'hnsw.iterative_scan = strict_order</code>. Outra saída, boa quando o filtro deixa poucas linhas, é '
+              'um índice comum na coluna do filtro: a busca volta a ser exata.</p>'
+              + '<p><b>Faça a conta do espaço.</b> Cada vetor ocupa 4 bytes por dimensão, mais 8. Um milhão de '
+              'trechos com 768 dimensões dá uns 3 GB, fora o índice. O tipo <code>vector</code> aceita índice até '
+              '2.000 dimensões; para vetores maiores, há o <code>halfvec</code>, com metade da precisão, até '
+              '4.000.</p>'
+              + '<p><i>Fontes: <a href="https://www.postgresql.org/docs/current/tutorial-transactions.html" '
+              'target="_blank" rel="noopener">PostgreSQL, “Transactions”</a>, <a '
+              'href="https://www.postgresql.org/docs/current/indexes-intro.html" target="_blank" '
+              'rel="noopener">“Indexes: Introduction”</a>, <a '
+              'href="https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/" target="_blank" '
+              'rel="noopener">Redis, “Persistence”</a>, <a '
+              'href="https://redis.io/docs/latest/develop/reference/eviction/" target="_blank" rel="noopener">“Key '
+              'eviction”</a>, <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside" '
+              'target="_blank" rel="noopener">Microsoft, “Cache-Aside pattern”</a>, <a '
+              'href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector, README</a> e <a '
+              'href="https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md" target="_blank" '
+              'rel="noopener">notas da versão 1.0</a>.</i></p>',
+              rot='Teoria · documentação de PostgreSQL, Redis e pgvector'),
         tabela("Quem guarda o quê", ["Dado", "Onde"], [
             ["usuários, documentos, pedidos", "Postgres"],
             ["embeddings dos documentos (RAG)", "Postgres + pgvector"],
@@ -275,7 +405,48 @@ AULAS["Interfaces com Gradio e Streamlit"] = aula(
         chute("Você quer uma demo de chatbot para o portfólio, publicada hoje, de graça. O caminho mais curto:", ["Construir um front-end em React do zero.", "Gradio + Hugging Face Spaces.", "Um aplicativo de celular."], 1,
               ["Leva dias.", "Isso! Algumas linhas de Python e um repositório no Spaces dão uma URL pública.", "Muito mais trabalho."],
               "Demo rápida primeiro; front-end próprio quando o produto pedir."),
-        concreto("A vitrine", "<p>Uma loja pode ter o melhor produto, mas se a vitrine está vazia ninguém entra. A interface é a vitrine do seu modelo: recrutadores e usuários testam em 30 segundos, sem instalar nada.</p>"),
+        texto('O que acontece entre um clique e outro',
+              '<p><b>No Streamlit, cada clique roda o arquivo inteiro.</b> É a ideia central, e a que mais '
+              'confunde. Quando a pessoa mexe num controle, o seu script é executado de novo, da primeira à última '
+              'linha. Uma variável comum volta ao valor inicial. O que precisa durar vai para um lugar especial, o '
+              '<code>st.session_state</code>. A função abaixo imita esse comportamento:</p>'
+              + py('def script(sessao):\n    cliques = 0                 # recomeça a cada execução\n    cliques += 1\n    sessao["cliques"] = sessao.get("cliques", 0) + 1\n    return cliques, sessao["cliques"]\nsessao = {}\nprint([script(sessao) for _ in range(3)])  # [(1, 1), (1, 2), (1, 3)]')
+              + '<p><b>E o modelo, carrega a cada clique?</b> Carregaria, se você não guardasse. O Streamlit tem dois '
+              'tipos de memória. <code>st.cache_data</code> é para dados, como uma tabela, e devolve uma '
+              '<b>cópia</b> a cada uso. <code>st.cache_resource</code> é para modelos e conexões, e entrega o '
+              '<b>mesmo objeto</b> a todos os visitantes. Por isso, não altere o que vem do segundo.</p>'
+              + '<p><b>No Gradio, só a função ligada ao botão roda.</b> O resto do programa continua carregado. É '
+              'mais simples, mas tem uma armadilha: uma variável criada fora da função é <b>compartilhada por todos '
+              'os visitantes</b>. Se você guardar ali o histórico da conversa, uma pessoa poderá ver as mensagens '
+              'de outra. O que é de cada visitante fica em <code>gr.State</code>. No <code>ChatInterface</code> da '
+              'aula, o histórico já chega como argumento.</p>'
+              + '<p><b>Um de cada vez, por padrão.</b> O Gradio já põe os pedidos em fila e atende um por vez em cada '
+              'função. Isso protege uma GPU pequena. Se a sua função só chama uma API externa, a fila à toa irrita: '
+              'aumente o <code>concurrency_limit</code>.</p>'
+              + '<p><b>Quanto a pessoa espera?</b> O Nielsen Norman Group usa três limites, que quase não mudaram em '
+              'décadas:</p><ul><li><b>0,1 segundo:</b> parece instantâneo;</li><li><b>1 segundo:</b> dá para notar, '
+              'mas não quebra o raciocínio;</li><li><b>10 segundos:</b> é o limite da atenção. Acima disso, mostre '
+              'o progresso e deixe cancelar.</li></ul>'
+              + '<p>Uma resposta de LLM costuma ficar entre os dois últimos. Mostrar o texto conforme ele é gerado '
+              'não termina antes, mas a pessoa vê, logo no primeiro segundo ou dois, que algo está acontecendo, e '
+              'já começa a ler.</p>'
+              + '<p><b>Link público é público.</b> Com <code>share=True</code>, o Gradio cria um endereço que '
+              'qualquer um pode abrir, por uma semana, e que executa o código no <b>seu</b> computador. É ótimo '
+              'para mostrar algo a um colega. Não deixe a função ler arquivos nem gastar uma API paga sem '
+              'limite.</p>'
+              + '<p><i>Fontes: <a href="https://docs.streamlit.io/get-started/fundamentals/main-concepts" '
+              'target="_blank" rel="noopener">Streamlit, “Basic concepts”</a>, <a '
+              'href="https://docs.streamlit.io/develop/concepts/architecture/caching" target="_blank" '
+              'rel="noopener">“Caching overview”</a>, <a '
+              'href="https://docs.streamlit.io/develop/concepts/architecture/session-state" target="_blank" '
+              'rel="noopener">“Session State”</a>, <a href="https://www.gradio.app/guides/state-in-blocks" '
+              'target="_blank" rel="noopener">Gradio, “Managing State”</a>, <a '
+              'href="https://www.gradio.app/guides/queuing" target="_blank" rel="noopener">“Queuing”</a>, <a '
+              'href="https://www.gradio.app/guides/sharing-your-app" target="_blank" rel="noopener">“Sharing Your '
+              'App”</a> e <a href="https://www.nngroup.com/articles/response-times-3-important-limits/" '
+              'target="_blank" rel="noopener">Nielsen Norman Group, “Response Times: The 3 Important '
+              'Limits”</a>.</i></p>',
+              rot='Teoria · documentação do Gradio e do Streamlit e Nielsen Norman Group'),
         lab("Um chat com Gradio", '''
 import gradio as gr
 
@@ -343,7 +514,54 @@ AULAS["Front-end básico (HTML e JS)"] = aula(
         chute("Sua página em <code>meusite.com</code> chama a API em <code>api.meusite.com</code> e o navegador bloqueia. O motivo provável:", ["A API está fora do ar.", "CORS: a API precisa permitir explicitamente esse site de origem.", "JavaScript não faz requisições."], 1,
               ["Pode ser, mas o erro típico aqui é outro.", "Isso! Navegadores bloqueiam chamadas entre origens diferentes, a menos que o servidor autorize (no FastAPI, <code>CORSMiddleware</code>).", "Faz, com <code>fetch</code>."],
               "Erro de CORS se resolve no servidor."),
-        concreto("O corpo, a roupa e o movimento", "<p>HTML é o esqueleto (o que existe na página), CSS é a roupa (como parece), JavaScript é o movimento (o que acontece quando você clica). Para conversar com a sua API, o movimento é o <code>fetch</code>.</p>"),
+        texto('O navegador é outro computador',
+              '<p><b>Há dois programas conversando.</b> Um é a sua API, no servidor. O outro é a página, que o '
+              'navegador <b>baixa e executa na máquina do visitante</b>. Quase tudo nesta aula vem daí. O visitante '
+              'pode ler o código da página, mudar o que ela faz ou chamar a API sem ela. Por isso, segredos e a '
+              'validação que vale ficam no servidor.</p>'
+              + '<p><b>JSON é o idioma comum.</b> Entre os dois só viaja texto. O Python tem dicionários, o '
+              'JavaScript tem objetos, e o JSON é uma forma escrita que ambos entendem. Parece Python, mas não é '
+              'igual:</p>'
+              + py('import json\ntexto = json.dumps({"area": 72.0, "pago": True, "obs": None})\nprint(texto)                      # {"area": 72.0, "pago": true, "obs": null}\nprint(json.loads(texto)["pago"])  # True')
+              + '<p>No formulário, tudo chega como texto. O <code>72</code> digitado é <code>"72"</code>, e cabe a '
+              'você converter. É a primeira parte do exercício.</p>'
+              + '<p><b>Uma linha de cada vez, sem parar.</b> O JavaScript da página faz uma coisa por vez. Enquanto '
+              'uma função demorada roda, nada mais acontece: nem clique, nem rolagem. O <code>fetch</code> evita '
+              'isso. Ele faz o pedido, devolve o controle, e o código depois do <code>await</code> continua quando '
+              'a resposta chega.</p>'
+              + '<p><b>Um erro 404 não é um erro para o <code>fetch</code>.</b> Ele só falha sozinho em casos como a '
+              'rede cair. Se o servidor respondeu, mesmo com 404 ou 500, a missão foi cumprida. Verificar '
+              '<code>resp.ok</code>, como no exemplo da aula, é obrigação sua. Trate também a queda da rede, com '
+              '<code>try</code> e <code>catch</code>.</p>'
+              + '<p><b>O erro de CORS explicado.</b> Por segurança, uma página só lê respostas da sua própria '
+              '<b>origem</b>: mesmo protocolo, domínio e porta. <code>localhost:3000</code> e '
+              '<code>localhost:8000</code> já são origens diferentes. Para liberar, a <b>API</b> precisa dizer '
+              'quais páginas aceita. No envio de JSON, o navegador ainda faz uma pergunta antes, com o método '
+              '<code>OPTIONS</code>. Três consequências:</p><ul><li>o conserto fica no servidor, e não no '
+              'JavaScript;</li><li>a mesma chamada funciona no terminal, porque quem aplica a regra é o '
+              'navegador;</li><li>CORS não protege a sua API de quem não usa navegador. Para isso, há '
+              'autenticação.</li></ul>'
+              + '<p><b>Por que não <code>innerHTML</code>.</b> Ele trata o texto como HTML. Bloquear '
+              '<code>&lt;script&gt;</code> não basta: <code>&lt;img src=x onerror=...&gt;</code> também executa '
+              'código quando a imagem falha. Com LLM, isso é mais sério: o modelo pode repetir um trecho assim que '
+              'veio de um documento. <code>textContent</code> mostra tudo como texto.</p>'
+              + '<p><b>Use a etiqueta certa.</b> Um <code>&lt;button&gt;</code> funciona com o teclado e é anunciado '
+              'por leitores de tela. Um <code>&lt;div&gt;</code> com cara de botão, não. Escolher o elemento pelo '
+              'significado já resolve boa parte da acessibilidade.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works" '
+              'target="_blank" rel="noopener">MDN, “How the web works”</a>, <a '
+              'href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Introducing" '
+              'target="_blank" rel="noopener">“Introducing asynchronous JavaScript”</a>, <a '
+              'href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" target="_blank" '
+              'rel="noopener">“Using the Fetch API”</a>, <a '
+              'href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" target="_blank" '
+              'rel="noopener">“Cross-Origin Resource Sharing”</a>, <a '
+              'href="https://developer.mozilla.org/en-US/docs/Web/API/Element/innerHTML" target="_blank" '
+              'rel="noopener">“innerHTML”</a> e <a '
+              'href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents" '
+              'target="_blank" rel="noopener">“Structuring documents”</a>.</i></p>',
+              rot='Teoria · MDN Web Docs, da Mozilla'),
         texto("Uma página que chama sua API", '<pre class="lv2-code" data-lang="html"><code>' + '''&lt;input id="area" type="number" placeholder="Área em m²"&gt;
 &lt;button id="botao"&gt;Prever&lt;/button&gt;
 &lt;p id="resultado"&gt;&lt;/p&gt;
@@ -418,7 +636,51 @@ AULAS["Autenticação e limites de uso"] = aula(
         chute("Qual a forma certa de guardar as senhas dos usuários no banco?", ["Em texto puro.", "Com um hash lento e com sal (bcrypt, argon2).", "Criptografadas com uma chave no código."], 1,
               ["Um vazamento expõe tudo.", "Isso! Nem você consegue ler; só verifica se a senha digitada gera o mesmo hash.", "Se a chave vazar, todas as senhas vazam."],
               "Senhas nunca são guardadas; só seus hashes."),
-        concreto("O crachá e a catraca", "<p>Na portaria, o crachá prova quem você é (autenticação) e define em que andares pode entrar (autorização). A catraca do refeitório limita uma refeição por pessoa (limite de uso). Sua API precisa dos três.</p>"),
+        texto('Assinado não é secreto',
+              '<p><b>O token pode ser lido por qualquer um.</b> Um JWT parece embaralhado, mas o conteúdo dele só '
+              'foi escrito em outro alfabeto. Não é preciso chave para ler:</p>'
+              + py('import base64, json\ndados = json.dumps({"usuario": "ana", "plano": "gratis"})\ncorpo = base64.urlsafe_b64encode(dados.encode())\nprint(corpo[:16])                       # b\'eyJ1c3VhcmlvIjog\'\nprint(base64.urlsafe_b64decode(corpo))  # b\'{"usuario": "ana", "plano": "gratis"}\'')
+              + '<p>O que protege é a <b>assinatura</b>. Quem trocar <code>gratis</code> por <code>pago</code> não '
+              'consegue refazê-la sem o segredo, e o servidor recusa. É o que você vai programar. Portanto, nunca '
+              'ponha senha ou dado pessoal dentro do token.</p>'
+              + '<p><b>Confira a assinatura do jeito certo.</b> O JWT traz escrito qual algoritmo usou. Algumas '
+              'bibliotecas já acreditaram nesse aviso, inclusive quando ele dizia “nenhum”. A recomendação oficial '
+              'é que <b>o servidor</b> decida quais algoritmos aceita. Outra consequência do token assinado: em '
+              'geral ele vale até vencer, mesmo que a pessoa seja bloqueada antes. Daí os prazos curtos.</p>'
+              + '<p><b>Senha se guarda de outro jeito.</b> O SHA-256 do exercício serve para assinar, mas é rápido '
+              'demais para guardar senhas: quem roubar o banco consegue testar uma quantidade enorme de palpites '
+              'por segundo. A OWASP pede algoritmos <b>lentos de propósito</b>, como o Argon2id, com um valor '
+              'aleatório diferente por usuário, o <i>salt</i>. As bibliotecas já cuidam dos dois.</p>'
+              + '<p><b>O erro número 1 das APIs.</b> Na lista da OWASP, ele se parece com isto: Ana está logada e '
+              'pede <code>/conversas/102</code>. O servidor confere que ela está logada, e devolve. Só que a '
+              'conversa 102 é do Bruno. A autenticação funcionou; faltou a <b>autorização</b>. A regra é conferir o '
+              'dono em <b>todo</b> acesso que recebe um número vindo de fora. Trocar números em sequência por '
+              'códigos longos não substitui essa checagem.</p>'
+              + '<p><b>Contar pedidos não basta.</b> Com LLM, um pedido pode custar centenas de vezes mais do que '
+              'outro. O risco tem até nome, <i>denial of wallet</i>: esgotar o dinheiro, e não o servidor. Combine '
+              'limites diferentes:</p><ul><li><b>por minuto</b>, com o balde de fichas do exercício. Ele aceita uma '
+              'rajada curta e segura o abuso contínuo;</li><li><b>ao mesmo tempo</b>. A Stripe limita também '
+              'quantos pedidos cada cliente tem em andamento, o que ajuda nos pedidos pesados;</li><li><b>por dia, '
+              'em tokens</b> ou em dinheiro, por usuário;</li><li><b>um teto de gasto</b> no provedor. A OWASP dá o '
+              'exemplo de um serviço sem alertas nem teto, cuja conta mensal salta de 13 para 8 mil '
+              'dólares.</li></ul>'
+              + '<p><b>Recuse com educação.</b> Responda 429 e informe, no cabeçalho <code>Retry-After</code>, quanto '
+              'esperar. Decida também o que acontece se o próprio limitador cair. A Stripe deixa passar, para não '
+              'parar os clientes. Se cada pedido custa caro, recusar pode ser mais seguro.</p>'
+              + '<p><i>Fontes: <a href="https://www.rfc-editor.org/rfc/rfc8725.html" target="_blank" '
+              'rel="noopener">RFC 8725, “JSON Web Token Best Current Practices”</a>, <a '
+              'href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" '
+              'target="_blank" rel="noopener">OWASP, “Password Storage Cheat Sheet”</a>, <a '
+              'href="https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/" '
+              'target="_blank" rel="noopener">“Broken Object Level Authorization”</a>, <a '
+              'href="https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/" '
+              'target="_blank" rel="noopener">“Unrestricted Resource Consumption”</a>, <a '
+              'href="https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/" target="_blank" '
+              'rel="noopener">“Unbounded Consumption”</a>, <a href="https://stripe.com/blog/rate-limiters" '
+              'target="_blank" rel="noopener">Stripe, “Scaling your API with rate limiters”</a> e <a '
+              'href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429" target="_blank" '
+              'rel="noopener">MDN, “429 Too Many Requests”</a>.</i></p>',
+              rot='Teoria · OWASP, Stripe e o padrão JWT'),
         nota("As peças", [
             ("Autenticação", "quem é você?", "Login, chave de API, token."),
             ("Autorização", "o que você pode fazer?", "Papéis e permissões."),
@@ -528,7 +790,46 @@ AULAS["Observabilidade de LLMs"] = aula(
         chute("O que é mais útil registrar num sistema RAG para depurar uma resposta errada?", ["Só a resposta final.", "A pergunta, os trechos recuperados, o prompt montado, a resposta e o tempo de cada etapa.", "Nada, por privacidade."], 1,
               ["Não mostra onde errou.", "Isso! Com o rastro completo, você vê se o erro foi na busca, no prompt ou no modelo.", "Registre com cuidado (anonimizando), mas registre."],
               "Rastro = a história completa de uma requisição."),
-        concreto("A caixa-preta do avião", "<p>Depois de um incidente, os investigadores leem a caixa-preta: cada comando, cada leitura de instrumento, em ordem. Os rastros do seu sistema de IA são a caixa-preta: mostram exatamente o que aconteceu em cada etapa.</p>"),
+        texto('Ler os rastros, e não só guardá-los',
+              '<p><b>Um erro que responde 200.</b> O livro de operação do Google lembra que há falhas '
+              '<b>implícitas</b>: a resposta chega com sucesso, mas o conteúdo está errado. Num sistema com LLM, '
+              'essa é a falha típica. O painel fica todo verde enquanto o assistente inventa um prazo de '
+              'entrega.</p>'
+              + '<p><b>Um rastro é uma árvore.</b> No OpenTelemetry, o padrão aberto da área, cada etapa é um '
+              '<b>span</b>. Todos os de um pedido têm o mesmo número de rastro, e cada um diz quem é o seu '
+              '<b>pai</b>. Assim, dá para ver que a busca aconteceu dentro da resposta, e não depois dela. A árvore '
+              'também mostra o que falta:</p>'
+              + py('# (nome, pai, início, fim), em segundos\nspans = [("pedido", None, 0.0, 2.4), ("busca", "pedido", 0.0, 0.2), ("llm", "pedido", 0.9, 2.4)]\ntotal = spans[0][3] - spans[0][2]\nfilhos = sum(fim - ini for _, pai, ini, fim in spans if pai == "pedido")\nprint(round(total - filhos, 1), "s sem explicação")  # 0.7 s sem explicação')
+              + '<p>Entre a busca e o modelo, algo levou 0,7 segundo, e ninguém registrou. Pode ser uma reordenação '
+              'dos trechos. A conta vale aqui porque as etapas não se sobrepõem.</p>'
+              + '<p><b>Registre também quando dá errado.</b> É quando você mais vai precisar. No decorador do '
+              'exercício, se a função levantar uma exceção, a linha que grava o span não chega a rodar. Num sistema '
+              'real, use <code>try</code> e <code>finally</code>, e guarde o erro.</p>'
+              + '<p><b>Agora, leia.</b> Hamel Husain, que presta consultoria a equipes de IA, diz que o erro mais '
+              'comum é montar painéis e não olhar as conversas. O método é quase uma planilha:</p><ol><li>leia '
+              'dezenas de conversas e anote, com as suas palavras, o que deu errado;</li><li>agrupe as anotações em '
+              'tipos de falha;</li><li>conte e comece pelo mais frequente.</li></ol>'
+              + '<p>Num assistente para imobiliárias, três tipos somavam mais de 60% dos problemas. Um deles era '
+              'entender datas, como “daqui a duas semanas”: com testes feitos para isso, o acerto foi de 33% para '
+              '95%. É o relato de um caso, e não um estudo, mas mostra a ideia. Uma nota genérica de “utilidade” '
+              'não teria apontado as datas.</p>'
+              + '<p><b>Guardar tudo ou uma amostra?</b> Com pouco movimento, guarde tudo: a documentação do '
+              'OpenTelemetry avisa que, nesse caso, amostrar pode não valer a pena. Com muito, guarde todos os '
+              'rastros com erro, lentidão ou 👎, e uma parte sorteada dos outros. Não use só os 👎: quem recebe uma '
+              'resposta errada e convincente não reclama.</p>'
+              + '<p><b>O rastro é um dado sensível.</b> Ele contém o que a pessoa escreveu e os documentos que a '
+              'busca trouxe. Decida, antes de ligar, quem pode ler, por quanto tempo fica guardado e o que deve ser '
+              'mascarado.</p>'
+              + '<p><i>Fontes: <a href="https://opentelemetry.io/docs/concepts/signals/traces/" target="_blank" '
+              'rel="noopener">OpenTelemetry, “Traces”</a>, <a '
+              'href="https://opentelemetry.io/docs/concepts/sampling/" target="_blank" '
+              'rel="noopener">“Sampling”</a>, <a href="https://sre.google/sre-book/monitoring-distributed-systems/" '
+              'target="_blank" rel="noopener">Google, “Monitoring Distributed Systems”</a>, <a '
+              'href="https://hamel.dev/blog/posts/field-guide/" target="_blank" rel="noopener">Hamel Husain, “A '
+              'Field Guide to Rapidly Improving AI Products”</a> e <a '
+              'href="https://langfuse.com/docs/observability/overview" target="_blank" rel="noopener">Langfuse, '
+              '“Observability Overview”</a>.</i></p>',
+              rot='Teoria · OpenTelemetry, Google e Hamel Husain'),
         nota("As peças", [
             ("Trace (rastro)", "uma requisição", "Do pedido do usuário à resposta."),
             ("Span", "uma etapa", "Busca, chamada ao LLM, ferramenta: cada uma com início, fim e dados."),

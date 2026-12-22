@@ -541,7 +541,48 @@ AULAS["Erros, tentativas e logs em produção"] = aula(
         chute("A API do LLM respondeu “erro 429: muitas requisições”. O que faz mais sentido?", ["Tentar de novo imediatamente, em loop, até dar certo.", "Esperar um pouco e tentar de novo, esperando mais a cada falha.", "Desistir e mostrar erro ao usuário na hora."], 1,
               ["Tentar sem parar piora o congestionamento e pode bloquear sua conta.", "Isso! É o backoff exponencial: 1 s, 2 s, 4 s...", "Muitas vezes, alguns segundos depois funciona."],
               "Erro temporário: espere e tente de novo, com limite. Erro permanente: não adianta tentar."),
-        concreto("O pedreiro e a betoneira", "<p>A betoneira desligou. O pedreiro experiente espera um minuto (pode ter sido o disjuntor), tenta ligar de novo; se falhar, espera mais e tenta mais uma vez. Na terceira, chama o eletricista e <b>anota no diário de obra</b> o que aconteceu e a que horas. Ele não fica apertando o botão sem parar, nem desiste na primeira. O diário de obra é o log.</p>"),
+        texto('Repetir com juízo e registrar o que importa',
+              '<p><b>Quando repetir piora.</b> O livro de SRE do Google descreve o ciclo. Um serviço aguenta 10 mil '
+              'pedidos por segundo e recebe 10.100. Os 100 que falham são repetidos e se somam aos novos. A carga '
+              'cresce, mais pedidos falham, e mais tentativas chegam:</p>'
+              + py('limite, novos, repetidos = 10_000, 10_100, 0\nfor segundo in range(1, 5):\n    carga = novos + repetidos\n    repetidos = max(0, carga - limite)  # o que falhou volta no segundo seguinte\n    print(segundo, carga, repetidos)\n# 1 10100 100\n# 2 10200 200\n# 3 10300 300\n# 4 10400 400')
+              + '<p>Um excesso de 1% vira uma bola de neve. E pode continuar mesmo depois que o movimento volta ao '
+              'normal, porque as tentativas mantêm o serviço sobrecarregado.</p>'
+              + '<p><b>Quatro freios:</b></p><ul><li><b>espera crescente, com um pouco de sorteio.</b> Sem o sorteio, '
+              'todos os clientes voltam no mesmo instante;</li><li><b>limite por pedido:</b> pare depois de poucas '
+              'tentativas;</li><li><b>limite geral:</b> o livro sugere, por exemplo, 60 repetições por minuto em '
+              'todo o processo. Passou disso, falhe logo;</li><li><b>disjuntor:</b> depois de várias falhas '
+              'seguidas, pare de chamar por um tempo e responda com erro na hora. É o padrão <b>circuit '
+              'breaker</b>.</li></ul>'
+              + '<p><b>Escolha um lugar só para repetir.</b> Se a página, a API e o acesso ao banco tentarem 4 vezes '
+              'cada um, um clique vira 4 × 4 × 4 = 64 consultas a um banco que já está mal.</p>'
+              + '<p><b>Sem tempo limite, não há falha para tratar.</b> A AWS recomenda definir um para <b>toda</b> '
+              'chamada remota. Muito alto, prende recursos à toa. Muito baixo, desiste de respostas que chegariam. '
+              'Um bom ponto de partida é medir: se 99,9% das respostas chegam em 2 segundos, use algo próximo '
+              'disso. E lembre que o tempo esgotado não prova que nada aconteceu: a cobrança pode ter sido '
+              'feita.</p>'
+              + '<p><b>O que um registro precisa dizer.</b> A OWASP resume em quatro perguntas: <b>quando, onde, quem '
+              'e o quê</b>. Acrescente um <b>identificador</b> do pedido, repetido em todas as linhas dele. Sem '
+              'ele, com dezenas de pessoas usando ao mesmo tempo, não dá para reconstruir a história de uma.</p>'
+              + '<p><b>O nível é para quem lê.</b> Pela documentação do Python, WARNING é algo inesperado, mas o '
+              'programa segue funcionando; ERROR é uma função que não pôde ser cumprida. Uma tentativa que falhou e '
+              'será repetida é WARNING. A desistência é ERROR. Se tudo for ERROR, ninguém mais olha.</p>'
+              + '<p><b>Para onde vai.</b> Os Doze Fatores sugerem escrever na saída padrão e deixar a plataforma '
+              'guardar e indexar. Em contêineres, isso é essencial: um arquivo de log dentro dele some junto com '
+              'ele. E nunca registre senhas, chaves ou dados pessoais sem máscara.</p>'
+              + '<p><i>Fontes: <a href="https://sre.google/sre-book/addressing-cascading-failures/" target="_blank" '
+              'rel="noopener">Google, <i>Site Reliability Engineering</i>, capítulo 22, “Addressing Cascading '
+              'Failures”</a>, <a '
+              'href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" '
+              'target="_blank" rel="noopener">AWS, “Timeouts, retries, and backoff with jitter”</a>, <a '
+              'href="https://martinfowler.com/bliki/CircuitBreaker.html" target="_blank" rel="noopener">Martin '
+              'Fowler, “Circuit Breaker”</a>, <a '
+              'href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" target="_blank" '
+              'rel="noopener">OWASP, “Logging Cheat Sheet”</a>, <a '
+              'href="https://docs.python.org/pt-br/3/howto/logging.html" target="_blank" rel="noopener">Python, '
+              '“Tutorial de logging”</a> e <a href="https://12factor.net/pt_br/logs" target="_blank" '
+              'rel="noopener">Os Doze Fatores, “Logs”</a>.</i></p>',
+              rot='Teoria · Google SRE, AWS e OWASP'),
         ver("como os níveis de log (DEBUG, INFO, WARNING, ERROR) são usados"),
         tabela("Tentar de novo ou não?", ["Erro", "Tipo", "O que fazer"], [
             ["Tempo esgotado (timeout)", "Temporário", "Tentar de novo com espera."],
@@ -641,7 +682,46 @@ AULAS["Design de sistemas de ML e LLM (entrevistas)"] = aula(
         chute("O entrevistador pergunta como construir um chatbot de atendimento. Qual é o melhor primeiro passo?", ["Dizer qual modelo usar.", "Fazer perguntas para entender os requisitos: quantos usuários, que tipo de pergunta, que erro é aceitável.", "Desenhar o banco de dados."], 1,
               ["Escolher o modelo antes de entender o problema é o erro mais comum.", "Isso! Esclarecer requisitos mostra maturidade e evita resolver o problema errado.", "Ainda é cedo para detalhes."],
               "Comece pelo problema, não pela tecnologia."),
-        concreto("O projeto antes da obra", "<p>Ninguém começa uma casa comprando tijolo. Primeiro vem a conversa com o cliente (quantos quartos, orçamento, prazo), depois a planta, depois o cálculo da estrutura e da quantidade de material. Design de sistemas é a planta e o cálculo do software, antes de escrever a primeira linha.</p>"),
+        texto('Pensar em voz alta, com números',
+              '<p><b>A pergunta é vaga de propósito.</b> Chip Huyen, que já entrevistou candidatos na NVIDIA, '
+              'aconselha: antes de dizer “rede neural”, descubra tudo o que puder sobre o problema. Qual é o '
+              'objetivo? Em que momento a pessoa usa a resposta? O que custa mais caro, um alarme falso ou um caso '
+              'perdido? Qual é o tempo máximo de espera? É a experiência de quem entrevistou, e não uma regra, mas '
+              'coincide com o que se faz num projeto real.</p>'
+              + '<p><b>O projeto é um ciclo.</b> Huyen divide o sistema em quatro partes: definição do problema, '
+              'dados, modelo e operação. Uma muda a outra. Você olha os dados e percebe que a pergunta original não '
+              'tem resposta; ou publica e vê que as pessoas usam o produto de outro jeito. Dizer isso na entrevista '
+              'mostra que você sabe onde o plano pode mudar.</p>'
+              + '<p><b>Compare com o simples.</b> Huyen conta que muitos candidatos esquecem o ponto de partida. Há '
+              'três: o acaso, uma regra simples e o desempenho de uma pessoa. Se sugerir “o aplicativo mais usado” '
+              'acerta 70% das vezes, um modelo precisa passar bem disso para justificar o trabalho. A regra 1 do '
+              'Google vai na mesma direção: não tenha medo de lançar sem aprendizado de máquina.</p>'
+              + '<p><b>Com LLM, vale o mesmo.</b> A Anthropic recomenda começar pela solução mais simples possível e '
+              'só aumentar a complexidade quando for preciso, porque agentes costumam trocar tempo e dinheiro por '
+              'qualidade. Um padrão intermediário é o <b>roteamento</b>: classificar o pedido, mandar os fáceis '
+              'para um modelo menor e os difíceis para um maior.</p>'
+              + '<p><b>Uma conta que completa a do exercício.</b> Lá, 50 mil mensagens por dia dão 1,74 por segundo '
+              'no pico. Mas quantas ficam em andamento <b>ao mesmo tempo</b>? A <b>lei de Little</b> responde: '
+              'chegadas por segundo vezes a duração de cada uma.</p>'
+              + py('pico = 50_000 / 86_400 * 3  # mensagens por segundo\nfor segundos in (2, 6, 20):\n    print(segundos, round(pico * segundos))\n# 2 3\n# 6 10\n# 20 35')
+              + '<p>Com respostas de 6 segundos, são cerca de 10 conversas abertas. Se um agente leva 20, são 35, com '
+              'o <b>mesmo</b> número de usuários. É assim que a demora vira custo de servidor e estoura limites de '
+              'uso. A lei trata de médias num sistema estável, então reserve folga.</p>'
+              + '<p><b>Diga as suas suposições.</b> O “pico de 3 vezes a média” é um chute razoável, e não um dado. '
+              'Fale isso: “estou supondo 3; se for uma loja na Black Friday, será bem mais”. Um número com a '
+              'suposição à mostra pode ser corrigido. Um número solto só pode ser aceito ou recusado.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://huyenchip.com/machine-learning-systems-design/design-a-machine-learning-system.html" '
+              'target="_blank" rel="noopener">Chip Huyen, “Design a machine learning system”</a>, <a '
+              'href="https://huyenchip.com/ml-interviews-book/" target="_blank" rel="noopener">“Introduction to '
+              'Machine Learning Interviews”</a>, <a '
+              'href="https://developers.google.com/machine-learning/guides/rules-of-ml" target="_blank" '
+              'rel="noopener">Google, “Rules of Machine Learning”, regra 1</a>, <a '
+              'href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" '
+              'rel="noopener">Anthropic, “Building effective agents”</a> e <a '
+              'href="https://en.wikipedia.org/wiki/Little%27s_law" target="_blank" rel="noopener">Wikipédia, '
+              "“Little's law”</a>.</i></p>",
+              rot='Teoria · Chip Huyen, Google e Anthropic'),
         ver("a ordem em que o candidato organiza a resposta"),
         passos("Os 6 passos de uma resposta de design", [
             ("1. Requisitos", "Quem usa, quantos, o que precisa responder, latência aceitável, o que não pode acontecer."),
