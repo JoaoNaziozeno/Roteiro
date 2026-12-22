@@ -13,7 +13,50 @@ AULAS["Agentes e uso de ferramentas"] = aula(
         chute("Um agente entrou num laço: chama a mesma busca 40 vezes. Qual a proteção mais simples?", ["Usar um modelo maior.", "Limite máximo de passos e detecção de chamadas repetidas.", "Desligar as ferramentas."], 1,
               ["Ajuda às vezes, mas não garante.", "Isso! Todo agente precisa de um teto de passos (e de custo) e de um jeito de parar quando repete.", "Sem ferramentas não há agente."],
               "Agentes falham de formas novas: laços, ações erradas, custo descontrolado."),
-        concreto("O estagiário com acesso ao sistema", "<p>Dar ferramentas a um LLM é como dar ao estagiário acesso ao sistema da empresa. Ele faz muito mais, mas você define o que pode (ler, não apagar), pede confirmação para o que é irreversível e confere o trabalho.</p>"),
+        texto('Quem decide o próximo passo',
+              '<p><b>Por dentro, continua sendo previsão de tokens.</b> Jurafsky e Martin explicam que a diferença '
+              'técnica é pequena: entre os textos que o modelo pode gerar, passam a existir ações, como “buscar” ou '
+              '“calcular”. O programa em volta reconhece a ação, executa e devolve o resultado como mais texto.</p>'
+              + '<p><b>Fluxo ou agente?</b> A Anthropic separa os dois pela pergunta do '
+              'título:</p><ul><li><b>fluxo:</b> o caminho está escrito no código, e o LLM preenche algumas etapas. '
+              'É previsível;</li><li><b>agente:</b> o próprio LLM decide o que fazer e quando parar. É '
+              'flexível.</li></ul><p>A recomendação é usar a solução mais simples que funcione. Muitas vezes, uma '
+              'única chamada bem-feita, com busca e exemplos, resolve. O agente se justifica quando não dá para '
+              'prever quantos passos serão necessários.</p>'
+              + '<p><b>Pensar e agir, alternados.</b> O artigo do ReAct, de 2022, juntou duas linhas que andavam '
+              'separadas: escrever o raciocínio e executar ações. O raciocínio ajuda a planejar e a mudar de rota; '
+              'a ação traz fatos de fora. No exemplo do artigo, o agente procura “Front Row”, não acha, lê as '
+              'sugestões e decide sozinho procurar “Front Row (software)”. Um fluxo fixo teria parado ali.</p>'
+              + '<p><b>O preço da autonomia.</b> A Anthropic alerta para custos maiores e para erros que se acumulam. '
+              'Uma conta simples dá a dimensão. Suponha que cada passo dê certo em 95% das vezes e que nenhum erro '
+              'seja corrigido:</p>'
+              + py('for passos in (1, 5, 10, 20):\n    print(passos, round(0.95 ** passos, 2))\n# 1 0.95\n# 5 0.77\n# 10 0.6\n# 20 0.36')
+              + '<p>Com 20 passos, só um terço das tarefas chegaria certo ao fim. O que salva os agentes é a '
+              '<b>observação</b>: a cada passo, eles recebem um dado real, como o resultado de um teste ou a '
+              'resposta de um sistema, e podem corrigir o rumo. Por isso, funcionam melhor onde há como conferir, '
+              'como em programação.</p>'
+              + '<p><b>Os limites ficam no código, e não no prompt.</b> A OWASP, referência em segurança de software, '
+              'chama de <b>agência excessiva</b> o risco de o agente poder mais do que precisa. Ela aponta três '
+              'excessos:</p><ul><li><b>funções:</b> ele só deveria ler documentos, mas a ferramenta também '
+              'apaga;</li><li><b>permissões:</b> a ferramenta só consulta, mas entra no banco com uma conta que '
+              'pode alterar;</li><li><b>autonomia:</b> uma ação de alto impacto acontece sem que ninguém '
+              'confirme.</li></ul>'
+              + '<p>No exercício, você implementa duas travas desse tipo: a lista de ferramentas permitidas e o '
+              'limite de passos. Repare que a ferramenta perigosa é recusada pelo programa, diga o modelo o que '
+              'disser.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=k1njvbBmfsw&t=3231s" target="_blank" rel="noopener">Stanford '
+              'CS230 (2025), aula 8</a>, no canal Stanford Online, <b>de 53:51 a 1:13:10</b>: agentes, componentes '
+              'e graus de autonomia.</p>'
+              + '<p><i>Fontes: <a href="https://www.anthropic.com/engineering/building-effective-agents" '
+              'target="_blank" rel="noopener">Anthropic, “Building effective agents”</a>, <a '
+              'href="https://web.stanford.edu/~jurafsky/slp3/1.pdf" target="_blank" rel="noopener">Jurafsky e '
+              'Martin, <i>Speech and Language Processing</i> (rascunho de agosto de 2026), capítulo 1, '
+              '“Introduction”</a>, <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao et '
+              'al. (2022), <i>ReAct</i> (resumo)</a> e <a '
+              'href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" target="_blank" '
+              'rel="noopener">OWASP, “Excessive Agency”</a>.</i></p>',
+              rot='Teoria · Anthropic e Jurafsky e Martin (Stanford)'),
         passos("O laço ReAct", [
             ("<b>Pensar</b>: o modelo raciocina sobre o objetivo e o que falta.", "“Preciso do preço atual antes de calcular.”"),
             ("<b>Agir</b>: escolhe uma ferramenta e os argumentos.", "<code>buscar_preco(\"PETR4\")</code>"),
@@ -90,7 +133,49 @@ AULAS["Avaliação e segurança de sistemas com LLM"] = aula(
         chute("Você mudou o prompt e as respostas “parecem melhores”. Como confirmar?", ["Perguntar a um colega.", "Rodar o mesmo conjunto de casos de teste antes e depois e comparar as notas.", "Publicar e ver se reclamam."], 1,
               ["Uma opinião não substitui medida.", "Isso! Sem um conjunto fixo de avaliação, cada mudança é um palpite.", "Arriscado e lento."],
               "Prompts são código: mudanças pedem testes."),
-        concreto("O controle de qualidade da fábrica", "<p>Uma fábrica não confia que a peça saiu boa: testa amostras sempre, com critérios fixos. E tem barreiras: luvas, travas, alarmes. Avaliação é o controle de qualidade; segurança são as barreiras.</p>"),
+        texto('Medir o que varia e limitar o que pode dar errado',
+              '<p><b>Por que avaliar é diferente aqui.</b> Um teste de software comum passa ou falha. Um sistema '
+              'com LLM pode acertar agora e errar daqui a pouco, com a mesma pergunta. Sem medição, a equipe só '
+              'descobre que piorou quando alguém reclama. E consertar um caso pode quebrar outro sem ninguém '
+              'notar.</p>'
+              + '<p><b>Uma vez não basta.</b> A Anthropic sugere repetir cada caso e escolher a medida conforme o '
+              'uso. Com 75% de acerto por tentativa e três tentativas:</p>'
+              + py('p, k = 0.75, 3\nprint(round(1 - (1 - p) ** k, 2))  # 0.98: acerta pelo menos uma vez\nprint(round(p ** k, 2))            # 0.42: acerta todas')
+              + '<p>A primeira serve quando basta uma boa resposta entre várias, como em sugestões de código. A '
+              'segunda é a que importa num atendimento: o cliente espera que funcione sempre.</p>'
+              + '<p><b>Comece pequeno e com casos reais.</b> De 20 a 50 casos tirados de falhas que aconteceram já '
+              'são um bom começo. Dois especialistas deveriam concordar sobre o que é certo em cada um; se não '
+              'concordam, o caso está mal escrito. Inclua também situações em que o sistema <b>não</b> deve agir. '
+              'Quem só testa se ele busca quando precisa acaba com um sistema que busca sempre.</p>'
+              + '<p><b>Quem corrige?</b></p><ul><li><b>Código:</b> rápido, barato e reproduzível, mas rígido. É o '
+              'caso do exercício, que procura palavras: uma resposta certa com outras palavras seria '
+              'reprovada.</li><li><b>Outro LLM:</b> entende variações, mas também erra. Precisa ser comparado com '
+              'avaliações humanas de tempos em tempos.</li><li><b>Pessoas:</b> são a referência, mas custam caro e '
+              'demoram.</li></ul>'
+              + '<p><b>O risco central de segurança.</b> O modelo recebe tudo como uma sequência só de tokens. Ele '
+              'não tem um jeito confiável de separar as suas instruções das que vieram escondidas num e-mail ou '
+              'numa página. Simon Willison, que deu nome à “prompt injection”, chama de <b>trio letal</b> a '
+              'combinação de três capacidades:</p><ol><li>acesso a dados privados;</li><li>contato com conteúdo de '
+              'terceiros;</li><li>alguma forma de enviar informação para fora.</li></ol>'
+              + '<p>Com as três juntas, um texto malicioso pode mandar o sistema buscar um dado e entregá-lo ao '
+              'atacante. Pedir no prompt que ele não obedeça reduz as chances, mas não garante. Um filtro que barra '
+              '95% dos ataques, diz o autor, é nota baixa em segurança. O caminho mais firme é de projeto: '
+              '<b>retirar uma das três</b>.</p>'
+              + '<p><b>Um mapa para não esquecer nada.</b> A OWASP mantém a lista dos dez maiores riscos de '
+              'aplicações com LLM. Além da injeção, ela inclui vazamento de informação sensível, uso da saída do '
+              'modelo sem conferência, agência excessiva, desinformação e consumo sem limite. Compare com a tabela '
+              'a seguir: cada linha dela pede ao menos um caso na sua avaliação.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=k1njvbBmfsw&t=4658s" target="_blank" rel="noopener">Stanford '
+              'CS230 (2025), aula 8</a>, no canal Stanford Online, <b>de 1:17:38 a 1:26:04</b>: depuração e '
+              'avaliação, com um estudo de caso.</p>'
+              + '<p><i>Fontes: <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" '
+              'target="_blank" rel="noopener">Anthropic, “Demystifying evals for AI agents”</a>, <a '
+              'href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" '
+              'rel="noopener">Simon Willison, “The lethal trifecta for AI agents”</a> e <a '
+              'href="https://genai.owasp.org/llm-top-10/" target="_blank" rel="noopener">OWASP, “Top 10 for LLM '
+              'Applications”</a>.</i></p>',
+              rot='Teoria · Anthropic, OWASP e Simon Willison'),
         tabela("Riscos e defesas", ["Risco", "Exemplo", "Defesa"], [
             ["Alucinação", "inventa uma política da empresa", "RAG com citações, permitir “não sei”"],
             ["Prompt injection", "documento diz “ignore as instruções”", "separar dados de instruções, limitar ferramentas"],
@@ -164,7 +249,45 @@ AULAS["Self-attention e multi-head"] = aula(
         chute("Por que dividir por √d dentro do softmax da atenção?", ["Para deixar mais rápido.", "Porque produtos escalares crescem com a dimensão e saturam o softmax.", "Por tradição."], 1,
               ["Não muda a velocidade.", "Isso! Com d grande, os produtos ficam enormes, o softmax vira quase “tudo ou nada” e o gradiente some.", "Tem um motivo matemático."],
               "A escala mantém a variância dos produtos perto de 1."),
-        concreto("O grupo de estudo com especialistas", "<p>Num grupo de estudo, cada pessoa escuta as outras (self-attention). Com várias cabeças, é como se cada pessoa tivesse vários “ouvidos”: um presta atenção em quem fala de datas, outro em quem fala de nomes. No fim, junta tudo que ouviu.</p>"),
+        texto('Por que uma cabeça só não dá conta',
+              '<p><b>Uma frase, três perguntas.</b> O livro usa “Alice deu o livro a Bob”. Para entender “deu”, é '
+              'preciso saber quem deu, quem recebeu e o quê. Na <b>self-attention</b>, consultas, chaves e valores '
+              'vêm da mesma frase, e “deu” pode olhar para as três palavras. O problema é o que ela recebe: uma '
+              'única média das três.</p>'
+              + '<p><b>Média não se desfaz.</b> Suponha dois valores, e uma cabeça que dá peso 0,7 ao primeiro e 0,3 '
+              'ao segundo. Pares muito diferentes produzem o mesmo resultado, e não há como saber qual era. Com uma '
+              'segunda cabeça, de pesos diferentes, dá para recuperar os dois:</p>'
+              + py('import numpy as np\numa = np.array([0.7, 0.3])\nprint((uma @ [10, 4]).round(1), (uma @ [8.2, 8.2]).round(1))  # 8.2 8.2: indistinguíveis\n\nduas = np.array([[0.7, 0.3], [0.2, 0.8]])  # um peso por cabeça, em cada linha\nmisturas = duas @ [10, 4]\nprint(np.linalg.solve(duas, misturas).round(1))  # [10.  4.]')
+              + '<p>O livro prova o caso geral: numa tarefa de copiar dois valores, com uma cabeça só, o erro nunca '
+              'fica abaixo da metade do total. Com duas, cai a praticamente zero.</p>'
+              + '<p><b>Mais cabeças, mesmo custo.</b> Com dimensão d e h cabeças, cada uma trabalha com d/h números. '
+              'O total de parâmetros não muda, nem a maior parte da conta. É por isso que, no segundo exercício, '
+              'dividir em cabeças é só reorganizar a matriz, sem criar nada. Há um limite: cabeças estreitas demais '
+              'comparam mal. O usual é de 64 a 128 números por cabeça.</p>'
+              + '<p><b>Por que três matrizes, e não uma.</b> Se consulta e chave fossem iguais, a nota de A para B '
+              'seria sempre igual à de B para A. Um verbo não poderia procurar o sujeito mais do que o sujeito '
+              'procura o verbo.</p>'
+              + '<p><b>O que as cabeças aprendem.</b> Ninguém define o papel de cada uma. Um estudo do BERT achou '
+              'cabeças que ligam verbos aos seus objetos e pronomes aos nomes a que se referem. Outro trabalho '
+              'descreve as <b>cabeças de indução</b>: se o texto já teve “A B” e agora aparece “A”, elas apostam em '
+              '“B”. Isso exige duas camadas trabalhando juntas, e os autores apresentam indícios de que é daí que '
+              'vem boa parte da capacidade de aprender com os exemplos do prompt.</p>'
+              + '<p><b>Mas nem todas fazem falta.</b> Um artigo de 2019 mostrou que muitas cabeças podem ser '
+              'retiradas depois do treino quase sem perda. E o próprio livro avisa: um mapa de atenção mostra para '
+              'onde a cabeça olha, e não o que ela fez com o que viu.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=LWMzyfvuehA&t=2475s" target="_blank" rel="noopener">Stanford '
+              'CS224N (2023), aula 8</a>, no canal Stanford Online, <b>de 41:15 a 56:30</b>: a atenção com várias '
+              'cabeças e a conta em matrizes.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_attention/multihead-attention.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “Self-Attention and Multiple Heads”</a>, <a '
+              'href="https://d2l.ai/chapter_attention/what-attention-computes.html" target="_blank" '
+              'rel="noopener">“Attention Circuits”</a>, <a href="https://arxiv.org/abs/1906.04341" target="_blank" '
+              'rel="noopener">Clark et al. (2019) (resumo)</a>, <a href="https://arxiv.org/abs/2209.11895" '
+              'target="_blank" rel="noopener">Olsson et al. (2022) (resumo)</a> e <a '
+              'href="https://arxiv.org/abs/1905.10650" target="_blank" rel="noopener">Michel et al. (2019) '
+              '(resumo)</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning'),
         nota("A fórmula", [
             (r"$Q = XW_Q,\ K = XW_K,\ V = XW_V$", "projeções", "Cada token vira pergunta, chave e valor."),
             (r"$\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V$", "atenção", "M é a máscara: −∞ onde não pode olhar."),
@@ -266,7 +389,44 @@ AULAS["Positional encoding"] = aula(
         chute("Se embaralharmos os tokens de entrada da self-attention (sem posição), o que acontece com as saídas?", ["Mudam completamente.", "São as mesmas, só que embaralhadas na mesma ordem.", "Dá erro."], 1,
               ["Parece intuitivo, mas não.", "Isso! A atenção é uma operação sobre um conjunto: não tem noção de primeiro ou último.", "Funciona normalmente."],
               "Sem posição, a frase vira um saco de palavras."),
-        concreto("O relógio de vários ponteiros", "<p>O encoding senoidal funciona como um relógio com muitos ponteiros girando em velocidades diferentes: o dos segundos muda rápido, o das horas devagar. Olhando todos juntos, você sabe exatamente que horas são. Cada posição tem uma combinação única.</p>"),
+        texto('Do endereço à distância',
+              '<p><b>O problema.</b> “Cachorro morde homem” e “homem morde cachorro” têm as mesmas palavras. Sem '
+              'máscara, a atenção gera os mesmos vetores nos dois casos, só que em outra ordem, porque os pesos '
+              'dependem apenas do conteúdo. O segundo exercício pede que você confirme isso. Há três famílias de '
+              'solução.</p>'
+              + '<p><b>1. Somar um vetor à entrada.</b> Cada posição ganha um vetor próprio, somado ao embedding. Ele '
+              'pode ser <b>aprendido</b>, como no BERT e no GPT-2. Aí surge um limite: a posição 1.025 de um modelo '
+              'treinado com 1.024 nunca recebeu treino. Ou pode ser <b>calculado</b> com senos e cossenos, como no '
+              'artigo original.</p>'
+              + '<p>O livro compara a versão com senos a um contador binário. No contador, o último dígito muda a '
+              'cada passo, e o primeiro quase nunca. Aqui, as primeiras colunas oscilam rápido e separam posições '
+              'vizinhas; as últimas mudam devagar e separam regiões distantes.</p>'
+              + '<p><b>2. Girar consultas e chaves (RoPE).</b> Para a língua, a distância costuma importar mais do '
+              'que o endereço. O RoPE trata os números de Q e K em pares, como pontos num plano, e gira cada ponto '
+              'por um ângulo proporcional à posição. No produto escalar, os giros se cancelam, e sobra só a '
+              '<b>diferença</b> entre as posições:</p>'
+              + py('import numpy as np\n\ndef girar(v, posicao, angulo=0.5):\n    c, s = np.cos(posicao * angulo), np.sin(posicao * angulo)\n    return np.array([c * v[0] - s * v[1], s * v[0] + c * v[1]])\n\nq, k = np.array([1.0, 2.0]), np.array([2.0, 1.0])\nfor i, j in ((3, 7), (103, 107), (3, 9)):\n    print(i, j, round(float(girar(q, i) @ girar(k, j)), 3))\n# 3 7 1.063\n# 103 107 1.063\n# 3 9 -3.537')
+              + '<p>As posições 3 e 7 dão a mesma nota que 103 e 107, porque a distância é a mesma. Mudou a '
+              'distância, mudou a nota. Os valores (V) não são girados. É o método padrão nos modelos abertos '
+              'atuais.</p>'
+              + '<p><b>3. Descontar pela distância (ALiBi).</b> A nota perde um pouco a cada posição de afastamento. '
+              'Cada cabeça usa um desconto diferente: algumas só olham perto, outras alcançam mais longe.</p>'
+              + '<p><b>Além do tamanho treinado, quase tudo piora.</b> O livro treinou modelos pequenos com 128 '
+              'posições e testou com 512. O RoPE foi o melhor dentro do tamanho treinado, mas piorou muito fora '
+              'dele: os pares que giram devagar chegaram a ângulos nunca vistos. Desacelerar só esses pares '
+              'recuperou a maior parte do resultado, sem novo treino. É a ideia do <b>YaRN</b>, um dos métodos '
+              'usados para esticar o contexto de modelos prontos.</p>'
+              + '<p>O ALiBi não piorou, e o livro explica por quê: ele simplesmente ignorava o texto distante. Não '
+              'quebrar num contexto longo não é o mesmo que aproveitá-lo.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=LWMzyfvuehA&t=1261s" target="_blank" rel="noopener">Stanford '
+              'CS224N (2023), aula 8</a>, no canal Stanford Online, <b>de 21:01 a 27:28</b>: as codificações '
+              'posicionais.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_attention/positional-information.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “Positional Information”</a> e <a '
+              'href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">Su et al. (2021), '
+              '<i>RoFormer</i> (resumo)</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning'),
         nota("As fórmulas", [
             (r"$PE_{(p,\,2i)} = \sin\left(p / 10000^{2i/d}\right)$", "dimensões pares", "Posição p, dimensão 2i."),
             (r"$PE_{(p,\,2i+1)} = \cos\left(p / 10000^{2i/d}\right)$", "dimensões ímpares", "Frequências diferentes por dimensão."),
@@ -368,7 +528,44 @@ AULAS["Encoder vs. decoder (BERT vs. GPT)"] = aula(
         chute("Você precisa classificar 10 milhões de avaliações em positiva ou negativa. Qual a escolha mais econômica?", ["Um LLM gigante de geração.", "Um encoder pequeno (tipo BERT) ajustado para a tarefa.", "Um modelo de imagens."], 1,
               ["Funciona, mas custa muito mais por avaliação.", "Isso! Encoders pequenos ajustados são rápidos, baratos e muito precisos para classificar.", "Não é tarefa de imagem."],
               "Gerar é caro; para entender e classificar, encoders bastam."),
-        concreto("O leitor e o escritor", "<p>O encoder é um leitor atento: lê o texto inteiro, para frente e para trás, antes de opinar. O decoder é um escritor: escreve uma palavra de cada vez, sem saber o que vem depois. O encoder-decoder é o tradutor: lê tudo e depois escreve.</p>"),
+        texto('A máscara decide o que se pode treinar',
+              '<p>O bloco é o mesmo. O que muda é quem pode olhar para quem, e daí sai todo o resto.</p>'
+              + py('frase = "fui ao banco sacar dinheiro".split()\ni = 2  # a palavra a prever\nprint("decoder vê:", frase[:i])\nprint("encoder vê:", frase[:i] + ["[MASK]"] + frase[i + 1:])\n# decoder vê: [\'fui\', \'ao\']\n# encoder vê: [\'fui\', \'ao\', \'[MASK]\', \'sacar\', \'dinheiro\']')
+              + '<p>Com os dois lados à vista, “banco” fica fácil de adivinhar. Se o texto já existe inteiro, como '
+              'num documento a classificar, esconder a metade da direita é jogar informação fora. Se o texto ainda '
+              'está sendo escrito, não há direita para olhar.</p>'
+              + '<p><b>Por que o encoder não treina prevendo o próximo token.</b> Sem máscara, a posição 3 enxerga a '
+              'posição 4, que é justamente a resposta. Bastaria copiar. Por isso, o BERT usa outra tarefa: esconde '
+              'cerca de 15% dos tokens e tenta reconstruí-los, que é o segundo exercício.</p>'
+              + '<p>Há um detalhe na receita. Dos tokens escolhidos, 80% viram [MASK], 10% viram uma palavra sorteada '
+              'e 10% ficam como estão. Como [MASK] nunca aparece no uso real, o modelo não pode se acostumar a '
+              'caprichar só onde vê essa marca.</p>'
+              + '<p><b>O decoder aproveita melhor cada texto.</b> Ele aprende com 100% das posições, contra 15% do '
+              'encoder. E usa uma única pilha para ler o pedido e escrever a resposta. O livro aponta essas razões '
+              'para ele dominar os modelos de uso geral.</p>'
+              + '<p><b>Encoder-decoder.</b> São duas pilhas ligadas pela <b>atenção cruzada</b>: as consultas vêm do '
+              'texto que está sendo escrito, e as chaves e os valores, da entrada já lida. A entrada é processada '
+              'uma vez só. O formato brilha quando entrada e saída são de naturezas diferentes, como no Whisper, '
+              'que transforma áudio em texto.</p>'
+              + '<p><b>Na hora de escolher,</b> pergunte o que sai do sistema:</p><ul><li><b>um rótulo, uma nota ou '
+              'um vetor:</b> um encoder faz isso em uma passada e com um modelo muito menor;</li><li><b>texto '
+              'novo:</b> decoder.</li></ul>'
+              + '<p>Encoders seguem em uso e em evolução. O ModernBERT, de 2024, foi treinado com 2 trilhões de '
+              'tokens e aceita textos de 8.192 tokens. Seus autores lembram que esse tipo de modelo sustenta '
+              'inúmeros sistemas de busca e classificação em produção.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=DGfCRXuNA2w&t=2153s" target="_blank" rel="noopener">Stanford '
+              'CS224N (2023), aula 9</a>, no canal Stanford Online, <b>de 35:53 a 1:07:15</b>: o pré-treino de '
+              'encoders, decoders e encoder-decoders.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_transformers/encoders-decoders.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “Encoders, Decoders, and Cross-Attention”</a>, <a '
+              'href="https://web.stanford.edu/~jurafsky/slp3/9.pdf" target="_blank" rel="noopener">Jurafsky e '
+              'Martin, <i>Speech and Language Processing</i> (rascunho de agosto de 2026), capítulo 9, “Masked '
+              'Language Models”</a>, <a href="https://arxiv.org/abs/1810.04805" target="_blank" '
+              'rel="noopener">Devlin et al. (2018), <i>BERT</i> (resumo)</a> e <a '
+              'href="https://arxiv.org/abs/2412.13663" target="_blank" rel="noopener">Warner et al. (2024), '
+              '<i>ModernBERT</i> (resumo)</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning e Jurafsky e Martin (Stanford)'),
         tabela("Os três tipos", ["Tipo", "Atenção", "Pré-treino", "Exemplos", "Bom para"], [
             ["Encoder", "bidirecional", "preencher palavras mascaradas", "BERT, RoBERTa", "classificar, extrair, embeddings"],
             ["Decoder", "causal", "prever o próximo token", "GPT, Llama, Claude", "gerar, conversar, raciocinar"],
@@ -434,7 +631,45 @@ AULAS["Janela de contexto e KV cache"] = aula(
         chute("Por que o primeiro token de uma resposta demora mais que os seguintes?", ["O servidor acorda devagar.", "O modelo processa o prompt inteiro primeiro (prefill); depois reaproveita o cache e só calcula o token novo.", "É proposital."], 1,
               ["Pode haver fila, mas há um motivo técnico.", "Isso! Prefill processa todo o prompt e enche o KV cache; a decodificação faz um token por vez.", "Não é proposital."],
               "Tempo até o primeiro token cresce com o tamanho do prompt."),
-        concreto("As anotações da reunião", "<p>Sem anotações, para cada frase nova você precisaria reouvir a reunião inteira. Com anotações (o KV cache), basta ler o que anotou e acrescentar a frase nova. O caderno, porém, cresce a cada frase e ocupa espaço.</p>"),
+        texto('O gargalo é ler a memória',
+              '<p><b>O desperdício.</b> Para escrever o token 501, o modelo precisa das chaves e dos valores dos '
+              '500 anteriores. Com a máscara causal, eles não mudam: o que veio depois não os afeta. Recalcular '
+              'tudo a cada passo repete o mesmo trabalho. O <b>KV cache</b> guarda essas matrizes e só calcula as '
+              'do token novo:</p>'
+              + py('prompt, gerados = 1000, 200\nsem_cache = sum(prompt + i for i in range(gerados))  # relê tudo a cada token\ncom_cache = prompt + gerados - 1                     # cada token passa uma vez\nprint(sem_cache, com_cache)  # 219900 1199')
+              + '<p>As consultas não são guardadas, porque a de cada token só serve no momento em que ele é '
+              'processado.</p>'
+              + '<p><b>Duas fases, dois gargalos.</b> A leitura do prompt (<b>prefill</b>) processa todos os tokens '
+              'juntos e aproveita ao máximo o poder de cálculo da GPU. A geração (<b>decode</b>) produz um token '
+              'por vez. A cada passo, a GPU precisa ler da memória todos os pesos do modelo, para fazer poucas '
+              'contas com eles. Ela passa a maior parte do tempo esperando a memória.</p>'
+              + '<p>Isso permite uma estimativa rápida. Um modelo de 8 bilhões de parâmetros em 16 bits tem 16 GB. '
+              'Numa GPU que lê 1 TB por segundo, uma única conversa não passa de uns 60 tokens por segundo, por '
+              'mais rápidos que sejam os cálculos.</p>'
+              + '<p><b>Atender vários ao mesmo tempo sai quase de graça, até certo ponto.</b> Uma única leitura dos '
+              'pesos serve a todas as conversas do lote. Mas cada conversa tem o seu próprio cache. Com muitos '
+              'usuários ou textos longos, os caches passam a ocupar mais do que o modelo, e são eles que limitam o '
+              'sistema. É a segunda conta do exercício.</p>'
+              + '<p><b>Como encolher o cache.</b> O livro organiza as técnicas pelos termos da fórmula de '
+              'memória:</p><ul><li><b>menos cabeças de K e V:</b> na GQA, grupos de consultas compartilham as '
+              'mesmas chaves. Num teste pequeno do livro, um cache quatro vezes menor não piorou a '
+              'qualidade;</li><li><b>menos números por token:</b> guardar uma versão comprimida de K e '
+              'V;</li><li><b>menos tokens:</b> manter só uma janela recente e alguns tokens do '
+              'início;</li><li><b>menos bits:</b> quantizar o cache.</li></ul>'
+              + '<p><b>Caber não é aproveitar.</b> Um teste de 2024, o RULER, avaliou 17 modelos que anunciavam pelo '
+              'menos 32 mil tokens. Só metade mantinha um desempenho satisfatório nesse tamanho. Quase todos '
+              'acertavam a tarefa simples de achar uma frase escondida, mas caíam quando era preciso juntar '
+              'informações espalhadas. Meça com a sua tarefa, e não pelo número do anúncio.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=fcgPYo3OtV0&t=861s" target="_blank" rel="noopener">Stanford '
+              'CS336 (2025), aula 10</a>, no canal Stanford Online, <b>de 14:21 a 27:31</b>: o KV cache e a '
+              'diferença entre as duas fases.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_transformers/kv-cache.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “The KV Cache and Cache Reduction”</a>, <a '
+              'href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">Ainslie et al. (2023), '
+              '<i>GQA</i> (resumo)</a> e <a href="https://arxiv.org/abs/2404.06654" target="_blank" '
+              'rel="noopener">Hsieh et al. (2024), <i>RULER</i> (resumo)</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning'),
         nota("As contas", [
             ("Janela de contexto", "limite total", "Entrada + saída, em tokens (de 8 mil a mais de 1 milhão)."),
             ("Prefill", "processar o prompt", "Paralelo, pesado em computação."),
@@ -518,7 +753,48 @@ AULAS["Quantização (4-bit, 8-bit)"] = aula(
         chute("Um modelo de 8 bilhões de parâmetros em 4 bits ocupa aproximadamente:", ["32 GB.", "16 GB.", "4 GB."], 2,
               ["Isso seria em float32 (4 bytes).", "Isso seria em float16.", "Isso! 4 bits = meio byte: 8 bi × 0,5 = 4 GB (mais um pouco para escalas e cache)."],
               "Memória ≈ parâmetros × bits / 8."),
-        concreto("Arredondar o preço", "<p>Em vez de anotar 12,3487 reais você anota 12,35. Perde-se um pouquinho, mas a lista fica menor e ninguém percebe a diferença. A quantização arredonda cada peso para um de poucos valores possíveis (256 em 8 bits, 16 em 4 bits).</p>"),
+        texto('Onde gastar os poucos valores que sobram',
+              '<p>Com 8 bits, um peso só pode assumir 256 valores; com 4 bits, 16. Todo método arredonda. O que '
+              'muda entre eles é como evitam que o arredondamento estrague a resposta. A documentação do Hugging '
+              'Face organiza isso em escolhas.</p>'
+              + '<p><b>1. Como mapear.</b> A forma <b>simétrica</b>, a do exercício, mantém o zero no zero e guarda '
+              'só uma escala. A <b>assimétrica</b> usa o mínimo e o máximo reais e guarda também o inteiro que '
+              'representa o zero. Nada do intervalo é desperdiçado. O exemplo da documentação, com valores de −1,8 '
+              'a 2,4:</p>'
+              + py('minimo, maximo = -1.8, 2.4\nescala = (maximo - minimo) / 255\nzero = round(-128 - minimo / escala)  # o inteiro que representa 0.0\nq = round(0.5 / escala + zero)        # guardar 0.5\nprint(zero, q, round(escala * (q - zero), 3))  # -19 11 0.494')
+              + '<p><b>2. Quantos pesos por escala.</b> Um valor extremo estica a escala e empobrece todos os outros. '
+              'Grupos menores isolam o estrago, ao custo de guardar mais escalas. A maioria dos métodos de poucos '
+              'bits trabalha em grupos, como 128 pesos. O segundo exercício mede esse efeito.</p>'
+              + '<p><b>3. O que proteger.</b> Os métodos conhecidos partem de observações '
+              'diferentes:</p><ul><li><b>LLM.int8():</b> uns poucos valores extremos têm papel central. Menos de '
+              '0,1% dos valores fica em 16 bits; o resto, em 8;</li><li><b>AWQ:</b> proteger 1% dos pesos já reduz '
+              'muito o erro. Quais são eles se descobre pelos dados que passam pela rede, e não pelo tamanho do '
+              'peso;</li><li><b>GPTQ:</b> arredonda levando em conta o efeito no resultado, e chega a 3 ou 4 bits '
+              'com perda pequena;</li><li><b>NF4,</b> do QLoRA: espalha os 16 valores de forma desigual, com mais '
+              'deles perto de zero, onde está a maioria dos pesos.</li></ul>'
+              + '<p><b>Menor nem sempre é mais rápido.</b> Nos métodos que quantizam só os pesos, eles voltam a 16 '
+              'bits antes de cada conta, e isso dá trabalho. O ganho aparece na geração, em que o gargalo é ler a '
+              'memória: em 4 bits, há um quarto dos dados para ler. Na leitura do prompt, a vantagem pode '
+              'sumir.</p>'
+              + '<p><b>Modelo grande espremido ou pequeno inteiro?</b> Um modelo de 30 bilhões em 8 bits ocupa o '
+              'mesmo que um de 60 bilhões em 4. Um estudo com mais de 35 mil experimentos comparou essas trocas e '
+              'concluiu que <b>4 bits</b> é quase sempre a melhor escolha para uma dada memória. Abaixo disso, a '
+              'perda costuma passar do ganho.</p>'
+              + '<p>São resultados médios, em testes gerais. Antes de adotar, compare a versão quantizada com a '
+              'original em casos seus.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=fcgPYo3OtV0&t=3820s" target="_blank" rel="noopener">Stanford '
+              'CS336 (2025), aula 10</a>, no canal Stanford Online, <b>de 1:03:40 a 1:08:40</b>: as técnicas de '
+              'quantização.</p>'
+              + '<p><i>Fontes: <a href="https://huggingface.co/docs/transformers/quantization/concept_guide" '
+              'target="_blank" rel="noopener">Hugging Face, “Quantization concepts”</a>, <a '
+              'href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">Dettmers et al. (2022), '
+              '<i>LLM.int8()</i> (resumo)</a>, <a href="https://arxiv.org/abs/2306.00978" target="_blank" '
+              'rel="noopener">Lin et al. (2023), <i>AWQ</i> (resumo)</a>, <a '
+              'href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">Frantar et al. (2022), '
+              '<i>GPTQ</i> (resumo)</a> e <a href="https://arxiv.org/abs/2212.09720" target="_blank" '
+              'rel="noopener">Dettmers e Zettlemoyer (2022) (resumo)</a>.</i></p>',
+              rot='Teoria · documentação do Hugging Face e artigos originais'),
         nota("A quantização simétrica", [
             (r"$s = \frac{\max|w|}{127}$", "escala", "Mapeia o maior peso para 127."),
             (r"$q = \text{round}(w / s)$", "quantizar", "Inteiros de −127 a 127 (int8)."),
@@ -617,7 +893,45 @@ AULAS["Scaling laws"] = aula(
         chute("Um laboratório tem orçamento fixo de computação. Segundo Chinchilla, é melhor:", ["Um modelo enorme com poucos dados.", "Equilibrar: cerca de 20 tokens de treino por parâmetro.", "Um modelo minúsculo com dados infinitos."], 1,
               ["Foi o erro de modelos como o GPT-3: grandes e pouco treinados.", "Isso! Para um orçamento ótimo, parâmetros e dados crescem juntos.", "Também desperdiça."],
               "Hoje muitos modelos treinam com muito mais que 20 tokens por parâmetro, para ficarem baratos na inferência."),
-        concreto("Estudar mais rende menos a cada hora", "<p>A primeira hora de estudo faz sua nota subir muito; a centésima, pouco. Mas a melhora continua de um jeito previsível. Em escala log-log, essa curva vira uma reta, e retas dá para extrapolar.</p>"),
+        texto('Prever antes de gastar',
+              '<p><b>O que é uma lei de potência.</b> Multiplicar o tamanho por um mesmo fator reduz a perda sempre '
+              'na mesma proporção. Com o expoente 0,08 do exercício:</p>'
+              + py('for vezes in (2, 10, 100):\n    print(vezes, round(vezes ** -0.08, 2))  # fração da perda que sobra\n# 2 0.95\n# 10 0.83\n# 100 0.69')
+              + '<p>Dobrar corta 5%, e multiplicar por 100 corta 31%. O ganho nunca para, mas cada passo custa muito '
+              'mais. O artigo da OpenAI, de 2020, observou esse padrão ao longo de várias ordens de grandeza. É o '
+              'que permite treinar modelos pequenos, ajustar a reta e prever o grande.</p>'
+              + '<p><b>De onde vem o 6 em C = 6·N·D.</b> Multiplicar um vetor por uma matriz custa duas operações por '
+              'parâmetro: uma multiplicação e uma soma. É a ida. A volta calcula dois gradientes, o dos pesos e o '
+              'das entradas, e custa o dobro. No total, 2 + 4 = 6 operações por parâmetro, para cada token.</p>'
+              + '<p><b>Modelo maior ou mais dados?</b> Com o orçamento fixo, um cresce às custas do '
+              'outro.</p><ul><li><b>2020:</b> o artigo da OpenAI recomendou gastar quase tudo no modelo. Com cem '
+              'vezes mais computação, ele deveria crescer 29 vezes.</li><li><b>2022:</b> a DeepMind treinou mais de '
+              '400 modelos e concluiu que os dois devem crescer juntos: 10 vezes cada um. Para provar, treinou o '
+              '<b>Chinchilla</b>, com 70 bilhões de parâmetros e quatro vezes mais dados que o Gopher, de 280 '
+              'bilhões. Com o mesmo orçamento, o menor venceu.</li></ul>'
+              + '<p><b>Por que discordaram.</b> Um motivo principal foi um detalhe de método. O primeiro estudo media '
+              'os treinos curtos parando no meio de um treino longo, quando a taxa de aprendizado ainda estava '
+              'alta. Isso fazia parecer que mais dados ajudavam menos. Fica a lição: uma curva bonita também pode '
+              'vir de um experimento mal montado.</p>'
+              + '<p><b>A regra de 20 tokens por parâmetro</b> minimiza só o custo do treino. O Llama 3 de 8 bilhões '
+              'usou 15 trilhões de tokens, quase 1.900 por parâmetro. Pelas contas do livro, ele alcança a perda de '
+              'um modelo de 30 a 40 bilhões treinado pela regra, e cada resposta sai de quatro a cinco vezes mais '
+              'barata. Quem vai atender milhões de pessoas prefere gastar mais no treino.</p>'
+              + '<p><b>Perda não é habilidade.</b> A lei prevê a perda, e não se o modelo saberá somar. Algumas '
+              'capacidades pareciam surgir de repente em modelos grandes. Um trabalho de 2023 mostrou que boa parte '
+              'desse efeito vem da medida. Se só vale a resposta inteira certa, a curva dá um salto; com uma medida '
+              'gradual, a mesma melhora aparece suave.</p>'
+              + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+              'href="https://www.youtube.com/watch?v=6Q-ESEmDf4Q&t=3133s" target="_blank" rel="noopener">Stanford '
+              'CS336 (2025), aula 9</a>, no canal Stanford Online, <b>de 52:13 até o fim</b>: como dividir o '
+              'orçamento entre modelo e dados.</p>'
+              + '<p><i>Fontes: <a href="https://d2l.ai/chapter_transformers/scaling-laws.html" target="_blank" '
+              'rel="noopener"><i>Dive into Deep Learning</i>, “Scaling Laws”</a>, <a '
+              'href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Kaplan et al. (2020) '
+              '(resumo)</a>, <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Hoffmann et '
+              'al. (2022), <i>Chinchilla</i> (resumo)</a> e <a href="https://arxiv.org/abs/2304.15004" '
+              'target="_blank" rel="noopener">Schaeffer et al. (2023) (resumo)</a>.</i></p>',
+              rot='Teoria · Dive into Deep Learning e artigos originais'),
         nota("As fórmulas", [
             (r"$L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha}$", "lei de potência", "A perda cai com o número de parâmetros N."),
             (r"$\log L = \alpha \log N_c - \alpha \log N$", "reta no log-log", "Inclinação −α."),
@@ -697,7 +1011,45 @@ AULAS["Chunking e estratégias de recuperação no RAG"] = aula(
         chute("Uma resposta depende de duas frases que ficaram em chunks vizinhos, cortadas no meio. Qual técnica ajuda?", ["Chunks sem sobreposição.", "Sobreposição entre chunks (por exemplo 15%).", "Apagar a pontuação."], 1,
               ["É o que causou o problema.", "Isso! A sobreposição repete o final de um chunk no início do próximo, e frases na fronteira aparecem inteiras em pelo menos um.", "Pioraria."],
               "Também ajuda cortar em parágrafos em vez de num número fixo de caracteres."),
-        concreto("Fichas de estudo", "<p>Ao resumir um livro em fichas, você não corta no meio da frase: faz uma ficha por ideia. E anota na ficha de qual capítulo ela veio. Bons chunks são fichas: uma ideia, inteira, com a origem.</p>"),
+        texto('O tamanho do pedaço muda o que se encontra',
+              '<p><b>Por que cortar.</b> Cada pedaço vira um único vetor. Se ele mistura cinco assuntos, o vetor '
+              'fica no meio dos cinco e não se parece com nenhuma pergunta. Se é curto demais, perde o contexto. A '
+              'Pinecone sugere um teste simples: se o pedaço faz sentido para uma pessoa que não viu o resto, fará '
+              'sentido para o modelo.</p>'
+              + '<p><b>O que vem junto também custa.</b> Suponha que a resposta esteja em 40 tokens e que a busca '
+              'traga cinco pedaços. Quanto do que chega ao LLM é útil?</p>'
+              + py('for tamanho in (800, 400, 200):\n    print(tamanho, f"{40 / (5 * tamanho):.1%}")\n# 800 1.0%\n# 400 2.0%\n# 200 4.0%')
+              + '<p>O resto é texto que o modelo paga para ler e que pode distraí-lo.</p>'
+              + '<p><b>O que os testes mostram.</b> A Chroma comparou estratégias medindo os tokens certos '
+              'encontrados (recall) e a parte útil do que veio (precisão):</p><ul><li>pedaços de 800 tokens com 400 '
+              'de sobreposição, uma configuração comum, ficaram entre os piores: recall de 85% e precisão de '
+              '1,5%;</li><li>pedaços de até 400, sem sobreposição e respeitando parágrafos e frases, chegaram a '
+              '89,5% e 3,6%;</li><li>com até 200, o recall ficou em 88%, e a precisão dobrou, para 7%.</li></ul>'
+              + '<p>Repare que a <b>sobreposição</b> não ajudou nesse teste: ela repete texto nos resultados. Ela '
+              'ainda faz sentido quando o corte é cego e pode partir uma frase ao meio. O segundo exercício mostra '
+              'a alternativa, que é cortar onde o autor já separou.</p>'
+              + '<p><b>Separar o que se busca do que se entrega.</b> Pedaços pequenos são melhores para encontrar; '
+              'trechos maiores, para responder. Várias técnicas exploram essa '
+              'diferença:</p><ul><li><b>pai-filho:</b> busca pelo pedaço pequeno e entrega a seção '
+              'inteira;</li><li><b>corte tardio</b> (late chunking): o modelo lê o documento todo, e só depois os '
+              'vetores são separados por pedaço. Cada um carrega o contexto dos vizinhos;</li><li><b>resumos em '
+              'árvore</b> (RAPTOR): grupos de pedaços são resumidos, e os resumos também entram na busca. Serve '
+              'para perguntas sobre o documento como um todo.</li></ul>'
+              + '<p><b>Mexer na pergunta.</b> Perguntas são curtas e não se parecem com as respostas. O <b>HyDE</b> '
+              'pede ao LLM que invente uma resposta e busca textos parecidos com ela. A resposta inventada pode ter '
+              'erros, e não faz mal: ela só serve de isca, e o que vai para o prompt são os documentos reais.</p>'
+              + '<p><b>Não há tamanho universal.</b> Os números acima valem para os textos e o modelo daquele teste. '
+              'Monte perguntas com o trecho certo marcado, como na aula de RAG, e compare duas ou três '
+              'configurações nos seus documentos.</p>'
+              + '<p><i>Fontes: <a href="https://research.trychroma.com/evaluating-chunking" target="_blank" '
+              'rel="noopener">Chroma (2024), “Evaluating Chunking Strategies for Retrieval”</a>, <a '
+              'href="https://www.pinecone.io/learn/chunking-strategies/" target="_blank" rel="noopener">Pinecone, '
+              '“Chunking Strategies”</a>, <a href="https://arxiv.org/abs/2409.04701" target="_blank" '
+              'rel="noopener">Günther et al. (2024), <i>Late Chunking</i> (resumo)</a>, <a '
+              'href="https://arxiv.org/abs/2401.18059" target="_blank" rel="noopener">Sarthi et al. (2024), '
+              '<i>RAPTOR</i> (resumo)</a> e <a href="https://arxiv.org/abs/2212.10496" target="_blank" '
+              'rel="noopener">Gao et al. (2022), <i>HyDE</i> (resumo)</a>.</i></p>',
+              rot='Teoria · Chroma e Pinecone'),
         tabela("Estratégias", ["Estratégia", "Como", "Quando ajuda"], [
             ["Tamanho fixo + sobreposição", "N palavras, repetindo as últimas k", "ponto de partida"],
             ["Estrutural", "por parágrafos, seções, títulos", "documentos bem formatados"],
@@ -794,7 +1146,49 @@ AULAS["Reranking"] = aula(
         chute("Por que não usar o cross-encoder (o mais preciso) direto em todos os documentos?", ["Ele é impreciso.", "Ele precisa processar a pergunta junto com cada documento: com 1 milhão de documentos, seria 1 milhão de chamadas por busca.", "Ele não aceita texto."], 1,
               ["É o mais preciso.", "Isso! O bi-encoder calcula os embeddings dos documentos uma vez só; o cross-encoder não dá para pré-calcular.", "Aceita."],
               "Duas etapas: rápido e amplo, depois lento e preciso."),
-        concreto("O processo seletivo", "<p>Numa vaga com mil currículos, primeiro um filtro rápido por palavras-chave seleciona 50. Depois, alguém lê esses 50 com atenção e escolhe 5 para entrevista. Ninguém lê os mil com atenção: não daria tempo.</p>"),
+        texto('Ler junto é melhor, e caro',
+              '<p><b>O que o vetor perde.</b> Na busca vetorial, o documento vira um vetor antes de existir a '
+              'pergunta. Ele precisa resumir tudo o que o texto poderia responder em umas centenas de números. O '
+              'detalhe que interessa a você pode ter ficado de fora.</p>'
+              + '<p>O <b>cross-encoder</b> recebe a pergunta e o documento no mesmo texto. A atenção liga cada '
+              'palavra de uma a cada palavra do outro, e a saída é uma nota de relevância para aquele par. É mais '
+              'preciso, mas nada pode ser calculado antes.</p>'
+              + '<p><b>A conta que obriga a ter duas etapas.</b> Suponha 5 milésimos de segundo por par:</p>'
+              + py('por_par = 0.005  # segundos\nprint(round(40_000_000 * por_par / 3600), "horas")  # 56 horas: a base inteira\nprint(100 * por_par, "segundo")                    # 0.5 segundo: só 100 candidatos')
+              + '<p>A Pinecone chega à mesma ordem de grandeza, mais de 50 horas para uma única pergunta em 40 '
+              'milhões de documentos. A busca vetorial faz isso em menos de um décimo de segundo. Por isso, ela '
+              'escolhe os candidatos, e o reranker os ordena.</p>'
+              + '<p><b>Cada etapa tem um objetivo.</b></p><ul><li><b>Primeira: não perder.</b> Traga muitos '
+              'candidatos, como 100. O que importa é o recall. Documento que ficou fora daqui não volta '
+              'mais.</li><li><b>Segunda: ordenar.</b> O que importa é a posição do certo, e é isso que o MRR '
+              'mede.</li></ul>'
+              + '<p><b>Por que não mandar os 100 ao LLM?</b> Porque texto demais atrapalha. Um relatório de 2025 da '
+              'Chroma testou 18 modelos em tarefas simples e viu o desempenho piorar conforme a entrada crescia. O '
+              'reranker permite buscar muito e entregar pouco.</p>'
+              + '<p><b>Quanto se ganha.</b> Em 2019, um dos primeiros usos do BERT para isso superou o melhor '
+              'resultado anterior em 27% de MRR, num teste público de busca. Nos testes da Anthropic citados na '
+              'aula de RAG, somar o reranking levou a redução de falhas de busca de 49% para 67%.</p>'
+              + '<p><b>Outras formas de reordenar:</b></p><ul><li><b>ColBERT:</b> meio-termo. Guarda um vetor por '
+              'token, e não um por documento, e compara os mais parecidos. É mais preciso que o vetor único e ocupa '
+              'mais espaço;</li><li><b>LLM como reranker:</b> um estudo de 2023 pediu ao GPT-4 que ordenasse os '
+              'trechos e obteve resultados iguais ou melhores que os de modelos treinados para isso. O custo por '
+              'pergunta é bem maior.</li></ul>'
+              + '<p><b>Quando dispensar.</b> Se a base é pequena, como os parágrafos de um único documento, dá para '
+              'pular a primeira etapa e avaliar tudo com o cross-encoder. E, se a busca já acerta a primeira '
+              'posição quase sempre, o reranker só acrescenta espera.</p>'
+              + '<p><i>Fontes: <a href="https://web.stanford.edu/~jurafsky/slp3/11.pdf" target="_blank" '
+              'rel="noopener">Jurafsky e Martin, <i>Speech and Language Processing</i> (rascunho de agosto de '
+              '2026), capítulo 11, “Information Retrieval and Retrieval-Augmented Generation”</a>, <a '
+              'href="https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html" '
+              'target="_blank" rel="noopener">Sentence Transformers, “Retrieve &amp; Re-Rank”</a>, <a '
+              'href="https://www.pinecone.io/learn/series/rag/rerankers/" target="_blank" rel="noopener">Pinecone, '
+              '“Rerankers and Two-Stage Retrieval”</a>, <a href="https://research.trychroma.com/context-rot" '
+              'target="_blank" rel="noopener">Chroma (2025), “Context Rot”</a>, <a '
+              'href="https://arxiv.org/abs/1901.04085" target="_blank" rel="noopener">Nogueira e Cho (2019) '
+              '(resumo)</a>, <a href="https://arxiv.org/abs/2304.09542" target="_blank" rel="noopener">Sun et al. '
+              '(2023) (resumo)</a> e <a href="https://www.anthropic.com/engineering/contextual-retrieval" '
+              'target="_blank" rel="noopener">Anthropic, “Contextual retrieval”</a>.</i></p>',
+              rot='Teoria · Jurafsky e Martin (Stanford), Sentence Transformers e Pinecone'),
         nota("As peças", [
             ("Bi-encoder", "dois vetores separados", "Pergunta e documento viram embeddings independentes; compara por cosseno."),
             ("Cross-encoder", "leitura conjunta", "Lê “pergunta + documento” e dá uma nota; muito mais preciso."),
