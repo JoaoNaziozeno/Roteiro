@@ -531,15 +531,82 @@ PILOT_ATENCAO = {
             "explicacao": "Resolver “ele = gato” é exatamente o tipo de ligação que uma camada de atenção aprende a fazer.",
         },
         {
-            "tipo": "concreto",
-            "titulo": "Numa festa barulhenta",
-            "corpo": r"""<p>Dez conversas ao mesmo tempo e, mesmo assim, você ouve quando alguém fala o seu nome. Seu cérebro não ignora o resto: ele <b>dá pesos diferentes</b> para cada som.</p>
-<p>A atenção de um Transformer funciona assim: para cada palavra, ela distribui <b>100% de atenção</b> pelas outras, muito para as relevantes e quase nada para as irrelevantes.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Jurafsky e Martin (Stanford) e Dive into Deep Learning',
+            "titulo": 'Uma busca que aceita respostas parciais',
+            "corpo": ('<p>Jurafsky e Martin partem de duas frases quase iguais: “a galinha não atravessou a rua porque ela '
+                'estava cansada” e “a galinha não atravessou a rua porque ela era larga”. Na primeira, “ela” é a '
+                'galinha; na segunda, a rua. O embedding de “ela” é o mesmo nas duas. Para representar bem a palavra, '
+                'é preciso trazer informação de outras, que podem estar longe. Esse é o trabalho da atenção.</p>'
+                + '<p><b>A versão simplificada.</b> Na essência, a atenção é uma <b>média ponderada</b> dos vetores das '
+                'palavras do contexto. São três passos: medir a semelhança entre a palavra atual e cada uma delas, '
+                'com o produto escalar; transformar essas notas em pesos que somam 1, com o softmax; e somar os '
+                'vetores, cada um multiplicado pelo seu peso.</p>'
+                + '<p><b>Os três papéis.</b> A versão real separa o que a simplificada misturava. A mesma palavra atua '
+                'de três formas, e cada uma tem sua matriz de pesos, aprendida no treino:</p><ul><li><b>consulta</b> '
+                '(query): a palavra atual, procurando algo;</li><li><b>chave</b> (key): o que cada palavra mostra '
+                'para ser encontrada;</li><li><b>valor</b> (value): o que cada palavra entrega quando é '
+                'escolhida.</li></ul><p>Separar os papéis faz diferença: o que torna uma palavra fácil de achar não '
+                'precisa ser o que ela tem a dizer.</p>'
+                + '<p><b>Um dicionário “mole”.</b> O <i>Dive into Deep Learning</i> compara a atenção a uma consulta a '
+                'um banco de dados. Um dicionário do Python só responde se a chave for idêntica. A atenção responde '
+                'sempre, com uma mistura dos valores, e pesa mais as chaves que combinam melhor. Num exemplo do '
+                'livro, os pesos já calculados são 0,67, 0,24 e 0,09:</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>import numpy as np\npesos = np.array([0.67, 0.24, '
+                '0.09])\nvalores = np.array([[1, 3], [0, 0], [4, 1]])  # um valor por linha\nprint(pesos @ valores)  # '
+                '[1.03 2.1 ]</code></pre>'
+                + '<p>O primeiro valor domina, mas os outros também contam. Até o [0, 0] pesa: ele não soma nada, mas '
+                'ocupa 24% do total e deixa o resultado mais perto do zero. No exercício, você calcula os pesos; esta '
+                'multiplicação é o passo que vem depois.</p>'
+                + '<p><b>Por que esse formato venceu.</b> A mesma conta serve para 10 ou 10 mil palavras, sem espremer '
+                'o texto num estado de tamanho fixo, como faz a RNN. Além disso, no treino, todas as posições são '
+                'calculadas de uma vez, com multiplicação de matrizes. O preço é a memória: as chaves e os valores de '
+                'cada token precisam ficar guardados.</p>'
+                + '<p><i>Fontes: <a href="https://web.stanford.edu/~jurafsky/slp3/7.pdf" target="_blank" '
+                'rel="noopener">Jurafsky e Martin, <i>Speech and Language Processing</i> (rascunho de agosto de '
+                '2026), capítulo 7, “Transformers and Pretraining”</a> e <a '
+                'href="https://d2l.ai/chapter_attention/queries-keys-values.html" target="_blank" '
+                'rel="noopener"><i>Dive into Deep Learning</i>, “Queries, Keys, and Values”</a>.</i></p>'),
         },
         {
-            "tipo": "crianca",
-            "corpo": r"""<p>Imagine que cada palavra levanta a mão com uma <b>pergunta</b> (“tem algum adjetivo perto de mim?”) e também carrega um <b>crachá</b> dizendo o que ela é (“sou um adjetivo de cor!”).</p>
-<p>Quando a pergunta de uma palavra combina com o crachá de outra, as duas se conectam, e a primeira pega um pouco do <b>significado</b> da segunda. Pergunta = query, crachá = key, significado = value.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Dive into Deep Learning e artigo original',
+            "titulo": 'O que mantém os pesos sob controle',
+            "corpo": ('<p>A fórmula desta aula tem dois detalhes que parecem enfeite: a divisão pela raiz de d e a máscara. '
+                'Os dois mexem nas notas <b>antes</b> do softmax.</p>'
+                + '<p><b>Por que as notas crescem.</b> O produto escalar soma uma parcela por dimensão. Com mais '
+                'dimensões, a soma se espalha mais. O artigo original faz a conta para números independentes, de '
+                'média 0 e variância 1: o produto escalar tem média 0 e variância d. O tamanho típico da nota cresce, '
+                'portanto, com a raiz de d. Dividir por essa raiz desfaz exatamente isso:</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>import numpy as np\nrng = np.random.default_rng(0)\nfor d '
+                'in (4, 64, 512):\n    q, k = rng.normal(size=(2, 10_000, d))\n    notas = (q * k).sum(axis=1)\n    '
+                'print(d, notas.std().round(), (notas / np.sqrt(d)).std().round())\n# 4 2.0 1.0\n# 64 8.0 1.0\n# 512 '
+                '23.0 1.0</code></pre>'
+                + '<p><b>Por que nota grande atrapalha.</b> O softmax reage à diferença entre as notas. Num exemplo do '
+                'livro com d = 4, as notas 4, 0 e 0 dão peso 0,96 à primeira palavra. Divididas por 2, dão 0,79. Com '
+                'd = 512 e sem a divisão, uma única palavra entre 64 fica, em média, com mais de 90% do peso antes '
+                'mesmo do treino. Nesse ponto, o gradiente fica pequeno, e a rede tem dificuldade para corrigir a '
+                'escolha.</p>'
+                + '<p><b>A máscara proíbe pares.</b> Um modelo que gera texto só pode olhar para trás. As notas das '
+                'posições proibidas são trocadas por um número muito negativo, e o softmax lhes dá peso zero. Num '
+                'texto de 1.024 tokens, isso exclui 523.776 dos 1.048.576 pares, quase metade. Uma segunda máscara '
+                'ignora o preenchimento (padding) usado para igualar o tamanho das frases do lote. Um par só vale se '
+                'todas as máscaras permitirem.</p>'
+                + '<p><b>Contexto longo dilui.</b> O livro calcula o que acontece quando a palavra certa tem nota 9 '
+                'pontos acima de todas as outras. Entre mil palavras, ela recebe cerca de 90% da atenção. Entre 100 '
+                'mil, menos de 10%. A nota não mudou: são as migalhas das outras que, somadas, passaram na '
+                'frente.</p>'
+                + '<p><b>Antes de seguir,</b> guarde a sequência: notas, divisão pela raiz de d, máscara, softmax, soma '
+                'dos valores. É a ordem que a fórmula resume. O exercício pede em código as notas, a divisão e o '
+                'softmax.</p>'
+                + '<p><b>Para ver em aula (opcional, em inglês):</b> <a '
+                'href="https://www.youtube.com/watch?v=LWMzyfvuehA&t=593s" target="_blank" rel="noopener">Stanford '
+                'CS224N (2023), aula 8</a>, no canal Stanford Online, <b>de 9:53 a 21:01</b>: a autoatenção, da ideia '
+                'às equações.</p>'
+                + '<p><i>Fontes: <a href="https://d2l.ai/chapter_attention/attention-scoring.html" target="_blank" '
+                'rel="noopener"><i>Dive into Deep Learning</i>, “Attention Scoring and Masking”</a> e <a '
+                'href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al. (2017), '
+                '<i>Attention Is All You Need</i>, seção 3.2.1</a>.</i></p>'),
         },
         {
             "tipo": "video",

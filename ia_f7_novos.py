@@ -424,7 +424,52 @@ AULAS["LGPD e dados pessoais em sistemas de IA"] = aula(
         chute("Você vai usar um LLM de uma empresa de fora para resumir conversas de atendimento. As conversas têm CPF e telefone dos clientes. O que fazer primeiro?", ["Enviar tudo: o resumo fica melhor.", "Retirar ou mascarar o CPF e o telefone antes de enviar.", "Não usar IA nunca."], 1,
               ["Enviar dado que o resumo não precisa contraria o princípio da necessidade.", "Isso! O resumo não precisa do CPF: o que não é necessário não sai de casa.", "Dá para usar, com cuidado."],
               "Necessidade: use só os dados pessoais indispensáveis para a finalidade."),
-        concreto("A planta da casa do cliente", "<p>Numa obra, você recebe a planta e as chaves da casa do cliente para fazer a reforma. Isso não te dá o direito de usar a casa para outra coisa, nem de mostrar a planta para quem quiser. Dados pessoais são parecidos: você recebe para uma finalidade, guarda com cuidado e devolve ou apaga quando acaba.</p>"),
+        texto('O que a lei diz, com as palavras dela',
+              '<p><b>Dado pessoal é mais do que nome e CPF.</b> O artigo 5º fala em pessoa “identificada ou '
+              '<b>identificável</b>”. Um texto sem nome, mas com cargo, cidade e data de um acidente, pode apontar '
+              'para alguém. Mascarar o CPF é necessário, e nem sempre suficiente.</p>'
+              + '<p><b>Dez portas de entrada.</b> O artigo 7º lista as hipóteses que autorizam usar dados pessoais. O '
+              'consentimento é só uma delas. Há também a execução de um contrato, a obrigação legal e o legítimo '
+              'interesse, entre outras. Para dados sensíveis, o artigo 11 tem uma lista própria, mais restrita, em '
+              'que o legítimo interesse <b>não</b> aparece.</p>'
+              + '<p><b>Três princípios que mudam o seu código</b> (artigo 6º):</p><ul><li><b>finalidade:</b> o dado '
+              'serve ao objetivo informado. Conversas colhidas para atendimento não viram material de treino por '
+              'conta própria;</li><li><b>necessidade:</b> use o mínimo. Se a pergunta é sobre o prazo de entrega, o '
+              'prompt não precisa do histórico de compras;</li><li><b>prestação de contas:</b> é preciso '
+              '<b>demonstrar</b> que as medidas existem e funcionam. Registre o que é enviado, para quem e por '
+              'quanto tempo fica guardado.</li></ul>'
+              + '<p><b>Anônimo só se não der para voltar.</b> Pelo artigo 12, o dado deixa de ser anonimizado se o '
+              'processo puder ser revertido com “esforços razoáveis”. Trocar um número pelo seu hash, por exemplo, '
+              'não anonimiza. Com poucas possibilidades, basta testar todas:</p>'
+              + py('import hashlib\ncodigo = lambda t: hashlib.sha256(t.encode()).hexdigest()\nvazado = codigo("4821")  # quatro dígitos "protegidos"\nprint(next(f"{n:04d}" for n in range(10_000) if codigo(f"{n:04d}") == vazado))  # 4821')
+              + '<p>Um CPF tem nove dígitos livres, ou um bilhão de combinações. Para um computador, é pouco. Isso é '
+              '<b>pseudonimização</b>: reduz o risco, mas o dado continua pessoal, e a lei continua valendo.</p>'
+              + '<p><b>Decisão automática pode ser contestada.</b> O artigo 20 garante a revisão de decisões tomadas '
+              'só por máquina que afetem a pessoa, como crédito e perfil profissional. A empresa deve explicar os '
+              'critérios usados. Se um LLM ajuda a recusar um pedido, guarde o que ele recebeu e por que '
+              'decidiu.</p>'
+              + '<p><b>O modelo pode decorar.</b> Em 2020, pesquisadores extraíram do GPT-2 centenas de trechos '
+              'literais do treino, com nomes, telefones e e-mails, alguns vistos em um único documento. Modelos '
+              'maiores vazavam mais. E apagar alguém de um modelo treinado é muito mais difícil do que apagar uma '
+              'linha de um banco. Por isso, para dados pessoais, prefira a busca (RAG) ao ajuste fino.</p>'
+              + '<p><b>Um caso brasileiro.</b> Em julho de 2024, a ANPD mandou a Meta suspender o uso de publicações '
+              'de brasileiros para treinar IA, com multa de 50 mil reais por dia. Apontou, em análise preliminar, '
+              'base legal inadequada, falta de clareza, dificuldade para recusar e dados de crianças sem proteção. '
+              'Depois, analisou um plano de adequação da empresa.</p>'
+              + '<p>As multas da lei chegam a 2% do faturamento no Brasil, com teto de 50 milhões de reais por '
+              'infração. Este texto explica a lei para quem programa e não substitui o jurídico nem o encarregado '
+              'de dados.</p>'
+              + '<p><i>Fontes: <a '
+              'href="https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html" '
+              'target="_blank" rel="noopener">Lei nº 13.709/2018 (LGPD), texto atualizado, Câmara dos '
+              'Deputados</a>, <a '
+              'href="https://www.gov.br/anpd/pt-br/assuntos/noticias/anpd-determina-suspensao-cautelar-do-tratamento-de-dados-pessoais-para-treinamento-da-ia-da-meta" '
+              'target="_blank" rel="noopener">ANPD, medida preventiva sobre a Meta (2024)</a>, <a '
+              'href="https://www.gov.br/anpd/pt-br/centrais-de-conteudo/documentos-tecnicos-orientativos" '
+              'target="_blank" rel="noopener">documentos técnicos da ANPD, com o Radar Tecnológico sobre IA '
+              'generativa</a> e <a href="https://arxiv.org/abs/2012.07805" target="_blank" rel="noopener">Carlini '
+              'et al. (2020) (resumo)</a>.</i></p>',
+              rot='Teoria · texto da Lei 13.709/2018 e ANPD'),
         ver("quais riscos de IA com dados pessoais o palestrante destaca"),
         tabela("O essencial da LGPD para quem faz IA", ["Conceito", "O que significa na prática"], [
             ["Dado pessoal", "Qualquer informação que identifica alguém: nome, CPF, e-mail, telefone, endereço, IP."],
@@ -433,7 +478,7 @@ AULAS["LGPD e dados pessoais em sistemas de IA"] = aula(
             ["Necessidade", "Colete e envie só o mínimo indispensável."],
             ["Base legal", "Todo tratamento precisa de uma (ex.: consentimento, execução de contrato, legítimo interesse). Quem define é o jurídico."],
             ["Direitos do titular", "A pessoa pode pedir acesso, correção, exclusão e explicação sobre decisões automatizadas."],
-            ["ANPD", "Autoridade Nacional de Proteção de Dados: fiscaliza e pode multar."],
+            ["ANPD", "Agência Nacional de Proteção de Dados: fiscaliza e pode multar."],
         ]),
         nota("Técnicas de proteção que o engenheiro aplica", [
             ("Mascarar", "trocar por um rótulo", "<code>João, CPF 123.456.789-00</code> vira <code>João, CPF [CPF]</code>."),

@@ -1274,7 +1274,7 @@ def _base_ia_phases():
                             "video2_url": "https://www.youtube.com/watch?v=CgXbnIfDFLA",
                             "video2_label": "🎬 OAB Campinas · IA x LGPD",
                             "doc_url": "https://www.gov.br/anpd/pt-br",
-                            "doc_label": "📖 ANPD (Autoridade Nacional de Proteção de Dados)"
+                            "doc_label": "📖 ANPD (Agência Nacional de Proteção de Dados)"
                         }
                     ]
                 ]

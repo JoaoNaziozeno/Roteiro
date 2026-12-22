@@ -1462,9 +1462,9 @@ TREINO = {
          "x": "O MCP padroniza a conexão: um servidor escrito uma vez funciona em vários aplicativos."},
         {"k": "conceito", "pergunta": "Para que servem a docstring e as anotações de tipo desta função?",
          "codigo": c('''
-            from mcp.server.fastmcp import FastMCP
+            from mcp.server import MCPServer
 
-            mcp = FastMCP("notas")
+            mcp = MCPServer("notas")
 
             @mcp.tool()
             def media(notas: list[float]) -> float:
@@ -1474,7 +1474,7 @@ TREINO = {
          "opcoes": ["Viram a descrição e o esquema da ferramenta, que o modelo lê para saber quando e como usá-la", "Só servem de comentário", "Deixam a função mais rápida", "São obrigatórias em todo código Python"],
          "correta": 0,
          "porques": ["", "Elas viram a descrição da ferramenta.", "Não mudam a velocidade.", "Não são obrigatórias no Python."],
-         "passos": ["O FastMCP lê a docstring e os tipos.",
+         "passos": ["O MCPServer lê a docstring e os tipos.",
                     "Com eles, monta a descrição e o esquema que o modelo recebe."],
          "x": "Uma descrição clara é o que faz o modelo escolher a ferramenta certa, com os argumentos certos."},
     ],
