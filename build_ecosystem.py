@@ -1704,6 +1704,10 @@ __HUB_CSS__
             <span>🔑</span>
             <span>Meu perfil e senha</span>
           </button>
+          <button class="dropdown-item" onclick="exportarProgresso()">
+            <span>⬇️</span>
+            <span>Exportar meu progresso<span class="dropdown-sub">Baixa um arquivo .json com tudo</span></span>
+          </button>
           <div class="dropdown-divider"></div>
           <button class="dropdown-item danger" onclick="handleUserLogout()">
             <span>🔒</span>

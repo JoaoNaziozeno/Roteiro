@@ -7,6 +7,8 @@ assinado com validade; os dados de estudo ficam marcados com o dono (roteiro_dat
 e são apagados do navegador quando outra pessoa entra ou quando o aluno sai da conta.
 """
 
+from backup_js import BACKUP_JS
+
 AUTH_GUARD_HEAD_SCRIPT = """
 <script>
 (function() {
@@ -126,6 +128,13 @@ AUTH_AWS_SYNC_CSS = """
   height: 1px;
   background: var(--bd);
   margin: 4px 0;
+}
+.dropdown-sub {
+  display: block;
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--mu);
+  margin-top: 1px;
 }
 
 .nav-aws-pulse {
@@ -814,6 +823,21 @@ async function handleUserLogout() {
   window.location.href = "index.html";
 }
 
+// Baixa um arquivo .json com todo o estudo deste navegador (antes, puxa o que está na nuvem).
+async function exportarProgresso() {
+  closeUserDropdown();
+  const avisar = m => (typeof showToast === "function" ? showToast(m) : alert(m));
+  if (canSync()) {
+    const ok = await Promise.race([awsRealtimePullFromDynamoDB(), new Promise(r => setTimeout(() => r(false), 8000))]);
+    if (!ok && !confirm("Não consegui baixar a versão mais recente da nuvem. Exportar só o que está neste navegador?")) return;
+  }
+  const u = getLoggedInUser();
+  const b = BK.build(u && u.name);
+  BK.download(b.arquivo, b.pacote);
+  const s = BK.summary(b.pacote.dados);
+  avisar("⬇️ Backup baixado: " + s.aulas + " aulas concluídas, " + s.revisoes + " revisões, " + s.notas + " notas e respostas.");
+}
+
 // ---------------------------------------------------------------- MODAIS
 function showModal(id) {
   const m = document.getElementById(id);
@@ -1256,3 +1280,6 @@ window.addEventListener("DOMContentLoaded", () => {
   awsRealtimePullFromDynamoDB();
 });
 """
+
+# O backup (BK) vem antes: o menu da conta usa BK.build para exportar.
+AUTH_AWS_SYNC_JS = BACKUP_JS + AUTH_AWS_SYNC_JS
