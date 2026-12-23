@@ -10,7 +10,7 @@ Três aulas reescritas para validar o novo formato antes de expandir para as 43:
 Princípios aplicados em todas:
   - Chute antes de ver (bloco "palpite"): ativa curiosidade e expõe a intuição errada antes de corrigi-la.
   - Concreto -> Desenho -> Fórmula (método de Singapura): o símbolo só aparece depois do significado.
-  - "Explica como se eu tivesse 10 anos": a mesma ideia sem jargão.
+  - Teoria com fonte: dois blocos por aula com texto baseado em livros e artigos públicos, com os links no fim.
   - Vídeos como etapas, não como lista: trecho exato + missão enquanto assiste.
       3Blue1Brown = intuição visual; Khan Academy Brasil = mecânica em português; StatQuest = revisão.
   - Widget manipulável: descobrir mexendo, com missões.
@@ -66,22 +66,61 @@ PILOT_VETORES = {
             "explicacao": r"""<p>“5 km” é um <b>escalar</b>: só um tamanho. Para chegar ao restaurante você precisa de <b>tamanho + direção</b>, por exemplo “3 km para leste e 4 km para norte”. Esse pacote é um <b>vetor</b>.</p>""",
         },
         {
-            "tipo": "concreto",
-            "titulo": "O mapa do tesouro",
-            "corpo": r"""<p>Num mapa do tesouro está escrito: <b>“3 passos para a direita, 1 passo para cima”</b>. Dá para guardar essa instrução inteira em dois números entre colchetes:</p>
-$$[3,\;1]$$
-<p>Isso já é um vetor. Repare em duas coisas que vão valer para sempre:</p>
-<ul>
-<li><b>A ordem importa.</b> $[3, 1]$ (3 para a direita, 1 para cima) é outro tesouro que $[1, 3]$.</li>
-<li><b>Cada posição tem um significado fixo.</b> A primeira é sempre “direita/esquerda”, a segunda é sempre “cima/baixo”.</li>
-</ul>
-<p>Agora troque o mapa por uma avaliação da nossa cafeteria: <code>[estrelas, número de palavras, sentimento]</code>, por exemplo $[5,\;40,\;0{,}9]$. É a mesma ideia: uma lista ordenada em que cada posição mede uma coisa. Para a IA, <b>um cliente, uma frase ou uma foto são só setas num mapa com muitas direções</b>.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Boyd e Vandenberghe (Stanford) e Deisenroth, Faisal e Ong',
+            "titulo": 'Uma lista em que cada posição tem um papel',
+            "corpo": ('<p><b>Comece por um bilhete.</b> “3 passos para a direita, 1 para cima” cabe em dois números: '
+                '$[3,\\,1]$. Isso é um vetor: uma lista ordenada, em que <b>cada posição tem um significado fixo</b>. '
+                'Troque a ordem e o caminho muda. Quando os números descrevem um deslocamento, desenhamos uma '
+                'seta.</p>'
+                + '<p><b>A mesma lista guarda coisas muito diferentes.</b> O livro de Boyd e Vandenberghe, usado em '
+                'Stanford, mostra alguns casos:</p><ul><li><b>uma cor:</b> as quantidades de vermelho, verde e azul. '
+                '$[0,\\,1,\\,0]$ é verde puro, e $[1,\\;0{,}5;\\;0{,}5]$, um tom de rosa;</li><li><b>uma foto</b> em '
+                'preto e branco: o brilho de cada ponto. Uma imagem de 8 por 8 vira uma lista de 64 '
+                'números;</li><li><b>um som:</b> a pressão do ar medida, por exemplo, 48 mil vezes por '
+                'segundo;</li><li><b>um texto:</b> quantas vezes aparece cada palavra de um dicionário.</li></ul>'
+                + '<p>Para a IA, um cliente, uma frase ou uma foto são isto: pontos num espaço com muitas direções. Com '
+                'duas ou três, dá para desenhar. Com mil, não dá, mas as contas são as mesmas. A seta serve para '
+                'criar a intuição; a lista, para calcular.</p>'
+                + '<p><b>Cuidado com as unidades.</b> Em $[5,\\,40]$, o 5 pode ser estrelas e o 40, palavras. Você pode '
+                'somar a posição 1 de um cliente com a posição 1 de outro. Somar estrelas com palavras não faz '
+                'sentido, e é por isso que a conta é sempre posição com posição.</p>'
+                + '<p><i>Fontes: <a href="https://web.stanford.edu/~boyd/vmls/vmls.pdf" target="_blank" '
+                'rel="noopener">Boyd e Vandenberghe, <i>Introduction to Applied Linear Algebra</i>, §1.1 (PDF '
+                'gratuito)</a> e <a href="https://mml-book.github.io/book/mml-book.pdf" target="_blank" '
+                'rel="noopener">Deisenroth, Faisal e Ong, <i>Mathematics for Machine Learning</i>, cap. 2 (PDF '
+                'gratuito)</a>.</i></p>'),
         },
         {
-            "tipo": "crianca",
-            "corpo": r"""<p>Um vetor é um <b>bilhete de instruções de caminhada</b>: “tantos passos para o lado, tantos para cima”.</p>
-<p><b>Somar dois vetores</b> é seguir um bilhete e depois o outro, e ver onde você terminou.</p>
-<p><b>Multiplicar por 2</b> é fazer cada passo em dobro. <b>Multiplicar por −1</b> é andar de costas: mesmo caminho, sentido contrário.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · as duas operações, nos mesmos livros',
+            "titulo": 'Vetor é o que se pode somar e esticar',
+            "corpo": ('<p><b>A definição dos matemáticos surpreende.</b> Ela não fala em seta nem em lista. Vetor é '
+                'qualquer objeto que se pode <b>somar</b> a outro do mesmo tipo e <b>multiplicar por um número</b>, '
+                'continuando a ser um objeto daquele tipo. Dois sons somados dão um som. Um som multiplicado por 2 é '
+                'o mesmo som, com o dobro de amplitude. Então sons são vetores.</p>'
+                + '<p><b>Somar é encadear.</b> Siga um bilhete e, de onde parou, siga o outro. O ponto final é a soma, '
+                'e a ordem não importa. <b>Multiplicar por um número</b> estica ou encolhe a seta. Se o número é '
+                'negativo, ela aponta para o lado contrário.</p>'
+                + '<p><b>Subtrair responde “como vou daqui até lá?”.</b> Se $\\vec p$ e $\\vec q$ são dois lugares, $\\vec '
+                'p - \\vec q$ é o caminho que leva de $\\vec q$ até $\\vec p$. Guarde esta ideia: mais tarde, a '
+                'distância entre dois textos será o tamanho de uma diferença como essa.</p>'
+                + '<p><b>As duas juntas fazem misturas.</b> Um técnico de som soma as faixas da banda, cada uma '
+                'multiplicada pelo seu volume. O nome disso é <b>combinação linear</b>, e vale para tudo o que é '
+                'vetor. Metade de vermelho mais metade de azul:</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>import numpy as np\nvermelho, azul = np.array([1.0, 0, '
+                '0]), np.array([0, 0, 1.0])\nprint(0.5 * vermelho + 0.5 * azul)  # [0.5 0.  0.5], um roxo\nprint([1, 0, '
+                '0] + [0, 0, 1])        # [1, 0, 0, 0, 0, 1]</code></pre>'
+                + '<p>Repare na última linha. O livro de Deisenroth avisa para conferir se a sua linguagem faz mesmo '
+                'conta de vetor. Uma lista comum do Python, não: ela gruda uma na outra. Por isso o laboratório usa '
+                'NumPy.</p>'
+                + '<p><b>E “espaço vetorial”?</b> É um conjunto em que você pode somar e multiplicar à vontade <b>sem '
+                'sair dele</b>. O plano inteiro é um. Só o primeiro quadrante não é: multiplique $[1,\\,2]$ por $-1$ e '
+                'você já está fora.</p>'
+                + '<p><i>Fontes: <a href="https://mml-book.github.io/book/mml-book.pdf" target="_blank" '
+                'rel="noopener">Deisenroth, Faisal e Ong, cap. 2 e §2.4</a> e <a '
+                'href="https://web.stanford.edu/~boyd/vmls/vmls.pdf" target="_blank" rel="noopener">Boyd e '
+                'Vandenberghe, §1.2 e §1.3</a>.</i></p>'),
         },
         {
             "tipo": "video",
@@ -219,16 +258,62 @@ PILOT_DOT = {
                         "Daria $6 \\times 17{,}5 = 105$: seria como se cada item custasse a soma de todos os preços."],
             "explicacao": r"""<p>Você acabou de inventar o <b>produto escalar</b>: multiplicar par a par e somar. Vamos ver por que essa conta simples é a operação mais usada de toda a IA.</p>""",
         },
-        dict(_dot_b[0], tipo="concreto", rotulo="Começando pelo concreto"),
         {
-            "tipo": "crianca",
-            "corpo": r"""<p>Imagine dois amigos puxando uma caixa com cordas.</p>
-<ul>
-<li>Se puxam <b>para o mesmo lado</b>, a força se soma: o produto escalar é <b>positivo</b>.</li>
-<li>Se um puxa para a frente e o outro <b>para o lado</b>, um não ajuda nem atrapalha o outro: o produto é <b>zero</b>.</li>
-<li>Se puxam <b>em sentidos opostos</b>, um atrapalha o outro: o produto é <b>negativo</b>.</li>
-</ul>
-<p>O produto escalar é um <b>medidor de “o quanto vocês estão no mesmo time”</b>, levando em conta também a força de cada um.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Boyd e Vandenberghe, livro de Stanford',
+            "titulo": 'Uma conta, muitos significados',
+            "corpo": ('<p><b>Você acabou de fazer um produto escalar.</b> Na conta do mercado, multiplicou cada quantidade '
+                'pelo seu preço e somou:</p>$$[2,\\,3,\\,1] \\cdot [1{,}5;\\;4;\\;12] = 3 + 12 + 12 = 27$$<p>Entram duas '
+                'listas do mesmo tamanho e sai <b>um número só</b>, um <i>escalar</i>. Daí o nome. O nome em inglês, '
+                '<i>dot product</i>, vem do ponto ($\\cdot$).</p>'
+                + '<p><b>Leia sempre como um total ponderado.</b> Uma lista diz quanto há de cada coisa; a outra, '
+                'quanto cada coisa vale. O livro de Boyd e Vandenberghe mostra que, trocando só a lista de pesos, a '
+                'mesma conta responde perguntas diferentes:</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>import numpy as np\nnotas = np.array([7, 9, '
+                '5])\nprint(notas @ np.array([1, 1, 1]))      # 21: a soma\nprint(notas @ np.array([1, 1, 1]) / 3)  # '
+                '7.0: a média\nprint(notas @ np.array([1, 0, 1]))      # 12: só a 1ª e a 3ª</code></pre>'
+                + '<p><b>Outros exemplos do livro:</b></p><ul><li><b>distância percorrida:</b> as velocidades de cada '
+                'trecho com os tempos de cada trecho;</li><li><b>pontuação de crédito:</b> as características de uma '
+                'pessoa com o peso de cada uma;</li><li><b>sentimento de um texto:</b> a contagem de cada palavra com '
+                '$+1$ para as positivas, $-1$ para as negativas e $0$ para as neutras.</li></ul>'
+                + '<p>O último já é um classificador, embora grosseiro. Quem escolheu os pesos foi uma pessoa. '
+                '<b>Treinar</b> um modelo é deixar que os dados escolham.</p>'
+                + '<p><b>A regra que não perdoa:</b> as duas listas precisam ter o mesmo tamanho e a mesma ordem. Se os '
+                'preços estiverem embaralhados, a conta sai sem nenhum erro, e o total não significa nada.</p>'
+                + '<p><i>Fonte: <a href="https://web.stanford.edu/~boyd/vmls/vmls.pdf" target="_blank" '
+                'rel="noopener">Boyd e Vandenberghe, <i>Introduction to Applied Linear Algebra</i>, §1.4 (PDF '
+                'gratuito)</a>.</i></p>'),
+        },
+        {
+            "tipo": "texto",
+            "rotulo": 'Teoria · Deisenroth, Faisal e Ong e Boyd e Vandenberghe',
+            "titulo": 'Por que multiplicar e somar mede um ângulo',
+            "corpo": ('<p><b>Parece coincidência, mas dá para ver de onde vem.</b> Bastam duas peças. A primeira é o '
+                'produto de um vetor com ele mesmo:</p>$$[3,\\,1]\\cdot[3,\\,1] = 3^2 + 1^2 = 10$$<p>É o teorema de '
+                'Pitágoras. Portanto, $\\vec v \\cdot \\vec v$ é o <b>comprimento ao quadrado</b>.</p>'
+                + '<p><b>A segunda peça é o triângulo.</b> Desenhe $\\vec v$ e $\\vec w$ saindo do mesmo ponto. O lado '
+                'que liga as duas pontas é $\\vec v - \\vec w$. O comprimento dele ao quadrado, abrindo a conta como em '
+                '$(a-b)^2$, é (as barras duplas querem dizer “comprimento”):</p>$$\\|\\vec v - \\vec w\\|^2 = \\|\\vec '
+                'v\\|^2 + \\|\\vec w\\|^2 - 2\\,(\\vec v \\cdot \\vec w)$$'
+                + '<p>Compare com Pitágoras, que só vale no triângulo <b>retângulo</b>: o lado maior ao quadrado é a '
+                'soma dos outros dois. As duas fórmulas só combinam se $\\vec v \\cdot \\vec w = 0$. '
+                'Então:</p><ul><li><b>zero:</b> as setas formam 90°;</li><li><b>positivo:</b> as pontas estão mais '
+                'perto do que Pitágoras diz. O ângulo é menor que 90°;</li><li><b>negativo:</b> estão mais longe. O '
+                'ângulo é maior que 90°.</li></ul>'
+                + '<p>Confira com um par perpendicular:</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>import numpy as np\nv, w = np.array([3, 1]), np.array([-1, '
+                '3])\nprint(v @ w)                      # 0\nprint(v @ v + w @ w)              # 20\nprint((v - w) @ (v '
+                '- w))          # 20: Pitágoras vale</code></pre>'
+                + '<p><b>E o valor do ângulo?</b> O produto cresce também quando as setas são maiores. Dividindo pelos '
+                'dois comprimentos, sobra só a direção: um número entre $-1$ e $1$, que é o <b>cosseno</b> do ângulo. '
+                'Que ele nunca saia desse intervalo é um teorema famoso, a desigualdade de Cauchy-Schwarz.</p>'
+                + '<p><b>Por que isso importa em mil dimensões.</b> Ninguém enxerga um ângulo entre duas listas de mil '
+                'números. Mas a conta é a mesma, e a definição do livro usa exatamente ela: o ângulo <b>é</b> o que a '
+                'conta diz. É assim que um computador decide que dois textos “apontam para o mesmo lado”.</p>'
+                + '<p><i>Fontes: <a href="https://mml-book.github.io/book/mml-book.pdf" target="_blank" '
+                'rel="noopener">Deisenroth, Faisal e Ong, <i>Mathematics for Machine Learning</i>, §3.2 a §3.4 (PDF '
+                'gratuito)</a> e <a href="https://web.stanford.edu/~boyd/vmls/vmls.pdf" target="_blank" '
+                'rel="noopener">Boyd e Vandenberghe, §1.4 e §3.4</a>.</i></p>'),
         },
         {
             "tipo": "video",
@@ -374,22 +459,69 @@ PILOT_GD = {
             "explicacao": r"""<p>Repare que a terceira opção não é boba: o <b>tamanho do passo</b> é decisivo. Ele tem nome, <b>taxa de aprendizado</b> ($\eta$, “eta”), e você vai ver no laboratório o que acontece quando ele é grande demais.</p>""",
         },
         {
-            "tipo": "concreto",
-            "titulo": "Ajustando a temperatura do chuveiro",
-            "corpo": r"""<p>Você entra no banho e a água está <b>muito quente</b>. O que faz? Gira o registro para o lado frio. <b>Quanto</b> você gira depende de <b>quão errado</b> está: muito quente, gira bastante; quase bom, gira só um pouquinho.</p>
-<p>Esse ajuste tem três ingredientes, que são exatamente os da descida do gradiente:</p>
-<ul>
-<li><b>O erro</b> (“está 10 °C acima do que eu quero”) é a <b>perda</b> $L$.</li>
-<li><b>Para que lado girar</b> e <b>quanto</b> vem da inclinação do erro: o <b>gradiente</b>. Muito errado = gradiente grande = giro grande.</li>
-<li><b>A sua coragem ao girar</b> é a <b>taxa de aprendizado</b> $\eta$. Medroso demais e o banho esfria antes de acertar. Corajoso demais e você passa do ponto: congela, gira de volta, queima... é o “zigue-zague”.</li>
-</ul>
-<p>Uma rede neural faz isso com <b>bilhões de registros ao mesmo tempo</b>, um para cada peso.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Deisenroth, Faisal e Ong e Goodfellow, Bengio e Courville',
+            "titulo": 'Por que um passo pequeno sempre desce',
+            "corpo": ('<p><b>Por que não calcular logo a resposta?</b> Às vezes dá: iguale a derivada a zero e resolva. '
+                'Numa rede com milhões de pesos, não há fórmula para isso. Sobra melhorar aos poucos: dado o ponto '
+                'atual, ache outro um pouco melhor, e repita.</p>'
+                + '<p><b>A inclinação faz uma previsão.</b> Bem perto de onde você está, a curva parece uma reta. Se a '
+                'inclinação é $g$ e você anda $\\eta\\,g$ no sentido contrário, a perda deve cair cerca de $\\eta\\,g^2$. '
+                'Um número ao quadrado nunca é negativo: <b>se o passo for pequeno o bastante, você desce</b>, não '
+                'importa o sinal da inclinação.</p>'
+                + '<p><b>A palavra “perto” carrega tudo.</b> Veja a previsão e a realidade na curva desta aula, $L(w) = '
+                '(w-3)^2$, partindo de $w = 0$, onde a perda é 9:</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>L = lambda w: (w - 3) ** 2\ng = 2 * (0 - 3)                '
+                '          # inclinação em w = 0\nfor eta in (0.01, 0.1, 1):\n    previsto, real = L(0) - eta * g**2, '
+                'L(0 - eta * g)\n    print(eta, round(previsto, 2), round(real, 2))\n# 0.01 8.64 8.64\n# 0.1 5.4 5.76\n# '
+                '1 -27 9</code></pre>'
+                + '<p>Com 0,01, a previsão acerta. Com 0,1, já erra um pouco. Com 1, ela promete uma perda '
+                '<b>negativa</b>, que nem existe, e na prática nada melhora. A taxa de aprendizado $\\eta$ é o quanto '
+                'você confia na inclinação antes de olhar de novo.</p>'
+                + '<p><b>Um truque simples dos livros.</b> Se a perda subiu depois do passo, ele foi grande demais: '
+                'desfaça e diminua $\\eta$. Se desceu, tente um pouco maior. Outra ideia, a <b>busca em linha</b>, '
+                'testa vários tamanhos e fica com o melhor.</p>'
+                + '<p><b>Quando parar?</b> Quando a inclinação é quase zero. Isso não garante o melhor lugar do mundo. '
+                'Pode ser o fundo de um vale menor, ou um <b>ponto de sela</b>: desce numa direção e sobe na outra, '
+                'como a sela de um cavalo.</p>'
+                + '<p><i>Fontes: <a href="https://mml-book.github.io/book/mml-book.pdf" target="_blank" '
+                'rel="noopener">Deisenroth, Faisal e Ong, <i>Mathematics for Machine Learning</i>, §7.1 (PDF '
+                'gratuito)</a> e <a href="https://www.deeplearningbook.org/contents/numerical.html" target="_blank" '
+                'rel="noopener">Goodfellow, Bengio e Courville, <i>Deep Learning</i>, §4.3</a>.</i></p>'),
         },
         {
-            "tipo": "crianca",
-            "corpo": r"""<p>Sabe a brincadeira de <b>“quente ou frio”</b>? Alguém esconde um objeto e só diz “tá esquentando” ou “tá esfriando”.</p>
-<p>Você nunca vê o objeto, mas a cada passo sabe se está indo bem. Se der passos pequenos, chega devagar. Se der pulos enormes, passa do lugar e precisa voltar.</p>
-<p>O computador brinca disso para aprender: o <b>erro</b> diz “quente ou frio”, e ele ajusta os números passo a passo.</p>""",
+            "tipo": "texto",
+            "rotulo": 'Teoria · Dive into Deep Learning e Goodfellow, Bengio e Courville',
+            "titulo": 'Vales estreitos e inclinações aproximadas',
+            "corpo": ('<p><b>Cada passo multiplica o erro por um número.</b> Numa curva como a desta aula, a distância até '
+                'o mínimo é multiplicada, a cada passo, sempre pelo mesmo fator:</p>$$1 - \\eta \\times '
+                '\\text{curvatura}$$<p>A <b>curvatura</b> diz o quanto a curva é fechada. Em $(w-3)^2$, ela vale 2, e '
+                'o fator é $1 - 2\\eta$. Entre 0 e 1, você se aproxima sem passar do ponto. Negativo, cada passo cai '
+                'do outro lado. Abaixo de $-1$, você se afasta. No laboratório logo abaixo, calcule esse fator '
+                '<b>antes</b> de cada missão e tente prever o que vai acontecer.</p>'
+                + '<p><b>O problema de verdade: várias direções, um só $\\eta$.</b> O <i>Dive into Deep Learning</i> usa '
+                'um vale comprido. Numa direção, a curvatura é 4; na outra, 0,2. A direção fechada exige $\\eta$ menor '
+                'que 0,5, ou tudo explode. Com $\\eta = 0{,}45$, quanto do erro sobra depois de 30 passos?</p>'
+                + '<pre class="lv2-code" data-lang="py"><code>for curvatura in (4, 0.2):\n    fator = 1 - 0.45 * '
+                'curvatura\n    print(curvatura, round(fator, 2), round(abs(fator) ** 30, 4))\n# 4 -0.8 0.0012\n# 0.2 '
+                '0.91 0.0591</code></pre>'
+                + '<p>Na direção fechada, o ponto pula de um lado para o outro e chega. Na direção aberta, ele se '
+                'arrasta: sobra 50 vezes mais erro. Aumentar $\\eta$ ajudaria uma e quebraria a outra. Métodos como o '
+                '<i>momentum</i> e o Adam nasceram dessa dificuldade.</p>'
+                + '<p><b>A inclinação exata sai cara.</b> Ela é a média de todos os exemplos. O livro de Goodfellow faz '
+                'a conta: usar 10.000 exemplos em vez de 100 custa <b>100 vezes mais</b> e deixa a estimativa só '
+                '<b>10 vezes</b> mais precisa, porque o erro cai com a raiz quadrada. Vale mais dar muitos passos com '
+                'uma inclinação aproximada do que poucos com a perfeita.</p>'
+                + '<p><b>Por que o aproximado funciona?</b> Um lote sorteado erra para um lado ou para o outro, mas '
+                '<b>na média acerta</b>. Isso só vale se for sorteado mesmo. Se os dados estão em ordem, com todas as '
+                'avaliações boas primeiro, cada lote puxa para um lado. É por isso que o laboratório embaralha os '
+                'dados no começo de cada época.</p>'
+                + '<p><i>Fontes: <a href="https://d2l.ai/chapter_optimization/gd.html" target="_blank" '
+                'rel="noopener"><i>Dive into Deep Learning</i>, §9.1</a>, <a '
+                'href="https://www.deeplearningbook.org/contents/optimization.html" target="_blank" '
+                'rel="noopener">Goodfellow, Bengio e Courville, <i>Deep Learning</i>, §8.1.3</a> e <a '
+                'href="https://mml-book.github.io/book/mml-book.pdf" target="_blank" rel="noopener">Deisenroth, '
+                'Faisal e Ong, §7.1.3</a>.</i></p>'),
         },
         {
             "tipo": "video",
@@ -425,10 +557,10 @@ PILOT_GD = {
             "corpo": r"""<p>Tudo o que você fez no laboratório cabe em uma linha:</p>
 $$\mathbf{w}_{t+1} = \mathbf{w}_t - \eta\,\nabla L(\mathbf{w}_t)$$""",
             "itens": [
-                {"simbolo": r"$\mathbf{w}_t$", "leitura": "w no passo t", "significado": "Os pesos atuais (a posição no morro, ou o registro do chuveiro agora)."},
+                {"simbolo": r"$\mathbf{w}_t$", "leitura": "w no passo t", "significado": "Os pesos atuais (a posição no morro)."},
                 {"simbolo": r"$\nabla L(\mathbf{w}_t)$", "leitura": "gradiente de L em w t", "significado": "A seta que aponta para onde o erro <b>sobe</b> mais rápido. No laboratório, com uma variável só, era $2(w-3)$."},
                 {"simbolo": r"$-$", "leitura": "menos", "significado": "Andamos no sentido <b>contrário</b> ao gradiente, para descer."},
-                {"simbolo": r"$\eta$", "leitura": "eta (taxa de aprendizado)", "significado": "O tamanho do passo, a “coragem”. Número positivo pequeno, tipicamente entre 0,0001 e 0,1 em redes reais."},
+                {"simbolo": r"$\eta$", "leitura": "eta (taxa de aprendizado)", "significado": "O tamanho do passo. Número positivo pequeno, tipicamente entre 0,0001 e 0,1 em redes reais."},
                 {"simbolo": r"$\mathbf{w}_{t+1}$", "leitura": "w no passo t mais 1", "significado": "A nova posição, depois do passo. Repete-se milhares ou milhões de vezes."},
             ],
         },

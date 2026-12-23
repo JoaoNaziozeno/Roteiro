@@ -25,8 +25,63 @@ AULAS[TITULO_AB] = finalizar(aula(
         chute("Com 20 perguntas de teste, o modelo A acertou 17 (85%) e o B acertou 16 (80%). O A é melhor?", ["Sim, 85% é maior que 80%.", "Não dá para afirmar: com só 20 perguntas, 1 acerto a mais pode ser sorte.", "Não, os dois são iguais com certeza."], 1,
               ["Com 20 perguntas, cada pergunta vale 5 pontos percentuais: a diferença é de uma única pergunta.", "Isso! A diferença existe nos números, mas é pequena demais para descartar o acaso.", "Também não dá para afirmar que são iguais."],
               "Poucas amostras e diferença pequena: o resultado pode virar se você trocar as perguntas."),
-        concreto("O teste do cimento", "<p>Duas marcas de cimento prometem a mesma resistência. Você faz 2 corpos de prova de cada uma e a marca A dá um número um pouco maior. Ninguém experiente troca de fornecedor por isso: com 2 amostras, a diferença pode ser do jeito que cada peça foi moldada. Com 30 corpos de prova de cada, aí sim dá para confiar. Com modelos de IA é igual: a pergunta é <b>quantas amostras</b> e <b>quão grande</b> é a diferença.</p>"),
-        crianca("<p>Se você jogar uma moeda 4 vezes e der 3 caras, não quer dizer que a moeda é viciada. Se jogar 1000 vezes e der 750 caras, aí desconfie. Quanto mais vezes você testa, menos o acaso consegue te enganar.</p>"),
+        texto('As suas perguntas são só uma amostra',
+              '<p><b>O número que você quer não é o que você mede.</b> Você mede o acerto em 200 perguntas. O que '
+              'interessa é o acerto em <b>todas</b> as perguntas que os usuários poderiam fazer. Um artigo da '
+              'Anthropic sobre avaliação de modelos parte daí: trate o seu teste como um sorteio desse universo. '
+              'Outro sorteio daria outro número.</p>'
+              + '<p><b>Quanto ele balança?</b> Para uma taxa de acerto, há uma conta pronta, o <b>erro padrão</b>: a '
+              'raiz de p(1 − p)/n. Cerca de duas vezes esse valor, para cada lado, dá a faixa de 95%. Com 85% de '
+              'acerto:</p>'
+              + py('from math import sqrt\nfor n in (20, 200, 2000):\n    margem = 1.96 * sqrt(0.85 * 0.15 / n)\n    print(n, "perguntas: mais ou menos", round(100 * margem, 1), "pontos")\n# 20 perguntas: mais ou menos 15.6 pontos\n# 200 perguntas: mais ou menos 4.9 pontos\n# 2000 perguntas: mais ou menos 1.6 pontos')
+              + '<p>Com 20 perguntas, “85%” é compatível com 70% e com quase 100%. E, para reduzir a margem 10 vezes, '
+              'foram precisas 100 vezes mais perguntas.</p>'
+              + '<p><b>E quando não há fórmula pronta?</b> Aí entra o <b>bootstrap</b>. O ideal seria sortear várias '
+              'amostras do universo, mas você só tem uma. A ideia é sortear <b>da própria amostra</b>, como se ela '
+              'fosse o universo. O livro conta com bolinhas num saco: tire uma, anote, <b>devolva</b>, e repita até '
+              'ter o mesmo total. Sem devolver, você tiraria sempre o mesmo conjunto.</p>'
+              + '<p><b>Compare pergunta por pergunta.</b> Algumas perguntas são difíceis para os dois modelos. Se '
+              'cada um responde a um conjunto diferente, essa dificuldade vira ruído. Com as mesmas perguntas, ela '
+              'se cancela na diferença. O artigo da Anthropic recomenda essa comparação <b>pareada</b>, porque ela '
+              'dá mais precisão de graça.</p>'
+              + '<p><b>O que nenhuma conta conserta.</b> Se as suas perguntas não se parecem com as dos usuários, o '
+              'intervalo fica estreito em volta do número errado. E dez perguntas sobre o mesmo texto não valem '
+              'dez: elas acertam e erram juntas. Nesse caso, sorteie os textos, e não as perguntas.</p>'
+              + '<p><i>Fontes: <a href="https://www.anthropic.com/research/statistical-approach-to-model-evals" '
+              'target="_blank" rel="noopener">Anthropic, “A statistical approach to model evaluations”</a> e <a '
+              'href="https://openintro-ims.netlify.app/foundations-bootstrapping" target="_blank" '
+              'rel="noopener">Çetinkaya-Rundel e Hardin, <i>Introduction to Modern Statistics</i>, cap. 12 '
+              '(gratuito)</a>.</i></p>',
+              rot='Teoria · Anthropic e o livro aberto Introduction to Modern Statistics'),
+        texto('Dois jeitos de se enganar',
+              '<p><b>Alarme falso e chance perdida.</b> Você pode anunciar uma melhora que não existe, ou deixar '
+              'passar uma que existe. O “95%” cuida só do primeiro erro: aceita um alarme falso a cada 20 '
+              'comparações entre versões iguais. A chance de <b>enxergar</b> uma melhora real se chama '
+              '<b>poder</b>, e depende de quantas perguntas você tem.</p>'
+              + '<p><b>De onde vem o 16 da regra de bolso.</b> Ele junta as duas exigências mais comuns, 5% de alarme '
+              'falso e 80% de poder. Cada uma vira um número da curva normal, 1,96 e 0,84. Com dois grupos, a conta '
+              'é 2 × (1,96 + 0,84)², que dá 15,7. Se a comparação for pareada, em geral bastam menos perguntas do '
+              'que a regra pede.</p>'
+              + '<p><b>Teste pequeno exagera.</b> Um estudo de 2020 analisou pesquisas sobre linguagem e concluiu que '
+              'muitas usavam testes pequenos demais para as diferenças que anunciavam. Há um efeito menos óbvio: '
+              'com poucas perguntas, só uma diferença <b>grande</b> passa no critério. Então, quando algo passa, '
+              'costuma parecer maior do que é.</p>'
+              + '<p><b>Espiar até dar certo.</b> É o erro mais comum em testes A/B. Você olha o resultado todo dia e '
+              'para quando fica “significativo”. Cada olhada é uma nova chance para o acaso. Aqui, duas versões '
+              '<b>idênticas</b>, em vinte mil experimentos com cinco olhadas:</p>'
+              + py('import numpy as np\nrng = np.random.default_rng(0)\nsoma = rng.normal(size=(20_000, 5)).cumsum(axis=1)\nz = abs(soma) / np.sqrt([1, 2, 3, 4, 5])\nprint((z[:, -1] > 1.96).mean().round(2))     # 0.05: só no fim\nprint((z > 1.96).any(axis=1).mean().round(2))  # 0.14: parando na 1ª que passar')
+              + '<p>Os alarmes falsos quase triplicam. Evan Miller calculou um caso extremo, com uma checagem a cada '
+              'visita até 150 visitas: 26%, em vez de 5%.</p>'
+              + '<p><b>A defesa é decidir antes.</b> Escreva quantas perguntas vai usar, qual métrica vale e que '
+              'diferença faria você trocar de versão. Depois rode, e olhe uma vez. Se precisar acompanhar durante o '
+              'teste, existem métodos feitos para isso, que cobram mais de cada olhada.</p>'
+              + '<p><i>Fontes: <a href="https://www.evanmiller.org/how-not-to-run-an-ab-test.html" target="_blank" '
+              'rel="noopener">Evan Miller, “How Not To Run an A/B Test”</a>, <a '
+              'href="https://aclanthology.org/2020.emnlp-main.745/" target="_blank" rel="noopener">Card e outros '
+              '(2020), “With Little Power Comes Great Responsibility”</a> e <a '
+              'href="https://openintro-ims.netlify.app/foundations-errors" target="_blank" '
+              'rel="noopener"><i>Introduction to Modern Statistics</i>, cap. 14, sobre erros e poder</a>.</i></p>',
+              rot='Teoria · Evan Miller, Card e outros'),
         ver("como o teste A/B separa a diferença real do acaso"),
         texto("A ideia do bootstrap", "<p>Você só tem um conjunto de perguntas de teste. O bootstrap finge que tem vários: <b>sorteia com reposição</b> perguntas desse mesmo conjunto (algumas aparecem duas vezes, outras nenhuma), recalcula a diferença entre os modelos e repete isso milhares de vezes. Os valores que aparecem mostram o quanto a diferença “balança” por acaso.</p>" + py('''
 import random
